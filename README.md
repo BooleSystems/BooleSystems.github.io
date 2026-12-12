@@ -16,8 +16,11 @@ Versions, downloads, the changelog, the roadmap, the run command and the screens
 | "Run it" command | `tools/release_readme.txt` at the latest release tag |
 | "In development" line | `kernel/version.h` on the `nightly` branch |
 | Screenshots | the release zip, booted headless in QEMU by `src/screens.py` |
+| "Try it" page | the ISO and blank disk from the latest release zip, gzipped into `assets/try/<project>/` |
 
 The workflow `.github/workflows/update.yml` runs `src/build.py` every hour, on every change under `src/`, and on demand, and commits the generated HTML to `main` when something changed. GitHub Pages serves `main` as is (`.nojekyll`). Screenshots do not follow every release. `"screens": {"tag": "vX.Y.Z"}` in `site.json` pins them to one release, and they are retaken only when that tag differs from `assets/screens/<project>/TAG` and the release exists (`"screens": true` follows the latest release). Change the tag when a release looks different enough to be worth new pictures. A new set replaces the old one only when every shot worked.
+
+`"try": {...}` in `site.json` gives a project a "Try it" page that boots its latest release in the browser with [v86](https://github.com/copy/v86), a PC emulator compiled to WebAssembly, kept in `assets/v86/` (versions and licenses in `assets/v86/README.md`). The build copies the ISO and the blank disk from the latest release zip into `assets/try/<project>/`, gzipped, and writes the tag to `TAG`; a new release replaces them on the next build. They are hosted here because GitHub serves release downloads without CORS headers, so a page on another domain can't fetch them. `ready` is a regular expression matched against the serial output; when it matches, the page says the system is up. Nothing is downloaded until the visitor presses Start. Before booting, `assets/try.js` runs a short speed check and, on a slow device, says so and offers to go ahead anyway. The page text is `src/content/<slug>-try.*.md`.
 
 ## Layout
 
@@ -27,6 +30,9 @@ src/screens.py        boots a release ISO in QEMU and saves PNG screenshots
 src/site.json         the organization and the list of projects
 src/content/*.md      hand-written text: the organization intro, each project's overview (en and pt)
 assets/               CSS, JS, favicon, social preview, screenshots
+assets/try.js         the "Try it" page script
+assets/v86/           the v86 emulator and BIOS files (third-party, see its README)
+assets/try/           release images for the "Try it" page, written by the build
 index.html, pt/, booleos/, data/   generated, do not edit
 ```
 
@@ -44,6 +50,7 @@ A project gets a changelog page if its repository has `CHANGELOG.md`, and a road
 python3 -m pip install markdown
 python3 src/build.py              # also retakes screenshots if QEMU is installed
 python3 src/build.py --no-screens
+python3 src/build.py --no-screens --no-try   # no release downloads at all
 ```
 
 ## License

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try BooleOS</title>
+<meta name="description" content="Run the latest stable release right in this page, in an x86 emulator that works inside the browser. Nothing is installed.">
+<link rel="canonical" href="https://boolesystems.github.io/booleos/try/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/booleos/try/"><link rel="alternate" hreflang="pt" href="https://boolesystems.github.io/pt/booleos/try/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Try BooleOS">
+<meta property="og:description" content="Run the latest stable release right in this page, in an x86 emulator that works inside the browser. Nothing is installed.">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="https://boolesystems.github.io/booleos/try/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=2b50ce0da3">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav class="tabs"><a href="/booleos/" aria-current="true">BooleOS</a><a href="/balun/">Balun</a></nav>
+  <a class="lang" href="/pt/booleos/try/" hreflang="pt" lang="pt" title="Português">PT</a>
+</header>
+<main>
+<nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/booleos/">Overview</a><a href="/booleos/download/">Download</a><a href="/booleos/changelog/">Changelog</a><a href="/booleos/roadmap/">Roadmap</a><a href="/booleos/try/" aria-current="page">Try it</a></div></nav><section class="hero small-hero"><h1>Try BooleOS</h1><span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.28.0"><span class="vlabel">Stable</span> v0.28.0 <span class="vdate">Dec 12, 2026</span></span><p class="tagline">Run the latest stable release right in this page, in an x86 emulator that works inside the browser. Nothing is installed.</p></section>
+<section class="try" id="try">
+  <div class="try-intro"><p>The GRUB menu shows up first and starts the default entry on its own after a few seconds. BooleOS then boots into Raster, its graphical launcher.</p>
+<ul>
+<li><strong>In Raster:</strong> the arrow keys pick a tile, Enter opens it, Esc leaves Raster for the text shell.</li>
+<li><strong>In the shell:</strong> type <code>help</code> to see the commands.</li>
+</ul>
+<p>On a phone or tablet, use the keys and the text box under the screen.</p></div>
+  <div class="try-panel">
+    <p class="try-msg" role="status" aria-live="polite"></p>
+    <div class="try-start"><button type="button" class="button" data-act="start">Start BooleOS <span>about 9.1 MB to download</span></button></div>
+    <div class="try-slow" hidden><button type="button" class="button" data-act="anyway">Try anyway</button> <button type="button" class="button quiet" data-act="cancel">Cancel</button></div>
+    <div class="try-bar" hidden><span></span></div>
+  </div>
+  <div class="try-screen" hidden><div class="try-vm"><div class="try-text"></div><canvas></canvas></div></div>
+  <div class="try-controls" hidden>
+    <div class="try-keys"><button type="button" class="key" data-key="esc">Esc</button><button type="button" class="key" data-key="left">←</button><button type="button" class="key" data-key="up">↑</button><button type="button" class="key" data-key="down">↓</button><button type="button" class="key" data-key="right">→</button><button type="button" class="key" data-key="enter">Enter</button></div>
+    <form class="try-type"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Text to type into BooleOS (Enter is added)" placeholder="Text to type into BooleOS (Enter is added)"><button type="submit" class="key">Type</button></form>
+    <div class="try-power"><button type="button" class="key" data-act="full">Full screen</button><button type="button" class="key" data-act="stop">Turn off</button></div>
+  </div>
+  <p class="muted small">It all runs in your browser. The disk is a blank copy that is thrown away when you leave the page.</p>
+  <p class="muted small">Image: the ISO and blank disk from the <a href="https://github.com/BooleSystems/BooleOS/releases/tag/v0.28.0">v0.28.0</a> release zip. Emulator: <a href="https://github.com/copy/v86">v86</a> 0.5.494 by the v86 contributors, BSD-2-Clause (<a href="/assets/v86/LICENSE">license</a>). BIOS: SeaBIOS and SeaVGABIOS, LGPL-3.0 (<a href="https://www.seabios.org">source</a>).</p>
+</section>
+<script type="application/json" id="try-config">{"lib": "/assets/v86/libv86.js?v=512855811e", "wasm": "/assets/v86/v86.wasm?v=89743e8a7c", "bios": "/assets/v86/seabios.bin?v=73e3f35910", "vgabios": "/assets/v86/vgabios.bin?v=a4bc0d80cc", "iso": "/assets/try/booleos/image.iso.gz?v=v0.28.0", "disk": "/assets/try/booleos/disk.img.gz?v=v0.28.0", "bytes": 9142081, "ready": "raster: entries|\\n> $", "text": {"checking": "Checking how fast this device is...", "slow": "This device looks slow for an emulator. BooleOS may take a minute or more to start and will react slowly. You can still try it.", "booting": "Starting the emulator...", "running": "Running. Your keys go to BooleOS while it runs; the buttons under the screen do the same.", "off": "Turned off. Press Start to run it again.", "nosupport": "This browser can't run the emulator: it needs WebAssembly and DecompressionStream. A current Chrome, Firefox, Edge or Safari has both.", "loading": "Downloading: {done} of {total}", "error": "Loading failed: {msg}. Reload the page to try again."}}</script>
+<script src="/assets/try.js?v=674e7667fd" defer></script>
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js?v=2e67011a14" defer></script>
+</body>
+</html>

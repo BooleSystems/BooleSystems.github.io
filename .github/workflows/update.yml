@@ -13,6 +13,8 @@ on:
       - 'src/**'
       - 'assets/style.css'
       - 'assets/site.js'
+      - 'assets/try.js'
+      - 'assets/v86/**'
       - '.github/workflows/update.yml'
   schedule:
     - cron: '17 * * * *'

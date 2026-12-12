@@ -12,12 +12,14 @@ to src/, and on demand.
   python3 src/build.py --need-screens  print true/false: are the screenshots
                                        older than the latest release?
   python3 src/build.py --no-screens    build without touching screenshots
+  python3 src/build.py --no-try        build without updating the try-it image
 
 If any fetch fails the script exits non-zero before writing anything, so a
 GitHub outage never publishes a half-empty site.
 """
 
 import datetime
+import gzip
 import html
 import io
 import json
@@ -93,6 +95,26 @@ T = {
         "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
         "date_fmt": "{m} {d}, {y}",
         "size_mb": "{:.1f} MB",
+        "try": "Try it", "try_title": "Try {name}",
+        "try_lead": "Run the latest stable release right in this page, in an x86 emulator that works inside the browser. Nothing is installed.",
+        "try_section_text": "You can run {name} {tag} in this browser without installing anything. Nothing loads until you press Start on the next page.",
+        "try_open": "Try it in the browser",
+        "try_start": "Start {name}", "try_about": "about {mb} to download",
+        "try_stop": "Turn off", "try_full": "Full screen", "try_send": "Type",
+        "try_type_label": "Text to type into {name} (Enter is added)",
+        "try_checking": "Checking how fast this device is...",
+        "try_slow": "This device looks slow for an emulator. {name} may take a minute or more to start and will react slowly. You can still try it.",
+        "try_anyway": "Try anyway", "try_cancel": "Cancel",
+        "try_loading": "Downloading: {done} of {total}",
+        "try_booting": "Starting the emulator...",
+        "try_running": "Running. Your keys go to {name} while it runs; the buttons under the screen do the same.",
+        "try_off": "Turned off. Press Start to run it again.",
+        "try_nosupport": "This browser can't run the emulator: it needs WebAssembly and DecompressionStream. A current Chrome, Firefox, Edge or Safari has both.",
+        "try_error": "Loading failed: {msg}. Reload the page to try again.",
+        "try_note": "It all runs in your browser. The disk is a blank copy that is thrown away when you leave the page.",
+        "try_image": "Image: the ISO and blank disk from the {tag} release zip.",
+        "try_credit": "Emulator: {v86} by the v86 contributors, BSD-2-Clause ({license}). BIOS: SeaBIOS and SeaVGABIOS, LGPL-3.0 ({source}).",
+        "try_license": "license", "try_source": "source",
     },
     "pt": {
         "phase": "Fase %s: %s",
@@ -144,6 +166,26 @@ T = {
         "months": ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
         "date_fmt": "{d} {m} {y}",
         "size_mb": "{:.1f} MB",
+        "try": "Testar", "try_title": "Testar o {name}",
+        "try_lead": "Rode a última versão estável aqui mesmo nesta página, num emulador x86 que funciona dentro do navegador. Não precisa instalar nada.",
+        "try_section_text": "Dá pra rodar o {name} {tag} neste navegador sem instalar nada. Nada é baixado até você apertar Ligar na próxima página.",
+        "try_open": "Testar no navegador",
+        "try_start": "Ligar o {name}", "try_about": "uns {mb} pra baixar",
+        "try_stop": "Desligar", "try_full": "Tela cheia", "try_send": "Digitar",
+        "try_type_label": "Texto pra digitar no {name} (o Enter vai junto)",
+        "try_checking": "Vendo se este aparelho é rápido o bastante...",
+        "try_slow": "Este aparelho parece lento pra um emulador. O {name} pode levar um minuto ou mais pra ligar e vai responder devagar. Dá pra testar mesmo assim.",
+        "try_anyway": "Testar mesmo assim", "try_cancel": "Cancelar",
+        "try_loading": "Baixando: {done} de {total}",
+        "try_booting": "Ligando o emulador...",
+        "try_running": "Rodando. Enquanto ele roda, suas teclas vão pro {name}; os botões embaixo da tela fazem o mesmo.",
+        "try_off": "Desligado. Aperte Ligar pra rodar de novo.",
+        "try_nosupport": "Este navegador não consegue rodar o emulador: ele precisa de WebAssembly e DecompressionStream. Chrome, Firefox, Edge e Safari atualizados têm os dois.",
+        "try_error": "Deu erro ao carregar: {msg}. Recarregue a página pra tentar de novo.",
+        "try_note": "Tudo roda no seu navegador. O disco é uma cópia vazia que some quando você sai da página.",
+        "try_image": "Imagem: a ISO e o disco vazio do zip da versão {tag}.",
+        "try_credit": "Emulador: {v86}, dos contribuidores do v86, BSD-2-Clause ({license}). BIOS: SeaBIOS e SeaVGABIOS, LGPL-3.0 ({source}).",
+        "try_license": "licença", "try_source": "código",
     },
 }
 
@@ -471,6 +513,8 @@ def project_nav(lang, p, current):
         items.append(("changelog/", t["changelog"]))
     if p.get("_has_roadmap", True):
         items.append(("roadmap/", t["roadmap"]))
+    if try_tag(p):
+        items.append(("try/", t["try"]))
     if not p.get("_released"):
         return ""
     links = "".join('<a href="%s%s"%s>%s</a>' % (base, sub, ' aria-current="page"' if sub == current else "", esc(label))
@@ -692,6 +736,7 @@ def project_index(lang, p, d):
   %s
 </section>
 %s
+%s
 <section id="download">
   <h2>%s</h2>
   %s
@@ -710,7 +755,7 @@ def project_index(lang, p, d):
 </section>""" % (
         esc(p["name"]), esc(p["tagline"][lang]), version_badge(p, d, lang), dev_line(p, d, lang),
         esc(t["overview"]), md(read_content(p["slug"], lang)),
-        shots_html(p, d, lang),
+        shots_html(p, d, lang), try_section(p, d, lang),
         esc(t["download"]), download_box(p, d, lang), prefix(lang), p["slug"], esc(t["all_releases"]),
         feats, readme_state(p, d, lang),
         ("<section><h2>%s</h2>%s</section>" % (esc(t["process"]), md(process))) if process else "",
@@ -801,6 +846,35 @@ def need_screens(p, d):
     return bool(rel) and screens_tag(p) != rel["tag_name"]
 
 
+ZIPS = {}
+
+
+def release_images(rel, work):
+    """Write the ISO and the disk image from a release's zip into work and
+    return their paths, or (None, None) when the zip lacks either. The zip
+    is downloaded once per run, even when screenshots and the try page both
+    want it."""
+    a = zip_asset(rel)
+    if not a:
+        return None, None
+    url = a["browser_download_url"]
+    if url not in ZIPS:
+        ZIPS[url] = http_get(url, binary=True)
+    z = zipfile.ZipFile(io.BytesIO(ZIPS[url]))
+    iso = disk = None
+    for n in z.namelist():
+        base = os.path.basename(n)
+        if base.endswith(".iso") or base.endswith(".img"):
+            out = os.path.join(work, base)
+            with open(out, "wb") as f:
+                f.write(z.read(n))
+            if base.endswith(".iso"):
+                iso = out
+            else:
+                disk = out
+    return iso, disk
+
+
 def update_screens(p, d):
     if not need_screens(p, d):
         return
@@ -808,23 +882,9 @@ def update_screens(p, d):
     if not shutil.which(os.environ.get("QEMU", "qemu-system-x86_64")):
         print("screens: QEMU not installed, keeping the old screenshots", file=sys.stderr)
         return
-    a = zip_asset(rel)
-    if not a:
-        return
     work = tempfile.mkdtemp(prefix="bos-zip-")
     try:
-        z = zipfile.ZipFile(io.BytesIO(http_get(a["browser_download_url"], binary=True)))
-        iso = disk = None
-        for n in z.namelist():
-            base = os.path.basename(n)
-            if base.endswith(".iso") or base.endswith(".img"):
-                out = os.path.join(work, base)
-                with open(out, "wb") as f:
-                    f.write(z.read(n))
-                if base.endswith(".iso"):
-                    iso = out
-                else:
-                    disk = out
+        iso, disk = release_images(rel, work)
         if not iso or not disk:
             print("screens: zip has no ISO and disk image", file=sys.stderr)
             return
@@ -847,6 +907,144 @@ def update_screens(p, d):
             f.write(rel["tag_name"] + "\n")
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------
+# Try it in the browser
+# --------------------------------------------------------------------------
+#
+# A project with "try": true in site.json gets a page that boots its latest
+# release in v86 (assets/v86/), a PC emulator that runs in the browser. The
+# release zip's ISO and blank disk are copied, gzipped, to assets/try/<slug>/
+# with a TAG file; they follow every new release, since the page promises the
+# latest one. GitHub serves release downloads without CORS headers, so the
+# browser can't fetch them from the release itself.
+
+V86_VERSION = "0.5.494"
+TRY_FILES = ("image.iso.gz", "disk.img.gz")
+
+
+def try_dir(p):
+    return os.path.join(ROOT, "assets", "try", p["slug"])
+
+
+def try_tag(p):
+    f = os.path.join(try_dir(p), "TAG")
+    if p.get("try") and os.path.exists(f) and all(os.path.exists(os.path.join(try_dir(p), n)) for n in TRY_FILES):
+        with open(f) as fh:
+            return fh.read().strip()
+    return None
+
+
+def need_try(p, d):
+    return bool(p.get("try")) and bool(d["latest"]) and try_tag(p) != d["tag"]
+
+
+def update_try(p, d):
+    if not need_try(p, d):
+        return
+    work = tempfile.mkdtemp(prefix="bos-try-")
+    try:
+        iso, disk = release_images(d["latest"], work)
+        if not iso or not disk:
+            print("try: the %s zip has no ISO and disk image, keeping the old image" % d["tag"], file=sys.stderr)
+            return
+        new = os.path.join(work, "try")
+        os.makedirs(new)
+        for src, name in ((iso, "image.iso.gz"), (disk, "disk.img.gz")):
+            # mtime=0 and no file name in the header: the same release always
+            # gives the same bytes, so a rebuild never makes a new commit.
+            with open(src, "rb") as fin, open(os.path.join(new, name), "wb") as raw_out:
+                with gzip.GzipFile(filename="", fileobj=raw_out, mode="wb", compresslevel=9, mtime=0) as gz:
+                    shutil.copyfileobj(fin, gz)
+        outdir = try_dir(p)
+        os.makedirs(outdir, exist_ok=True)
+        for name in TRY_FILES:
+            shutil.copyfile(os.path.join(new, name), os.path.join(outdir, name))
+        with open(os.path.join(outdir, "TAG"), "w") as f:
+            f.write(d["tag"] + "\n")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def try_bytes(p):
+    return sum(os.path.getsize(os.path.join(try_dir(p), n)) for n in TRY_FILES)
+
+
+def try_section(p, d, lang):
+    t = T[lang]
+    tag = try_tag(p)
+    if not tag:
+        return ""
+    return """<section id="try-it">
+  <h2>%s</h2>
+  <p>%s</p>
+  <a class="button" href="%s/%s/try/">%s <span>%s</span></a>
+</section>""" % (esc(t["try_title"].format(name=p["name"])),
+                 esc(t["try_section_text"].format(name=p["name"], tag=tag)),
+                 prefix(lang), p["slug"], esc(t["try_open"]),
+                 esc(t["try_about"].format(mb=t["size_mb"].format(try_bytes(p) / 1e6))))
+
+
+def project_try(lang, p, d):
+    t = T[lang]
+    tag = try_tag(p)
+    name = p["name"]
+    slug = p["slug"]
+    keys = [("esc", "Esc"), ("left", "\u2190"), ("up", "\u2191"), ("down", "\u2193"), ("right", "\u2192"), ("enter", "Enter")]
+    key_html = "".join('<button type="button" class="key" data-key="%s">%s</button>' % (k, esc(label)) for k, label in keys)
+    config = {
+        "lib": "/assets/v86/libv86.js?v=" + asset_version("assets/v86/libv86.js"),
+        "wasm": "/assets/v86/v86.wasm?v=" + asset_version("assets/v86/v86.wasm"),
+        "bios": "/assets/v86/seabios.bin?v=" + asset_version("assets/v86/seabios.bin"),
+        "vgabios": "/assets/v86/vgabios.bin?v=" + asset_version("assets/v86/vgabios.bin"),
+        "iso": "/assets/try/%s/image.iso.gz?v=%s" % (slug, tag),
+        "disk": "/assets/try/%s/disk.img.gz?v=%s" % (slug, tag),
+        "bytes": try_bytes(p),
+        "ready": p["try"].get("ready") if isinstance(p["try"], dict) else None,
+        "text": {k[4:]: t[k].format(name=name) for k in
+                 ("try_checking", "try_slow", "try_booting", "try_running", "try_off", "try_nosupport")},
+    }
+    # Keep "{done}", "{total}" and "{msg}" for the script to fill in.
+    config["text"]["loading"] = t["try_loading"]
+    config["text"]["error"] = t["try_error"]
+    cfg_json = json.dumps(config, ensure_ascii=False).replace("</", "<\\/")
+    credit = t["try_credit"].format(
+        v86='<a href="https://github.com/copy/v86">v86</a> %s' % V86_VERSION,
+        license='<a href="/assets/v86/LICENSE">%s</a>' % esc(t["try_license"]),
+        source='<a href="https://www.seabios.org">%s</a>' % esc(t["try_source"]))
+    image = esc(t["try_image"].format(tag=tag))
+    image = image.replace(esc(tag), '<a href="https://github.com/%s/releases/tag/%s">%s</a>' % (esc(p["repo"]), esc(tag), esc(tag)), 1)
+    body = """<section class="hero small-hero"><h1>%(title)s</h1>%(badge)s<p class="tagline">%(lead)s</p></section>
+<section class="try" id="try">
+  <div class="try-intro">%(intro)s</div>
+  <div class="try-panel">
+    <p class="try-msg" role="status" aria-live="polite"></p>
+    <div class="try-start"><button type="button" class="button" data-act="start">%(start)s <span>%(about)s</span></button></div>
+    <div class="try-slow" hidden><button type="button" class="button" data-act="anyway">%(anyway)s</button> <button type="button" class="button quiet" data-act="cancel">%(cancel)s</button></div>
+    <div class="try-bar" hidden><span></span></div>
+  </div>
+  <div class="try-screen" hidden><div class="try-vm"><div class="try-text"></div><canvas></canvas></div></div>
+  <div class="try-controls" hidden>
+    <div class="try-keys">%(keys)s</div>
+    <form class="try-type"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="%(type_label)s" placeholder="%(type_label)s"><button type="submit" class="key">%(send)s</button></form>
+    <div class="try-power"><button type="button" class="key" data-act="full">%(full)s</button><button type="button" class="key" data-act="stop">%(stop)s</button></div>
+  </div>
+  <p class="muted small">%(note)s</p>
+  <p class="muted small">%(image)s %(credit)s</p>
+</section>
+<script type="application/json" id="try-config">%(cfg)s</script>
+<script src="/assets/try.js?v=%(js_v)s" defer></script>""" % {
+        "title": esc(t["try_title"].format(name=name)), "badge": version_badge(p, d, lang),
+        "lead": esc(t["try_lead"]), "intro": md(read_content(slug + "-try", lang)),
+        "start": esc(t["try_start"].format(name=name)),
+        "about": esc(t["try_about"].format(mb=t["size_mb"].format(try_bytes(p) / 1e6))),
+        "anyway": esc(t["try_anyway"]), "cancel": esc(t["try_cancel"]), "keys": key_html,
+        "type_label": esc(t["try_type_label"].format(name=name)), "send": esc(t["try_send"]),
+        "full": esc(t["try_full"]), "stop": esc(t["try_stop"]), "note": esc(t["try_note"]),
+        "image": image, "credit": credit, "cfg": cfg_json, "js_v": asset_version("assets/try.js")}
+    return page(lang, "/%s/try/" % slug, t["try_title"].format(name=name), t["try_lead"],
+                project_nav(lang, p, "try/") + body, slug)
 
 
 # --------------------------------------------------------------------------
@@ -880,6 +1078,9 @@ def main():
     if "--no-screens" not in sys.argv:
         for p in projects:
             update_screens(p, data[p["slug"]])
+    if "--no-try" not in sys.argv:
+        for p in projects:
+            update_try(p, data[p["slug"]])
 
     out = {}
     for lang in LANGS:
@@ -896,6 +1097,8 @@ def main():
                 out[base + "changelog/index.html"] = project_doc(lang, p, d, "changelog")
             if d["roadmap"]:
                 out[base + "roadmap/index.html"] = project_doc(lang, p, d, "roadmap")
+            if try_tag(p):
+                out[base + "try/index.html"] = project_try(lang, p, d)
 
     for path, text in out.items():
         write(path, text)

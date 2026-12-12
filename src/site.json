@@ -31,6 +31,9 @@
       "license": {
         "en": "Kernel and programs under GPL-3.0-or-later with a system call exception, the libraries programs link against (user/lib) and the SDK template under MIT. Details:",
         "pt": "Kernel e programas sob GPL-3.0-or-later com exceção de syscall, as bibliotecas que os programas usam (user/lib) e o template do SDK sob MIT. Detalhes:"
+      },
+      "try": {
+        "ready": "raster: entries|\\n> $"
       }
     },
     {

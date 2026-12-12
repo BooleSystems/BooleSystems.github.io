@@ -126,7 +126,6 @@
           memory_size: 128 * 1024 * 1024,
           vga_memory_size: 16 * 1024 * 1024,
           screen: { container: vm, use_graphical_text: true },
-          disable_mouse: true,
           autostart: true
         });
         emulator.add_listener('emulator-started', function () {
@@ -152,7 +151,8 @@
   // emulated controller then raises no interrupt for later keys, so every key
   // is dead until reboot. If a byte sits unread for two checks in a row, drop
   // the keys queued behind it and raise the keyboard interrupt again, so the
-  // guest reads it and input comes back.
+  // guest reads it and input comes back. A stuck mouse byte gets the same,
+  // on the mouse interrupt.
   var watch = null;
   function unstick() {
     var cpu = emulator && emulator.v86 && emulator.v86.cpu;
@@ -162,9 +162,11 @@
     watch = setInterval(function () {
       if (!emulator) return;
       if (ps2.next_byte_is_ready && seen) {
-        if (ps2.kbd_buffer && ps2.kbd_buffer.clear) ps2.kbd_buffer.clear();
-        cpu.device_lower_irq(1);
-        cpu.device_raise_irq(1);
+        var aux = ps2.next_byte_is_aux, irq = aux ? 12 : 1;
+        var queue = aux ? ps2.mouse_buffer : ps2.kbd_buffer;
+        if (queue && queue.clear) queue.clear();
+        cpu.device_lower_irq(irq);
+        cpu.device_raise_irq(irq);
         seen = false;
       } else {
         seen = ps2.next_byte_is_ready;

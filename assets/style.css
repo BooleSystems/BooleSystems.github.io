@@ -77,10 +77,10 @@ code { background: rgba(110,118,129,.18); border-radius: 4px; padding: 1px 5px; 
 }
 /* On a phone the header already shows the project, so the tabs get the room. */
 @media (max-width: 440px) {
-  .subnav { padding: 5px; }
+  .subnav { padding: 4px; }
   .subnav-name { display: none; }
-  .subnav-tabs { flex: 1; justify-content: space-between; }
-  .subnav-tabs a { padding: 6px 8px; }
+  .subnav-tabs { flex: 1; justify-content: space-between; gap: 0; }
+  .subnav-tabs a { padding: 6px 6px; font-size: .82rem; }
 }
 
 main { max-width: 960px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 32px) 24px; }

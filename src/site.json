@@ -27,9 +27,23 @@
       ],
       "public": true,
       "license": {
-        "en": "Kernel and programs under GPL-3.0-or-later with a system call exception, libraries under LGPL-3.0-or-later, the SDK template under MIT. Details:",
-        "pt": "Kernel e programas sob GPL-3.0-or-later com exceção de syscall, bibliotecas sob LGPL-3.0-or-later, o template do SDK sob MIT. Detalhes:"
+        "en": "Kernel and programs under GPL-3.0-or-later with a system call exception, the libraries programs link against (user/lib) and the SDK template under MIT. Details:",
+        "pt": "Kernel e programas sob GPL-3.0-or-later com exceção de syscall, as bibliotecas que os programas usam (user/lib) e o template do SDK sob MIT. Detalhes:"
       }
+    },
+    {
+      "slug": "balun",
+      "name": "Balun",
+      "repo": "BooleSystems/balun",
+      "tagline": {
+        "en": "Runs BooleOS programs on Linux by translating their system calls.",
+        "pt": "Roda programas do BooleOS no Linux traduzindo as chamadas de sistema deles."
+      },
+      "tags": [
+        "Linux",
+        "BooleOS"
+      ],
+      "public": true
     }
   ]
 }

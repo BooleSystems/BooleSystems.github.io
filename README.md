@@ -2,7 +2,7 @@
 
 The website of the [BooleSystems](https://github.com/BooleSystems) organization: https://boolesystems.github.io
 
-It is a static site in English and Portuguese (`/pt/`), built by a small Python script, with one page per public project. Today that is [BooleOS](https://github.com/BooleSystems/BooleOS).
+It is a static site in English and Portuguese (`/pt/`), built by a small Python script, with one page per public project. Today those are [BooleOS](https://github.com/BooleSystems/BooleOS) and [Balun](https://github.com/BooleSystems/balun).
 
 ## Nothing here is edited by hand after a release
 
@@ -36,7 +36,7 @@ index.html, pt/, booleos/, data/   generated, do not edit
 2. Write `src/content/<slug>.en.md` and `<slug>.pt.md` (and optionally `<slug>-process.*.md`).
 3. Push. The workflow builds the new pages.
 
-A project gets a changelog page if its repository has `CHANGELOG.md`, and a roadmap page if it has `ROADMAP.md`.
+A project gets a changelog page if its repository has `CHANGELOG.md`, and a roadmap page if it has `ROADMAP.md`. A project with no published release yet gets only its overview page, marked as not released; its first release adds the download, changelog and roadmap pages on the next build. A license comes from `license` in `site.json` if set, otherwise from what GitHub detects in the repository.
 
 ## Build locally
 

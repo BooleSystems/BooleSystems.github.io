@@ -68,6 +68,10 @@ T = {
         "date": "Date", "version": "Version", "files": "Files",
         "planned": "Planned", "status_done": "Done",
         "license": "License", "updated": "Built from {repo} at {ref} on {date}.",
+        "unreleased": "Not released yet",
+        "unreleased_note": "There is no release yet. Downloads, the changelog and the roadmap show up here on their own once the first version is published.",
+        "no_license": "No license chosen yet.",
+        "license_is": "License:",
         "shots": {
             "boot": "Boot log and the shell prompt",
             "shell": "fetch, ls and ps in the shell",
@@ -108,6 +112,10 @@ T = {
         "date": "Data", "version": "Versão", "files": "Arquivos",
         "planned": "Planejada", "status_done": "Pronta",
         "license": "Licença", "updated": "Gerado a partir de {repo} em {ref}, {date}.",
+        "unreleased": "Ainda sem versão",
+        "unreleased_note": "Ainda não tem nenhuma versão lançada. Downloads, changelog e roadmap aparecem aqui sozinhos quando a primeira versão sair.",
+        "no_license": "Ainda sem licença definida.",
+        "license_is": "Licença:",
         "shots": {
             "boot": "Log de boot e o prompt do shell",
             "shell": "fetch, ls e ps no shell",
@@ -160,10 +168,16 @@ def raw(repo, ref, path, optional=False):
 
 def fetch_project(p):
     repo = p["repo"]
+    info = api("/repos/%s" % repo)
     releases = [r for r in api("/repos/%s/releases?per_page=100" % repo)
                 if not r.get("draft") and not r.get("prerelease")]
     if not releases:
-        raise RuntimeError("%s has no published release" % repo)
+        # A project that has not shipped yet gets an overview page only. Its
+        # first release brings the download, changelog and roadmap pages
+        # without any change here.
+        return {"releases": [], "latest": None, "tag": None, "changelog": None,
+                "roadmap": None, "run_readme": None, "dev": None,
+                "license": (info.get("license") or {}).get("spdx_id")}
     latest = api("/repos/%s/releases/latest" % repo)
     tag = latest["tag_name"]
     d = {
@@ -174,6 +188,7 @@ def fetch_project(p):
         "roadmap": raw(repo, tag, "ROADMAP.md", optional=True),
         "run_readme": raw(repo, tag, p["run_readme"], optional=True) if p.get("run_readme") else None,
         "dev": None,
+        "license": (info.get("license") or {}).get("spdx_id"),
     }
     if p.get("dev_branch") and p.get("version_file"):
         vh = raw(repo, p["dev_branch"], p["version_file"], optional=True)
@@ -388,6 +403,8 @@ def project_nav(lang, p, current):
     base = prefix(lang) + "/" + p["slug"] + "/"
     items = [("", t["nav_project"]), ("download/", t["download"]),
              ("changelog/", t["changelog"]), ("roadmap/", t["roadmap"])]
+    if not p.get("_released"):
+        return ""
     links = "".join('<a href="%s%s"%s>%s</a>' % (base, sub, ' aria-current="page"' if sub == current else "", esc(label))
                     for sub, label in items)
     return '<nav class="subnav" aria-label="%s"><span class="subnav-name">%s</span><div class="subnav-tabs">%s</div></nav>' % (
@@ -401,6 +418,8 @@ def project_nav(lang, p, current):
 def version_badge(p, d, lang):
     t = T[lang]
     tag = d["tag"]
+    if not tag:
+        return '<span class="version next"><span class="vlabel">%s</span></span>' % esc(t["unreleased"])
     return ('<span class="version" data-repo="%s" data-tag="%s"><span class="vlabel">%s</span> %s <span class="vdate">%s</span></span>'
             % (esc(p["repo"]), esc(tag), esc(t["stable"]), esc(tag), fmt_date(d["latest"]["published_at"], lang)))
 
@@ -511,8 +530,49 @@ def download_box(p, d, lang, compact=False):
              fmt_date(rel["published_at"], lang), btn, esc(t["zip_has"]), run)
 
 
+def license_line(p, d, lang):
+    t = T[lang]
+    repo_url = "https://github.com/" + p["repo"]
+    if p.get("license"):
+        return '%s <a href="%s/blob/%s/LICENSE">LICENSE</a>' % (esc(p["license"][lang]), repo_url, esc(d["tag"] or "HEAD"))
+    if d.get("license") and d["license"] != "NOASSERTION":
+        return '%s <a href="%s/blob/HEAD/LICENSE">%s</a>' % (esc(t["license_is"]), repo_url, esc(d["license"]))
+    return esc(t["no_license"])
+
+
+def project_index_unreleased(lang, p, d):
+    t = T[lang]
+    repo_url = "https://github.com/" + p["repo"]
+    process = read_content(p["slug"] + "-process", lang)
+    body = """<section class="hero">
+  <h1>%s</h1>
+  <p class="tagline">%s</p>
+  %s
+</section>
+<section>
+  <h2>%s</h2>
+  %s
+  <p class="muted small">%s</p>
+</section>
+%s
+<section>
+  <h2>%s</h2>
+  <div class="links">
+    <a class="card" href="%s"><span class="label">%s</span><span class="sub">github.com/%s</span></a>
+  </div>
+  <p class="muted small">%s</p>
+</section>""" % (
+        esc(p["name"]), esc(p["tagline"][lang]), version_badge(p, d, lang),
+        esc(t["overview"]), md(read_content(p["slug"], lang)), esc(t["unreleased_note"]),
+        ("<section><h2>%s</h2>%s</section>" % (esc(t["process"]), md(process))) if process else "",
+        esc(t["links"]), repo_url, esc(t["source"]), esc(p["repo"]), license_line(p, d, lang))
+    return page(lang, "/%s/" % p["slug"], p["name"], p["tagline"][lang], body, p["slug"])
+
+
 def project_index(lang, p, d):
     t = T[lang]
+    if not d["tag"]:
+        return project_index_unreleased(lang, p, d)
     rows = parse_roadmap_table(d["roadmap"])
     done_rows = [r for r in rows if r[2]]
     feats = ""
@@ -557,7 +617,7 @@ def project_index(lang, p, d):
     <a class="card" href="%s/%s/roadmap/"><span class="label">%s</span><span class="sub">ROADMAP.md</span></a>
     <a class="card" href="%s/tree/%s/docs"><span class="label">Docs</span><span class="sub">docs/*.md</span></a>
   </div>
-  <p class="muted small">%s <a href="%s/blob/%s/LICENSE">LICENSE</a></p>
+  <p class="muted small">%s</p>
 </section>""" % (
         esc(p["name"]), esc(p["tagline"][lang]), version_badge(p, d, lang), dev_line(p, d, lang),
         esc(t["overview"]), md(read_content(p["slug"], lang)),
@@ -567,7 +627,7 @@ def project_index(lang, p, d):
         esc(t["process"]), md(read_content(p["slug"] + "-process", lang)),
         esc(t["links"]), repo_url, esc(t["source"]), esc(p["repo"]),
         prefix(lang), p["slug"], esc(t["changelog"]), prefix(lang), p["slug"], esc(t["roadmap"]),
-        repo_url, esc(d["tag"]), esc(p["license"][lang]), repo_url, esc(d["tag"]))
+        repo_url, esc(d["tag"]), license_line(p, d, lang))
     return page(lang, "/%s/" % p["slug"], p["name"], p["tagline"][lang], project_nav(lang, p, "") + body, p["slug"])
 
 
@@ -686,9 +746,11 @@ def main():
     site["projects"] = projects
     PROJECTS[:] = projects
     data = {p["slug"]: fetch_project(p) for p in projects}
+    for p in projects:
+        p["_released"] = bool(data[p["slug"]]["tag"])
 
     if "--need-screens" in sys.argv:
-        need = any(p.get("screens") and screens_tag(p) != data[p["slug"]]["tag"] for p in projects)
+        need = any(p.get("screens") and p["_released"] and screens_tag(p) != data[p["slug"]]["tag"] for p in projects)
         print("true" if need else "false")
         return
 
@@ -704,6 +766,8 @@ def main():
             d = data[p["slug"]]
             base = "%s/%s/" % (pre, p["slug"])
             out[base + "index.html"] = project_index(lang, p, d)
+            if not p["_released"]:
+                continue
             out[base + "download/index.html"] = project_download(lang, p, d)
             if d["changelog"]:
                 out[base + "changelog/index.html"] = project_doc(lang, p, d, "changelog")
@@ -715,7 +779,7 @@ def main():
 
     # Machine-readable summary, also used by the version check in site.js.
     summary = {p["slug"]: {"tag": data[p["slug"]]["tag"],
-                           "published_at": data[p["slug"]]["latest"]["published_at"],
+                           "published_at": (data[p["slug"]]["latest"] or {}).get("published_at"),
                            "dev": data[p["slug"]]["dev"]} for p in projects}
     write("/data/projects.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
     print("built %d pages" % len(out))

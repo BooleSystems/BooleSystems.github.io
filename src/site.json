@@ -43,7 +43,11 @@
         "Linux",
         "BooleOS"
       ],
-      "public": true
+      "public": true,
+      "license": {
+        "en": "GPL-3.0-or-later. Details:",
+        "pt": "GPL-3.0-or-later. Detalhes:"
+      }
     }
   ]
 }

@@ -59,8 +59,9 @@ T = {
         "run_intro": "Download the zip, extract it, and run this in the extracted folder. You need QEMU (qemu.org/download).",
         "run_after": "A GRUB menu appears, then the boot log and the shell prompt (<code>&gt;</code>). Type <code>help</code> to see the commands.",
         "zip_has": "The zip holds the bootable ISO (BIOS and UEFI), a blank 32 MB FAT16 disk and a README with the same instructions.",
-        "dev_note": "The next version is being built on the <code>{branch}</code> branch: <strong>{version}</strong>{desc}.",
-        "dev_closed": "Version <strong>{version}</strong>{desc} is finished on <code>{branch}</code> and goes through the release gate before it is published.",
+        "stable": "Stable", "next": "Next",
+        "dev_note": "{version}{desc} is in development on the <code>{branch}</code> branch. The download above is the stable release.",
+        "dev_closed": "{version}{desc} is done on the <code>{branch}</code> branch and is going through the release tests. Until it passes, the stable release is the one to download.",
         "all_releases": "See all releases",
         "full_changelog": "Full changelog", "full_roadmap": "Full roadmap",
         "repo_text_note": "",
@@ -98,8 +99,9 @@ T = {
         "run_intro": "Baixe o zip, extraia e rode isto na pasta extraída. Você precisa do QEMU (qemu.org/download).",
         "run_after": "Aparece o menu do GRUB, depois o log de boot e o prompt do shell (<code>&gt;</code>). Digite <code>help</code> pra ver os comandos.",
         "zip_has": "O zip tem a ISO bootável (BIOS e UEFI), um disco FAT16 vazio de 32 MB e um README com as mesmas instruções.",
-        "dev_note": "A próxima versão está sendo feita na branch <code>{branch}</code>: <strong>{version}</strong>{desc}.",
-        "dev_closed": "A versão <strong>{version}</strong>{desc} está pronta na <code>{branch}</code> e passa pelo portão de release antes de ser publicada.",
+        "stable": "Estável", "next": "Próxima",
+        "dev_note": "A {version}{desc} está em desenvolvimento na branch <code>{branch}</code>. O download acima é a versão estável.",
+        "dev_closed": "A {version}{desc} está pronta na branch <code>{branch}</code> e passando pelos testes de release. Até passar, a versão pra baixar é a estável.",
         "all_releases": "Ver todas as versões",
         "full_changelog": "Changelog completo", "full_roadmap": "Roadmap completo",
         "repo_text_note": "Esta lista vem direto do repositório, que é escrito em inglês.",
@@ -307,16 +309,31 @@ def prefix(lang):
     return "/pt" if lang == "pt" else ""
 
 
-def page(lang, path, title, desc, body, nav):
-    """path is the language-neutral path, e.g. '/booleos/changelog/'."""
+PROJECTS = []
+
+
+def global_nav(lang, current):
+    """The same header on every page: one link per public project, or a
+    single Projects link once there are more than two."""
+    t = T[lang]
+    if len(PROJECTS) <= 2:
+        items = [(prefix(lang) + "/" + p["slug"] + "/", p["name"], current == p["slug"]) for p in PROJECTS]
+    else:
+        items = [(prefix(lang) + "/#projects", t["projects"], current not in (None, ""))]
+    return "".join('<a href="%s"%s>%s</a>' % (h, ' aria-current="true"' if cur else "", esc(label))
+                   for h, label, cur in items)
+
+
+def page(lang, path, title, desc, body, current=None):
+    """path is the language-neutral path, e.g. '/booleos/changelog/'.
+    current is the slug of the project the page belongs to, if any."""
     t = T[lang]
     other = t["other"]
     alt_href = prefix(other) + path
     canon = "https://boolesystems.github.io" + prefix(lang) + path
     alt_links = "".join('<link rel="alternate" hreflang="%s" href="https://boolesystems.github.io%s%s">'
                         % (l, prefix(l), path) for l in LANGS)
-    navhtml = "".join('<a href="%s"%s>%s</a>' % (h, ' aria-current="page"' if cur else "", esc(label))
-                      for h, label, cur in nav)
+    navhtml = global_nav(lang, current)
     return """<!doctype html>
 <html lang="%(lang)s">
 <head>
@@ -339,7 +356,8 @@ def page(lang, path, title, desc, body, nav):
 <div class="bg-glow" aria-hidden="true"></div>
 <header class="top">
   <a class="brand" href="%(home)s/"><span class="brand-mark">B</span>BooleSystems</a>
-  <nav>%(nav)s<a class="lang" href="%(alt_href)s" hreflang="%(other)s">%(other_label)s</a></nav>
+  <nav class="tabs">%(nav)s</nav>
+  <a class="lang" href="%(alt_href)s" hreflang="%(other)s" lang="%(other)s" title="%(other_label)s">%(other_code)s</a>
 </header>
 <main>
 %(body)s
@@ -352,16 +370,19 @@ def page(lang, path, title, desc, body, nav):
 </html>
 """ % {"lang": "pt-BR" if lang == "pt" else "en", "title": esc(title), "desc": esc(desc),
        "canon": canon, "alt": alt_links, "home": prefix(lang), "nav": navhtml,
-       "alt_href": alt_href, "other": other, "other_label": t["other_label"], "body": body}
+       "alt_href": alt_href, "other": other, "other_code": other.upper(), "other_label": t["other_label"], "body": body}
 
 
 def project_nav(lang, p, current):
+    """Section tabs of a project, shown under the global header."""
     t = T[lang]
     base = prefix(lang) + "/" + p["slug"] + "/"
     items = [("", t["nav_project"]), ("download/", t["download"]),
              ("changelog/", t["changelog"]), ("roadmap/", t["roadmap"])]
-    return [(prefix(lang) + "/", t["home"], False)] + \
-        [(base + sub, label, sub == current) for sub, label in items]
+    links = "".join('<a href="%s%s"%s>%s</a>' % (base, sub, ' aria-current="page"' if sub == current else "", esc(label))
+                    for sub, label in items)
+    return '<nav class="subnav" aria-label="%s"><span class="subnav-name">%s</span><div class="subnav-tabs">%s</div></nav>' % (
+        esc(p["name"]), esc(p["name"]), links)
 
 
 # --------------------------------------------------------------------------
@@ -371,8 +392,8 @@ def project_nav(lang, p, current):
 def version_badge(p, d, lang):
     t = T[lang]
     tag = d["tag"]
-    return ('<span class="version" data-repo="%s" data-tag="%s">%s &middot; %s %s</span>'
-            % (esc(p["repo"]), esc(tag), esc(tag), t["released"], fmt_date(d["latest"]["published_at"], lang)))
+    return ('<span class="version" data-repo="%s" data-tag="%s"><span class="vlabel">%s</span> %s <span class="vdate">%s</span></span>'
+            % (esc(p["repo"]), esc(tag), esc(t["stable"]), esc(tag), fmt_date(d["latest"]["published_at"], lang)))
 
 
 def dev_line(p, d, lang):
@@ -381,14 +402,17 @@ def dev_line(p, d, lang):
     if not dev or not dev["version"]:
         return ""
     v = dev["version"]
-    desc = (" &middot; " + esc(t["phase"] % (dev["phase"], dev["desc"]))) if dev["desc"] else ""
+    desc = (" (%s)" % esc(t["phase"] % (dev["phase"], dev["desc"]))) if dev["desc"] else ""
     if v.endswith("-nightly"):
         key = "dev_note"
     elif vtuple(v) > vtuple(d["tag"]):
         key = "dev_closed"
     else:
         return ""
-    return '<p class="dev">%s</p>' % t[key].format(branch=esc(p["dev_branch"]), version=esc("v" + v), desc=desc)
+    shown = "v" + v.replace("-nightly", "")
+    chip = '<span class="version next"><span class="vlabel">%s</span> %s</span>' % (esc(t["next"]), esc(shown))
+    text = t[key].format(branch=esc(p["dev_branch"]), version=esc(shown), desc=desc)
+    return '<div class="versions-dev">%s<p class="dev">%s</p></div>' % (chip, text)
 
 
 def org_index(lang, site, data):
@@ -418,7 +442,7 @@ def org_index(lang, site, data):
   <h2>%s</h2>
   %s
 </section>
-<section>
+<section id="projects">
   <h2>%s</h2>
   <div class="projects">%s</div>
   <p class="muted small">%s</p>
@@ -432,9 +456,7 @@ def org_index(lang, site, data):
 </section>""" % (esc(t["org_tagline"]), esc(t["how"]), md(read_content("org", lang)),
                  esc(t["projects"]), "\n".join(cards), esc(t["only_public"]),
                  esc(t["links"]), site["org"]["github"], site["org"]["devlog"], esc(t["devlog"]))
-    nav = [(prefix(lang) + "/", t["home"], True)] + \
-          [(prefix(lang) + "/" + p["slug"] + "/", p["name"], False) for p in site["projects"]]
-    return page(lang, "/", "BooleSystems", t["org_tagline"], body, nav)
+    return page(lang, "/", "BooleSystems", t["org_tagline"], body)
 
 
 def shots_html(p, d, lang):
@@ -537,7 +559,7 @@ def project_index(lang, p, d):
         esc(t["links"]), repo_url, esc(t["source"]), esc(p["repo"]),
         prefix(lang), p["slug"], esc(t["changelog"]), prefix(lang), p["slug"], esc(t["roadmap"]),
         repo_url, esc(d["tag"]), esc(p["license"][lang]), repo_url, esc(d["tag"]))
-    return page(lang, "/%s/" % p["slug"], p["name"], p["tagline"][lang], body, project_nav(lang, p, ""))
+    return page(lang, "/%s/" % p["slug"], p["name"], p["tagline"][lang], project_nav(lang, p, "") + body, p["slug"])
 
 
 def project_download(lang, p, d):
@@ -556,7 +578,7 @@ def project_download(lang, p, d):
 </section>""" % (esc(p["name"]), esc(t["download"]), version_badge(p, d, lang), download_box(p, d, lang),
                  esc(t["releases"]), esc(t["version"]), esc(t["date"]), esc(t["files"]), "".join(rows))
     return page(lang, "/%s/download/" % p["slug"], "%s %s" % (p["name"], t["download"]),
-                p["tagline"][lang], body, project_nav(lang, p, "download/"))
+                p["tagline"][lang], project_nav(lang, p, "download/") + body, p["slug"])
 
 
 def project_doc(lang, p, d, kind):
@@ -585,7 +607,7 @@ def project_doc(lang, p, d, kind):
         esc(p["name"]), esc(t[kind]), version_badge(p, d, lang), extra, note, src, rendered,
         "</details>" if extra else "")
     return page(lang, "/%s/%s/" % (p["slug"], kind), "%s %s" % (p["name"], t[kind]),
-                p["tagline"][lang], body, project_nav(lang, p, kind + "/"))
+                p["tagline"][lang], project_nav(lang, p, kind + "/") + body, p["slug"])
 
 
 # --------------------------------------------------------------------------
@@ -653,6 +675,7 @@ def main():
         site = json.load(f)
     projects = [p for p in site["projects"] if p.get("public", True)]
     site["projects"] = projects
+    PROJECTS[:] = projects
     data = {p["slug"]: fetch_project(p) for p in projects}
 
     if "--need-screens" in sys.argv:

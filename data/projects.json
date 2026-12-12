@@ -6,11 +6,11 @@
   },
   "booleos": {
     "dev": {
-      "desc": "Framebuffer and the Raster GUI",
-      "phase": "28",
-      "version": "0.29.0-nightly"
+      "desc": "Syscall compatibility",
+      "phase": "29",
+      "version": "0.29.0"
     },
-    "published_at": "2026-12-12T16:34:50Z",
-    "tag": "v0.27.0"
+    "published_at": "2026-12-12T18:19:22Z",
+    "tag": "v0.28.0"
   }
 }

@@ -54,22 +54,33 @@ code { background: rgba(110,118,129,.18); border-radius: 4px; padding: 1px 5px; 
 
 /* Section tabs of a project, under the global header. */
 .subnav {
-  display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap;
-  margin: -12px 0 24px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px;
+  margin: -8px 0 28px; padding: 6px 6px 6px 14px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
 }
-.subnav-name { font-family: var(--mono); font-weight: 700; color: var(--bright); font-size: .92rem; }
+.subnav-name { flex: none; font-family: var(--mono); font-weight: 700; color: var(--bright); font-size: .9rem; }
 .subnav-tabs {
-  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  max-width: 100%;
+  display: flex; gap: 4px; min-width: 0; overflow-x: auto;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
 .subnav-tabs::-webkit-scrollbar { display: none; }
-.subnav-tabs a { color: var(--muted); padding: 5px 10px; border-radius: 6px; white-space: nowrap; font-size: .9rem; }
-.subnav-tabs a:hover { color: var(--bright); background: rgba(139,148,158,.1); text-decoration: none; }
-.subnav-tabs a[aria-current="page"] { color: var(--bright); background: rgba(88,166,255,.12); }
+.subnav-tabs a {
+  flex: none; color: var(--muted); padding: 6px 12px; border-radius: 7px; white-space: nowrap; font-size: .9rem;
+}
+.subnav-tabs a:hover { color: var(--bright); background: rgba(139,148,158,.12); text-decoration: none; }
+.subnav-tabs a[aria-current="page"] {
+  color: var(--bright); background: rgba(88,166,255,.16); box-shadow: inset 0 0 0 1px rgba(88,166,255,.35);
+}
 @media (max-width: 520px) {
-  .subnav { margin-top: -16px; }
-  .subnav-tabs { margin: 0 -14px; padding: 0 8px; max-width: calc(100% + 28px); }
-  .subnav-tabs a { padding: 5px 8px; font-size: .86rem; }
+  .subnav { margin-top: -12px; padding-left: 12px; gap: 6px; }
+  .subnav-tabs a { padding: 6px 9px; font-size: .86rem; }
+}
+/* On a phone the header already shows the project, so the tabs get the room. */
+@media (max-width: 440px) {
+  .subnav { padding: 5px; }
+  .subnav-name { display: none; }
+  .subnav-tabs { flex: 1; justify-content: space-between; }
+  .subnav-tabs a { padding: 6px 8px; }
 }
 
 main { max-width: 960px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 32px) 24px; }

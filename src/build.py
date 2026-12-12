@@ -324,6 +324,14 @@ def global_nav(lang, current):
                    for h, label, cur in items)
 
 
+def asset_version(rel):
+    """Short content hash for an asset URL, so a phone that cached the old
+    file loads the new one as soon as it changes."""
+    import hashlib
+    with open(os.path.join(ROOT, rel), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()[:10]
+
+
 def page(lang, path, title, desc, body, current=None):
     """path is the language-neutral path, e.g. '/booleos/changelog/'.
     current is the slug of the project the page belongs to, if any."""
@@ -350,7 +358,7 @@ def page(lang, path, title, desc, body, current=None):
 <meta property="og:url" content="%(canon)s">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=%(css_v)s">
 </head>
 <body>
 <div class="bg-glow" aria-hidden="true"></div>
@@ -365,12 +373,13 @@ def page(lang, path, title, desc, body, current=None):
 <footer>
   BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
 </footer>
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js?v=%(js_v)s" defer></script>
 </body>
 </html>
 """ % {"lang": "pt-BR" if lang == "pt" else "en", "title": esc(title), "desc": esc(desc),
        "canon": canon, "alt": alt_links, "home": prefix(lang), "nav": navhtml,
-       "alt_href": alt_href, "other": other, "other_code": other.upper(), "other_label": t["other_label"], "body": body}
+       "alt_href": alt_href, "other": other, "other_code": other.upper(), "other_label": t["other_label"], "body": body,
+       "css_v": asset_version("assets/style.css"), "js_v": asset_version("assets/site.js")}
 
 
 def project_nav(lang, p, current):

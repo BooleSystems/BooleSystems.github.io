@@ -27,7 +27,7 @@
 <nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/balun/" aria-current="page">Overview</a><a href="/balun/download/">Download</a><a href="/balun/changelog/">Changelog</a></div></nav><section class="hero">
   <h1>Balun</h1>
   <p class="tagline">Runs BooleOS programs on Linux by translating their system calls.</p>
-  <span class="version" data-repo="BooleSystems/balun" data-tag="v0.2.0"><span class="vlabel">Stable</span> v0.2.0 <span class="vdate">Dec 12, 2026</span></span>
+  <span class="version" data-repo="BooleSystems/balun" data-tag="v0.3.0"><span class="vlabel">Stable</span> v0.3.0 <span class="vdate">Dec 12, 2026</span></span>
   
 </section>
 <section>
@@ -41,20 +41,25 @@
 <section id="download">
   <h2>Download</h2>
   <div class="download">
-  <p><strong>Latest release:</strong> <a href="https://github.com/BooleSystems/balun/releases/tag/v0.2.0">Balun 0.2.0</a> (Dec 12, 2026)</p>
-  <a class="button" href="https://github.com/BooleSystems/balun/releases/download/v0.2.0/balun-0.2.0-linux-i686">balun-0.2.0-linux-i686 <span>0.8 MB</span></a>
+  <p><strong>Latest release:</strong> <a href="https://github.com/BooleSystems/balun/releases/tag/v0.3.0">Balun 0.3.0</a> (Dec 12, 2026)</p>
+  <a class="button" href="https://github.com/BooleSystems/balun/releases/download/v0.3.0/balun-0.3.0-linux-i686">balun-0.3.0-linux-i686 <span>0.8 MB</span></a>
   <p class="muted small">A static 32-bit x86 Linux program built from the release tag. Run chmod +x on it first. The BooleOS programs it runs come from a BooleOS build; the README explains how to make them.</p>
   
 </div>
   <p><a href="/balun/download/">See all releases &rarr;</a></p>
 </section>
 
-<section><h2>Where it stands</h2><h3>Status</h3><p>Balun 0.2.0 implements every system call of the BooleOS 0.29 ABI and is
-tested against BooleOS 0.29.0. Text-mode programs work: <code>hello</code>, <code>init</code>,
-<code>cat</code>, <code>forktest</code> and the shell (<code>ls</code>, <code>cd</code>, <code>mkdir</code>, <code>cat</code>, <code>run</code>, <code>ps</code>,
-<code>lspci</code>, pipes, background programs). The BooleOS selftest passes all 42 of
-its checks, and so do the binary compatibility programs BooleOS keeps in
-<code>tools/compat</code> (programs built for 0.27, 0.28 and 0.29).</p>
+<section><h2>Where it stands</h2><h3>Status</h3><p>Balun 0.3.0 implements every system call of the BooleOS 0.31 ABI and is
+tested against BooleOS 0.31.0, on Linux and on Windows. Text-mode programs work: <code>hello</code>, <code>init</code>, <code>cat</code>, <code>forktest</code> and
+the shell (<code>ls</code>, <code>cd</code>, <code>mkdir</code>, <code>cat</code>, <code>run</code>, <code>ps</code>, <code>lspci</code>, pipes,
+background programs). So does Raster, the BooleOS desktop, in a window with
+the keyboard and the mouse. The BooleOS selftest passes all 47 of the
+checks it runs, and so do the binary compatibility programs BooleOS keeps
+in <code>tools/compat</code> (programs built for 0.27 to 0.31). A crash in a program
+other than the first ends only that program, as on BooleOS 0.30. Programs
+start with <code>argc</code>, <code>argv</code> and an empty <code>envp</code>, clean registers and a fresh
+floating point state, and <code>seek</code> moves a file's position, as on BooleOS
+0.31.</p>
 <table>
 <thead>
 <tr>
@@ -79,13 +84,18 @@ its checks, and so do the binary compatibility programs BooleOS keeps in
 <td>0.29</td>
 <td>BooleOS 0.29.0 (stable)</td>
 </tr>
+<tr>
+<td>0.3.0</td>
+<td>0.31</td>
+<td>BooleOS 0.31.0 (stable), Linux and Windows</td>
+</tr>
 </tbody>
 </table>
 <p>Each Balun release targets the latest BooleOS release (BooleOS's <code>stable</code>
 branch): every new BooleOS stable version gets a Balun version that follows
 it (new system calls, a new ABI version) and is tested against it. BooleOS's
 <code>nightly</code> is only watched, as a warning of what the next release will
-change. The steps are in <a href="https://github.com/BooleSystems/balun/blob/v0.2.0/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+change. The steps are in <a href="https://github.com/BooleSystems/balun/blob/v0.3.0/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
 <p>Every BooleOS program built since 0.28 carries an ABI note. <code>balun --info
 PROGRAM</code> prints the ABI a program was built for. A program built for a newer
 ABI than Balun's is refused (exit code 126); one built for an older ABI, or
@@ -99,9 +109,16 @@ with no note at all (built before 0.28), runs with a warning.</p><h3>Differences
   <code>pc</code> machine: 440FX host bridge, PIIX3 ISA and IDE, PIIX4 ACPI, VGA),
   without the network card and without BARs. The devices are only names:
   nothing can be done with them.</li>
-<li>No USB, network or framebuffer devices; the GUI (Raster) does not run
-  yet. With no network card, <code>icmp_echo</code> returns -ENODEV and <code>ping</code> -1,
-  as on a BooleOS machine without one.</li>
+<li>No USB or network devices. With no network card, <code>icmp_echo</code> returns
+  -ENODEV and <code>ping</code> -1, as on a BooleOS machine without one.</li>
+<li>The framebuffer is always 1024x768 at 32 bits, in a window that can be
+  resized (the picture is scaled). The mouse is the window's pointer: moves
+  reach the program as relative moves, and each time a program takes the
+  screen Balun first moves its pointer to the top left corner and then to
+  where the window's pointer is.</li>
+<li>A crash in the first program ends the session (on BooleOS that is the
+  boot shell); a crash in any other program prints BooleOS's <code>[FAULT]
+  stopped</code> line and ends only that program.</li>
 <li><code>clock(MONOTONIC)</code> counts from the start of the Balun session in 10 ms
   ticks, like <code>uptime</code>; <code>clock(REALTIME)</code> returns -ENODEV, as on BooleOS
   0.29.</li>
@@ -121,7 +138,7 @@ with no note at all (built before 0.28), runs with a warning.</p><h3>Differences
     <a class="card" href="https://github.com/BooleSystems/balun"><span class="label">Source code</span><span class="sub">github.com/BooleSystems/balun</span></a>
     <a class="card" href="/balun/changelog/"><span class="label">Changelog</span><span class="sub">CHANGELOG.md</span></a>
   </div>
-  <p class="muted small">GPL-3.0-or-later. Details: <a href="https://github.com/BooleSystems/balun/blob/v0.2.0/LICENSE">LICENSE</a></p>
+  <p class="muted small">GPL-3.0-or-later. Details: <a href="https://github.com/BooleSystems/balun/blob/v0.3.0/LICENSE">LICENSE</a></p>
 </section>
 </main>
 <footer>

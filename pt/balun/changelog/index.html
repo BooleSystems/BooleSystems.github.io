@@ -24,9 +24,58 @@
   <a class="lang" href="/balun/changelog/" hreflang="en" lang="en" title="English">EN</a>
 </header>
 <main>
-<nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/pt/balun/">Visão geral</a><a href="/pt/balun/download/">Download</a><a href="/pt/balun/changelog/" aria-current="page">Changelog</a></div></nav><section class="hero small-hero"><h1>Balun Changelog</h1><span class="version" data-repo="BooleSystems/balun" data-tag="v0.2.0"><span class="vlabel">Estável</span> v0.2.0 <span class="vdate">12 dez 2026</span></span></section><section class="doc"><p class="muted small">Esta lista vem direto do repositório, que é escrito em inglês.</p><p class="muted small">Gerado a partir de CHANGELOG.md em v0.2.0.</p><h2 id="0-2-0-booleos-0-29"><a class="anchor" href="#0-2-0-booleos-0-29">[0.2.0] - BooleOS 0.29</a></h2>
-<p>Tested against BooleOS 0.29.0 (stable): selftest 42/42.</p>
+<nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/pt/balun/">Visão geral</a><a href="/pt/balun/download/">Download</a><a href="/pt/balun/changelog/" aria-current="page">Changelog</a></div></nav><section class="hero small-hero"><h1>Balun Changelog</h1><span class="version" data-repo="BooleSystems/balun" data-tag="v0.3.0"><span class="vlabel">Estável</span> v0.3.0 <span class="vdate">12 dez 2026</span></span></section><section class="doc"><p class="muted small">Esta lista vem direto do repositório, que é escrito em inglês.</p><p class="muted small">Gerado a partir de CHANGELOG.md em v0.3.0.</p><h2 id="0-3-0-windows-a-window-booleos-0-31"><a class="anchor" href="#0-3-0-windows-a-window-booleos-0-31">[0.3.0] - Windows, a window, BooleOS 0.31</a></h2>
+<p>Tested against BooleOS 0.31.0 (stable), on Linux and on Windows: selftest
+47/47 on both.</p>
 <h3 id="added"><a class="anchor" href="#added">Added</a></h3>
+<ul>
+<li>Windows host (<code>src/host/windows/</code>): <code>balun.exe</code>, a 32-bit MinGW-w64
+  program, runs the same BooleOS programs as on Linux, shell, pipes,
+  <code>fork()</code> and the selftest included. A vectored exception handler catches
+  <code>int 0x80</code>; each BooleOS process is a new <code>balun.exe</code> that its parent
+  fills in before it runs, since Windows has no <code>fork()</code>.</li>
+<li>A window for programs that draw: <code>balun-gui</code> (SDL2, <code>make gui</code>) shows a
+  1024x768x32 framebuffer, and <code>fb_info</code>, <code>fb_take</code> and <code>fb_blit</code> work as
+  on BooleOS. Keys and the mouse in the window become BooleOS input events
+  for the program that owns the screen. Raster runs. <code>--gui auto|on|off</code>;
+  without the helper or a display Balun stays in text mode and the fb calls
+  return -ENODEV. On Linux the window goes to Wayland first and to X11
+  without it; <code>SDL_VIDEODRIVER</code> still chooses.</li>
+<li>
+<p>Tests: Raster under Balun with SDL's dummy video driver, checked from
+  pictures of the window (<code>tests/raster_check.py</code>), and the selftest with
+  a window. On Linux the same test runs on Xvfb and on a headless weston
+  (Wayland first, X11 without it, the person's <code>SDL_VIDEODRIVER</code> wins). CI runs every test on Windows too, against BooleOS <code>stable</code> and
+  <code>nightly</code>, and builds <code>balun-gui</code> on both hosts.</p>
+</li>
+<li>
+<p><code>seek</code> (45), as in BooleOS 0.31: moves the position of a ramfs or disk
+  file from the start, the current position or the end; -ESPIPE for a pipe
+  or the screen, -EINVAL past the end or before the start.</p>
+</li>
+</ul>
+<h3 id="changed"><a class="anchor" href="#changed">Changed</a></h3>
+<ul>
+<li>ABI 0.31. Follows BooleOS 0.30: a CPU fault in any program but the first
+  prints BooleOS's <code>[FAULT] stopped</code> line and ends only that program
+  (selftest check 44).</li>
+<li>Follows BooleOS 0.31: a program starts with <code>argc</code>, <code>argv</code> and an empty
+  <code>envp</code> on its stack (the argument split at spaces and tabs), the general
+  registers zero, only IF set in EFLAGS, the x87 unit as after <code>fninit</code> and
+  MXCSR 0x1F80. <code>getarg</code> returns each process's own argument, not the
+  last one any program passed to <code>exec</code>. The <code>[EXEC] spawned</code> line shows
+  that first esp.</li>
+<li>A write to a disk file moves the size <code>seek</code> sees from the end.</li>
+<li>Guest programs built with the host gcc use <code>-fno-omit-frame-pointer</code>:
+  GCC 13 stores the result of <code>__builtin_ia32_readeflags_u32</code> to the wrong
+  stack slot when it addresses it from esp (selftest check 47 read 0
+  instead of the start flags).</li>
+<li>While a program owns the screen, what it writes to the console goes to
+  the serial log only, as on BooleOS.</li>
+</ul>
+<h2 id="0-2-0-booleos-0-29"><a class="anchor" href="#0-2-0-booleos-0-29">[0.2.0] - BooleOS 0.29</a></h2>
+<p>Tested against BooleOS 0.29.0 (stable): selftest 42/42.</p>
+<h3 id="added-1"><a class="anchor" href="#added-1">Added</a></h3>
 <ul>
 <li><code>clock</code> (43): the monotonic clock in nanoseconds, from the same 10 ms
   ticks as <code>uptime</code>; the real-time clock returns -ENODEV.</li>
@@ -39,7 +88,7 @@
 <li>CONTRIBUTING.md: each Balun release follows the latest BooleOS stable
   release, and the steps to update Balun when a new one comes out.</li>
 </ul>
-<h3 id="changed"><a class="anchor" href="#changed">Changed</a></h3>
+<h3 id="changed-1"><a class="anchor" href="#changed-1">Changed</a></h3>
 <ul>
 <li>ABI 0.29. Failed calls return the negative error codes BooleOS 0.29
   returns (<code>-ENOENT</code>, <code>-EBADF</code>, <code>-EFAULT</code>, <code>-EINVAL</code>, ...) instead of -1;
@@ -50,7 +99,7 @@
 </ul>
 <h2 id="0-1-1-booleos-selftest-41-41"><a class="anchor" href="#0-1-1-booleos-selftest-41-41">[0.1.1] - BooleOS selftest 41/41</a></h2>
 <p>Tested against BooleOS 0.28.0 (stable).</p>
-<h3 id="added-1"><a class="anchor" href="#added-1">Added</a></h3>
+<h3 id="added-2"><a class="anchor" href="#added-2">Added</a></h3>
 <ul>
 <li><code>pageref</code>: Balun keeps the copy-on-write counts BooleOS keeps. After
   <code>fork()</code> every guest page is shared and write-protected; the first write
@@ -64,7 +113,7 @@
 <li>Tests: <code>cowcall</code> (calls that write into a shared page), <code>pci</code>, <code>pageref</code>;
   the selftest case now needs every check to pass, with no <code>--lenient</code>.</li>
 </ul>
-<h3 id="changed-1"><a class="anchor" href="#changed-1">Changed</a></h3>
+<h3 id="changed-2"><a class="anchor" href="#changed-2">Changed</a></h3>
 <ul>
 <li>CI runs twice: against BooleOS <code>stable</code> (must pass; releases come from
   it) and against BooleOS <code>nightly</code> (an early warning that never blocks).</li>

@@ -3,9 +3,9 @@
     "dev": {
       "desc": "USB HID via xHCI",
       "phase": "26",
-      "version": "0.26.0"
+      "version": "0.27.0-nightly"
     },
-    "published_at": "2026-12-12T04:37:14Z",
-    "tag": "v0.25.0"
+    "published_at": "2026-12-12T14:38:23Z",
+    "tag": "v0.26.0"
   }
 }

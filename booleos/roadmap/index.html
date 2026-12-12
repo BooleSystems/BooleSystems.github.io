@@ -24,11 +24,11 @@
   <a class="lang" href="/pt/booleos/roadmap/" hreflang="pt" lang="pt" title="Português">PT</a>
 </header>
 <main>
-<nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/booleos/">Overview</a><a href="/booleos/download/">Download</a><a href="/booleos/changelog/">Changelog</a><a href="/booleos/roadmap/" aria-current="page">Roadmap</a></div></nav><section class="hero small-hero"><h1>BooleOS Roadmap</h1><span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.25.0"><span class="vlabel">Stable</span> v0.25.0 <span class="vdate">Dec 12, 2026</span></span></section><section><div class="bar"><span style="width:74.3%"></span></div>
-<p class="muted small">26 of 35 phases done on the way to 1.0</p><div class="versions-dev"><span class="version next"><span class="vlabel">Next</span> v0.26.0</span><p class="dev">v0.26.0 (Phase 26: USB HID via xHCI) is done on the <code>nightly</code> branch and is going through the release tests. Until it passes, the stable release is the one to download.</p></div><ol class="phases roadmap"><li class="ok"><span class="num">0</span><span>Bootloader (Multiboot2) + VGA text output</span><span class="st">Done</span></li><li class="ok"><span class="num">1</span><span>GDT, IDT, PIC, PIT (100 Hz), PS/2 keyboard</span><span class="st">Done</span></li><li class="ok"><span class="num">2</span><span>PMM (Physical Memory Manager) + VMM with paging + kernel heap (<code>kmalloc</code>/<code>kfree</code>)</span><span class="st">Done</span></li><li class="ok"><span class="num">3</span><span>Process table + cooperative round-robin scheduler, per-process context switch, per-process CR3, exception handlers</span><span class="st">Done</span></li><li class="ok"><span class="num">4</span><span>TSS, ring 3 usermode, syscalls via <code>int 0x80</code></span><span class="st">Done</span></li><li class="ok"><span class="num">5</span><span>Multiboot2 module parser, flat ramfs, ELF32 loader, <code>exec()</code>, <code>user/init</code></span><span class="st">Done</span></li><li class="ok"><span class="num">6</span><span>Syscall return value in <code>eax</code>, preemption via IRQ0 (10-tick slice)</span><span class="st">Done</span></li><li class="ok"><span class="num">7</span><span><code>SYS_READ</code>, keyboard ringbuffer, interactive userland shell</span><span class="st">Done</span></li><li class="ok"><span class="num">8</span><span><code>SYS_EXEC</code>, Ctrl+C, foreground PID, copy-from-user</span><span class="st">Done</span></li><li class="ok"><span class="num">9</span><span><code>SYS_OPEN</code>, <code>SYS_CLOSE</code>, <code>SYS_READ</code> for ramfs files, per-process fd table</span><span class="st">Done</span></li><li class="ok"><span class="num">10</span><span>Persistent disk: ATA PIO driver, FAT16 read/write, <code>SYS_CREATE</code>/<code>SYS_WRITE_FILE</code>, <code>touch</code>, editor with real saving</span><span class="st">Done</span></li><li class="ok"><span class="num">11</span><span>PCI bus enumeration (legacy Configuration Mechanism #1), device table, <code>SYS_PCI_LIST</code>/<code>lspci</code></span><span class="st">Done</span></li><li class="ok"><span class="num">12</span><span>ATA IRQ-driven I/O: IRQ14/15 handlers, process blocking instead of busy-wait, exclusion gate, <code>PROCESS_BLOCKED</code></span><span class="st">Done</span></li><li class="ok"><span class="num">13</span><span><code>fork()</code>: full address-space duplication, fabricated child kernel stack (resumes via <code>isr128_resume</code>), fd table duplication, <code>SYS_FORK</code></span><span class="st">Done</span></li><li class="ok"><span class="num">14</span><span>Kernel memory-safety hardening: userland pointer validation (4 confirmed ring 3 → ring 0 bugs), <code>kmalloc()</code> overflow fix, <code>sys_open</code>/<code>sys_create</code>/<code>sys_exec</code>/<code>sys_getarg</code> string validation; version centralized in <code>kernel/version.h</code></span><span class="st">Done</span></li><li class="ok"><span class="num">15</span><span>FAT16 subdirectories: <code>mkdir</code>/<code>cd</code>, path-aware <code>touch</code>/<code>edit</code>/<code>ls</code>, shared <code>dir_lookup()</code>/<code>dir_insert()</code>/<code>resolve_path()</code> core, <code>SYS_CHDIR</code>/<code>SYS_MKDIR</code>, <code>exec()</code> inherits <code>cwd_cluster</code></span><span class="st">Done</span></li><li class="ok"><span class="num">16</span><span>Inter-process pipes (<code>SYS_PIPE</code>/<code>SYS_EXEC_PIPE</code>) and a real blocking <code>waitpid()</code>; shell gains <code>cmd1 | cmd2</code></span><span class="st">Done</span></li><li class="ok"><span class="num">17</span><span>Cleanup A — mechanical fixes from the old audit, known technical debt, libnos/shell tool consolidation, test/build infrastructure</span><span class="st">Done</span></li><li class="ok"><span class="num">18</span><span>Safety/portability foundation (HAL + Safe Mode)</span><span class="st">Done</span></li><li class="ok"><span class="num">19</span><span>SDK / app-development experience</span><span class="st">Done</span></li><li class="ok"><span class="num">20</span><span>Crash handler leads into Safe Mode (a crash saves a dump, resets, and Safe Mode shows it)</span><span class="st">Done</span></li><li class="ok"><span class="num">21</span><span>Copy-on-write <code>fork()</code></span><span class="st">Done</span></li><li class="ok"><span class="num">22</span><span><code>unlink()</code>/<code>rmdir()</code></span><span class="st">Done</span></li><li class="ok"><span class="num">23</span><span>Memory/CR3 release in <code>process_exit()</code></span><span class="st">Done</span></li><li class="ok"><span class="num">24</span><span><code>e1000</code> driver + minimal TCP/IP (ping)</span><span class="st">Done</span></li><li class="ok"><span class="num">25</span><span>AHCI driver</span><span class="st">Done</span></li><li class="todo"><span class="num">26</span><span>USB HID via xHCI</span><span class="st">Planned</span></li><li class="todo"><span class="num">27</span><span>Heap and identity-map redesign + architecture separation (<code>arch/x86</code>)</span><span class="st">Planned</span></li><li class="todo"><span class="num">28</span><span>Linear framebuffer + simple GUI</span><span class="st">Planned</span></li><li class="todo"><span class="num">29</span><span>Syscall deprecation/compatibility strategy</span><span class="st">Planned</span></li><li class="todo"><span class="num">30</span><span>Second pass of audit fixes</span><span class="st">Planned</span></li><li class="todo"><span class="num">31</span><span>General polish</span><span class="st">Planned</span></li><li class="todo"><span class="num">32</span><span>FAT32 (FAT16 keeps working) + an installer that puts the system on a disk</span><span class="st">Planned</span></li><li class="todo"><span class="num">33</span><span>Run the test suite outside QEMU (Bochs, VirtualBox), headless</span><span class="st">Planned</span></li><li class="todo"><span class="num">34</span><span>DOOM engine port (v1.0.0 milestone)</span><span class="st">Planned</span></li></ol></section>
-<details class="full"><summary>Full roadmap</summary><section class="doc"><p class="muted small">Rendered from ROADMAP.md at v0.25.0.</p><p>The table below is the granular phase table: one row per phase AND per
-sub-phase, for both completed work (Phases 0–24, detailed in <code>README.md</code>,
-<code>CHANGELOG.md</code> and <code>docs/</code>) and planned work (Phases 26–34, ending at the
+<nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/booleos/">Overview</a><a href="/booleos/download/">Download</a><a href="/booleos/changelog/">Changelog</a><a href="/booleos/roadmap/" aria-current="page">Roadmap</a></div></nav><section class="hero small-hero"><h1>BooleOS Roadmap</h1><span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.26.0"><span class="vlabel">Stable</span> v0.26.0 <span class="vdate">Dec 12, 2026</span></span></section><section><div class="bar"><span style="width:77.1%"></span></div>
+<p class="muted small">27 of 35 phases done on the way to 1.0</p><div class="versions-dev"><span class="version next"><span class="vlabel">Next</span> v0.27.0</span><p class="dev">v0.27.0 (Phase 26: USB HID via xHCI) is in development on the <code>nightly</code> branch. The download above is the stable release.</p></div><ol class="phases roadmap"><li class="ok"><span class="num">0</span><span>Bootloader (Multiboot2) + VGA text output</span><span class="st">Done</span></li><li class="ok"><span class="num">1</span><span>GDT, IDT, PIC, PIT (100 Hz), PS/2 keyboard</span><span class="st">Done</span></li><li class="ok"><span class="num">2</span><span>PMM (Physical Memory Manager) + VMM with paging + kernel heap (<code>kmalloc</code>/<code>kfree</code>)</span><span class="st">Done</span></li><li class="ok"><span class="num">3</span><span>Process table + cooperative round-robin scheduler, per-process context switch, per-process CR3, exception handlers</span><span class="st">Done</span></li><li class="ok"><span class="num">4</span><span>TSS, ring 3 usermode, syscalls via <code>int 0x80</code></span><span class="st">Done</span></li><li class="ok"><span class="num">5</span><span>Multiboot2 module parser, flat ramfs, ELF32 loader, <code>exec()</code>, <code>user/init</code></span><span class="st">Done</span></li><li class="ok"><span class="num">6</span><span>Syscall return value in <code>eax</code>, preemption via IRQ0 (10-tick slice)</span><span class="st">Done</span></li><li class="ok"><span class="num">7</span><span><code>SYS_READ</code>, keyboard ringbuffer, interactive userland shell</span><span class="st">Done</span></li><li class="ok"><span class="num">8</span><span><code>SYS_EXEC</code>, Ctrl+C, foreground PID, copy-from-user</span><span class="st">Done</span></li><li class="ok"><span class="num">9</span><span><code>SYS_OPEN</code>, <code>SYS_CLOSE</code>, <code>SYS_READ</code> for ramfs files, per-process fd table</span><span class="st">Done</span></li><li class="ok"><span class="num">10</span><span>Persistent disk: ATA PIO driver, FAT16 read/write, <code>SYS_CREATE</code>/<code>SYS_WRITE_FILE</code>, <code>touch</code>, editor with real saving</span><span class="st">Done</span></li><li class="ok"><span class="num">11</span><span>PCI bus enumeration (legacy Configuration Mechanism #1), device table, <code>SYS_PCI_LIST</code>/<code>lspci</code></span><span class="st">Done</span></li><li class="ok"><span class="num">12</span><span>ATA IRQ-driven I/O: IRQ14/15 handlers, process blocking instead of busy-wait, exclusion gate, <code>PROCESS_BLOCKED</code></span><span class="st">Done</span></li><li class="ok"><span class="num">13</span><span><code>fork()</code>: full address-space duplication, fabricated child kernel stack (resumes via <code>isr128_resume</code>), fd table duplication, <code>SYS_FORK</code></span><span class="st">Done</span></li><li class="ok"><span class="num">14</span><span>Kernel memory-safety hardening: userland pointer validation (4 confirmed ring 3 → ring 0 bugs), <code>kmalloc()</code> overflow fix, <code>sys_open</code>/<code>sys_create</code>/<code>sys_exec</code>/<code>sys_getarg</code> string validation; version centralized in <code>kernel/version.h</code></span><span class="st">Done</span></li><li class="ok"><span class="num">15</span><span>FAT16 subdirectories: <code>mkdir</code>/<code>cd</code>, path-aware <code>touch</code>/<code>edit</code>/<code>ls</code>, shared <code>dir_lookup()</code>/<code>dir_insert()</code>/<code>resolve_path()</code> core, <code>SYS_CHDIR</code>/<code>SYS_MKDIR</code>, <code>exec()</code> inherits <code>cwd_cluster</code></span><span class="st">Done</span></li><li class="ok"><span class="num">16</span><span>Inter-process pipes (<code>SYS_PIPE</code>/<code>SYS_EXEC_PIPE</code>) and a real blocking <code>waitpid()</code>; shell gains <code>cmd1 | cmd2</code></span><span class="st">Done</span></li><li class="ok"><span class="num">17</span><span>Cleanup A — mechanical fixes from the old audit, known technical debt, libnos/shell tool consolidation, test/build infrastructure</span><span class="st">Done</span></li><li class="ok"><span class="num">18</span><span>Safety/portability foundation (HAL + Safe Mode)</span><span class="st">Done</span></li><li class="ok"><span class="num">19</span><span>SDK / app-development experience</span><span class="st">Done</span></li><li class="ok"><span class="num">20</span><span>Crash handler leads into Safe Mode (a crash saves a dump, resets, and Safe Mode shows it)</span><span class="st">Done</span></li><li class="ok"><span class="num">21</span><span>Copy-on-write <code>fork()</code></span><span class="st">Done</span></li><li class="ok"><span class="num">22</span><span><code>unlink()</code>/<code>rmdir()</code></span><span class="st">Done</span></li><li class="ok"><span class="num">23</span><span>Memory/CR3 release in <code>process_exit()</code></span><span class="st">Done</span></li><li class="ok"><span class="num">24</span><span><code>e1000</code> driver + minimal TCP/IP (ping)</span><span class="st">Done</span></li><li class="ok"><span class="num">25</span><span>AHCI driver</span><span class="st">Done</span></li><li class="ok"><span class="num">26</span><span>USB HID via xHCI</span><span class="st">Done</span></li><li class="todo"><span class="num">27</span><span>Heap and identity-map redesign + architecture separation (<code>arch/x86</code>)</span><span class="st">Planned</span></li><li class="todo"><span class="num">28</span><span>Linear framebuffer + simple GUI</span><span class="st">Planned</span></li><li class="todo"><span class="num">29</span><span>Syscall deprecation/compatibility strategy</span><span class="st">Planned</span></li><li class="todo"><span class="num">30</span><span>Second pass of audit fixes</span><span class="st">Planned</span></li><li class="todo"><span class="num">31</span><span>General polish</span><span class="st">Planned</span></li><li class="todo"><span class="num">32</span><span>FAT32 (FAT16 keeps working) + an installer that puts the system on a disk</span><span class="st">Planned</span></li><li class="todo"><span class="num">33</span><span>Run the test suite outside QEMU (Bochs, VirtualBox), headless</span><span class="st">Planned</span></li><li class="todo"><span class="num">34</span><span>DOOM engine port (v1.0.0 milestone)</span><span class="st">Planned</span></li></ol></section>
+<details class="full"><summary>Full roadmap</summary><section class="doc"><p class="muted small">Rendered from ROADMAP.md at v0.26.0.</p><p>The table below is the granular phase table: one row per phase AND per
+sub-phase, for both completed work (Phases 0–26, detailed in <code>README.md</code>,
+<code>CHANGELOG.md</code> and <code>docs/</code>) and planned work (Phases 27–34, ending at the
 v1.0.0 milestone, detailed in the section further down). Planned
 sub-phases become completed rows as they land.</p>
 <p>There is deliberately no package-manager phase anywhere in this roadmap — it was considered and decided against.</p>
@@ -297,44 +297,44 @@ restructuring after Phase 16) use a hyphen and an uppercase letter
 <tr>
 <td><strong>26</strong></td>
 <td>USB HID via xHCI</td>
-<td>🔜 Planned</td>
-<td>below</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.26.0]</code>, <code>docs/usb.md</code>, <code>docs/input.md</code></td>
 </tr>
 <tr>
 <td><strong>26-A</strong></td>
 <td>Enumerate the xHCI controller</td>
-<td>🔜 Planned</td>
-<td>below</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.26.0]</code>, <code>docs/usb.md</code></td>
 </tr>
 <tr>
 <td><strong>26-B</strong></td>
 <td>Port reset</td>
-<td>🔜 Planned</td>
-<td>below</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.26.0]</code>, <code>docs/usb.md</code></td>
 </tr>
 <tr>
 <td><strong>26-C</strong></td>
 <td>Enumerate the connected device</td>
-<td>🔜 Planned</td>
-<td>below</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.26.0]</code>, <code>docs/usb.md</code></td>
 </tr>
 <tr>
 <td><strong>26-D</strong></td>
 <td>Parse HID reports</td>
-<td>🔜 Planned</td>
-<td>below</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.26.0]</code>, <code>docs/usb.md</code></td>
 </tr>
 <tr>
 <td><strong>26-E</strong></td>
 <td>USB HID keyboard driver</td>
-<td>🔜 Planned</td>
-<td>below</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.26.0]</code>, <code>docs/usb.md</code></td>
 </tr>
 <tr>
 <td><strong>26-F</strong></td>
 <td>Deflection — canonical input event (unifies PS/2 + USB HID)</td>
-<td>🔜 Planned</td>
-<td>below</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.26.0]</code>, <code>docs/input.md</code></td>
 </tr>
 <tr>
 <td><strong>27</strong></td>
@@ -489,28 +489,12 @@ restructuring after Phase 16) use a hyphen and an uppercase letter
 </ul>
 <h3 id="phase-25-ahci-driver-modern-sata-closed-in-0-25-0"><a class="anchor" href="#phase-25-ahci-driver-modern-sata-closed-in-0-25-0">Phase 25 — AHCI driver (modern SATA) (closed in 0.25.0)</a></h3>
 <p>Done; see the table above, CHANGELOG <code>[0.25.0]</code> and <code>docs/ahci.md</code>. A polling driver for one SATA port (LBA48 DMA, one sector per command, static buffers), chosen by the HAL when there is no IDE disk. QEMU's default <code>pc</code> machine stays, with an <code>ich9-ahci</code> controller added, so the selftest's 440FX check still holds; the same kernel also boots on <code>-machine q35</code>. Not done on purpose: NCQ, interrupts, hot-plug, a write-cache flush, more than one disk.</p>
-<h3 id="phase-26-usb-hid-via-the-xhci-controller"><a class="anchor" href="#phase-26-usb-hid-via-the-xhci-controller">Phase 26 — USB HID via the xHCI controller</a></h3>
+<h3 id="phase-26-usb-hid-via-the-xhci-controller-closed-in-0-26-0"><a class="anchor" href="#phase-26-usb-hid-via-the-xhci-controller-closed-in-0-26-0">Phase 26 — USB HID via the xHCI controller (closed in 0.26.0)</a></h3>
+<p>Done; see the table above, CHANGELOG <code>[0.26.0]</code>, <code>docs/usb.md</code> and <code>docs/input.md</code>. 26-A to 26-C are the xHCI driver (controller bring-up, port reset, enumeration of each device on a root hub port), 26-D and 26-E turn the reports of a HID boot keyboard or mouse into input events, and 26-F is Deflection: one <code>input_event_t</code> with BooleOS key codes and a device id, one kernel queue fed by the PS/2 and USB drivers, read by <code>SYS_READ</code>, <code>SYS_READ_RAW</code>, <code>SYS_INPUT_EVENT</code>, the crash screen and Safe Mode. The event ring is drained from the timer interrupt. Not done on purpose, carried over (<code>docs/usb.md</code>, "Not supported yet"):</p>
 <ul>
-<li><strong>Goal:</strong> keyboard/mouse working over USB — essential for running on modern hardware without a physical PS/2 port.</li>
-<li><strong>Approach:</strong> xHCI has its own descriptor structures and considerably more state than AHCI, with a full USB protocol stack on top (device enumeration, descriptors, endpoints, control and interrupt transfers).</li>
-<li><strong>Main risk:</strong> by far the largest scope/complexity jump in the entire roadmap — treated as its own sub-roadmap rather than one monolithic phase.</li>
-<li>
-<p><strong>Depends on:</strong> Phase 11 (PCI). Technically independent of Phases 24–25, but recommended to come last among the driver phases since it's the largest complexity jump.</p>
-</li>
-<li>
-<p>26-A: enumerate the xHCI controller</p>
-</li>
-<li>26-B: port reset</li>
-<li>26-C: enumerate the connected device</li>
-<li>26-D: parse HID reports (a real keyboard/mouse)</li>
-<li>26-E: USB HID keyboard driver (takes the parsed HID reports of 26-D and turns them into key events; the mouse side stays with 26-D)</li>
-<li>26-F: <strong>Deflection</strong>, the canonical input event (unifies PS/2 + USB HID)</li>
-<li><strong>Why:</strong> the PS/2 driver and the new USB HID driver each deliver data in their own raw format (PS/2 scancode vs. parsed HID report). This sub-phase unifies them before any app reads input, so no app needs to know whether the keyboard is PS/2 or USB.</li>
-<li>Define a single <code>input_event_t</code>: event type (key down / key up) + a BooleOS-own standardized keycode enum (neither raw PS/2 scancodes nor USB usage codes) + source <code>device_id</code>.</li>
-<li>The PS/2 driver and the USB HID driver (built in 26-A–26-E) translate their raw format into <code>input_event_t</code> and push it onto one kernel-wide queue.</li>
-<li>Apps read only from that single queue, never from a device driver directly.</li>
-<li><code>device_id</code> will later allow telling apart several keyboards plugged in at once (e.g. per-device local multiplayer); no extra implementation now — the field just has to exist and be filled in correctly from the start.</li>
-<li><strong>Why here and not later:</strong> every GUI app built from Phase 28 on (launcher, settings, DOOM) reads input through the standard queue from day one, avoiding rewrites when more input backends (Bluetooth, etc.) appear.</li>
+<li>Hotplug: devices are enumerated once at boot.</li>
+<li>Hubs, interrupts or MSI, the report protocol (scroll wheel), and every class other than HID boot devices.</li>
+<li>Safe Mode starts before USB, so it reads the PS/2 keyboard only (firmware PS/2 emulation covers most real machines).</li>
 </ul>
 <h3 id="phase-27-heap-and-identity-map-redesign-architecture-separation"><a class="anchor" href="#phase-27-heap-and-identity-map-redesign-architecture-separation">Phase 27 — Heap and identity-map redesign + architecture separation</a></h3>
 <ul>

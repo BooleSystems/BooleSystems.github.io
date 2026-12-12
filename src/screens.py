@@ -4,9 +4,17 @@
 
 Usage: screens.py ISO DISK OUTDIR
 
-Every wait polls a condition (serial log or VGA text memory) with a timeout;
-no fixed sleeps stand in for "the guest is probably ready". Exit code 0 only
-if every shot was taken; a failed shot leaves the previous PNG in place.
+Every wait polls a condition (serial log, VGA text memory or the pixels of a
+screendump) with a timeout; no fixed sleeps stand in for "the guest is
+probably ready". Exit code 0 only if every shot was taken. build.py points
+OUTDIR at an empty directory and only replaces the published shots when the
+whole set worked.
+
+From 0.28.0 the default GRUB entry boots into Raster, the graphical launcher,
+on a 1024x768 framebuffer. Those releases get Raster shots and a selftest run
+from Raster; older ones boot to the shell in VGA text mode and get a boot log
+shot instead. The layout and colors below follow BooleOS's user/raster.c and
+its tools/test/cases/raster.py.
 """
 
 import json
@@ -21,6 +29,14 @@ import time
 
 QEMU = os.environ.get("QEMU", "qemu-system-x86_64")
 POLL = 0.1
+
+FB_RE = r"\[FB\]\s+Framebuffer (\d+)x(\d+)x\d+ at"
+RASTER_UP_RE = r"raster: entries (\d+)"
+PROMPT_RE = r"\n> "
+TITLEBAR = 0x304A68
+TILE = 0x384858
+TILE_SEL = 0xD08030
+TITLE_H, HINT_H, TILE_W, TILE_H, GAP, MARGIN = 48, 80, 240, 128, 32, 32
 
 KEYS = {" ": "spc", ".": "dot", "-": "minus", "/": "slash", "\n": "ret",
         ",": "comma", "=": "equal", "_": ("shift", "minus"),
@@ -137,6 +153,21 @@ class Vm:
         self.type(line + "\n")
         self.wait_serial(r"\n> ", timeout, after=mark)
 
+    def pixels(self):
+        """(width, height, RGB bytes) of the screen, from a PPM screendump."""
+        path = os.path.join(self.dir, "screen.ppm")
+        if os.path.exists(path):
+            os.remove(path)
+        self.cmd("screendump", filename=path)
+        self.wait(lambda: os.path.exists(path) and os.path.getsize(path) > 0, 10, "screendump")
+        with open(path, "rb") as f:
+            data = f.read()
+        m = re.match(rb"P6\s+(\d+)\s+(\d+)\s+(\d+)\s", data)
+        if not m:
+            raise RuntimeError("screendump is not a PPM")
+        w, h = int(m.group(1)), int(m.group(2))
+        return w, h, data[m.end():m.end() + w * h * 3]
+
     def shot(self, path):
         tmp = path + ".tmp.png"
         self.cmd("screendump", filename=tmp, format="png")
@@ -156,11 +187,76 @@ class Vm:
         shutil.rmtree(self.dir, ignore_errors=True)
 
 
+class Raster:
+    """Where Raster draws its tiles (user/raster.c layout()), so a shot can
+    wait until the screen shows what it should."""
+
+    def __init__(self, vm, w, h, ntiles):
+        self.vm, self.w, self.h, self.n = vm, w, h, ntiles
+        self.cols = max(1, min(ntiles, (w - 2 * MARGIN + GAP) // (TILE_W + GAP)))
+        self.rows = max(1, (h - TITLE_H - HINT_H - 2 * GAP + GAP) // (TILE_H + GAP))
+        used = min(self.rows, (ntiles + self.cols - 1) // self.cols)
+        self.grid_x = (w - (self.cols * TILE_W + (self.cols - 1) * GAP)) // 2
+        self.grid_y = TITLE_H + (h - TITLE_H - HINT_H - (used * TILE_H + (used - 1) * GAP)) // 2
+        self.px = b""
+
+    def pixel(self, x, y):
+        o = (y * self.w + x) * 3
+        r, g, b = self.px[o:o + 3]
+        return (r << 16) | (g << 8) | b
+
+    def tile(self, i):
+        x = self.grid_x + (i % self.cols) * (TILE_W + GAP)
+        y = self.grid_y + (i // self.cols) * (TILE_H + GAP)
+        return self.pixel(x + 8, y + 8)
+
+    def only_selected(self, sel):
+        w, h, self.px = self.vm.pixels()
+        if (w, h) != (self.w, self.h) or self.pixel(2, 2) != TITLEBAR:
+            return False
+        shown = min(self.n, self.cols * self.rows)
+        return all(self.tile(i) == (TILE_SEL if i == sel else TILE) for i in range(shown))
+
+    def wait_selected(self, sel, timeout=20):
+        self.vm.wait(lambda: self.only_selected(sel), timeout, "Raster with tile %d selected" % sel)
+
+
+def gui_shots(vm, out):
+    """0.28.0 and later: Raster at boot, a selftest run from it, then the
+    shell on the framebuffer console."""
+    m = re.search(FB_RE, vm.serial())
+    if not m:
+        raise RuntimeError("Raster came up but there is no [FB] line on serial")
+    n = int(re.search(RASTER_UP_RE, vm.serial()).group(1))
+    ras = Raster(vm, int(m.group(1)), int(m.group(2)), n)
+    ras.wait_selected(0)
+    # The selftest tile, picked with the arrow keys like a person would.
+    sel = 2
+    for _ in range(sel):
+        vm.key("right")
+    ras.wait_selected(sel)
+    vm.shot(os.path.join(out, "raster.png"))
+    mark = len(vm.serial())
+    vm.key("ret")
+    vm.wait_serial(r"Selftest: \d+/\d+ passed", 180, after=mark)
+    vm.wait_serial(r"raster: press a key to go back", 30, after=mark)
+    vm.shot(os.path.join(out, "raster_run.png"))
+    vm.key("spc")
+    ras.wait_selected(sel)
+    mark = len(vm.serial())
+    vm.key("esc")
+    vm.wait_serial(r"raster: done", 15, after=mark)
+    vm.wait_serial(PROMPT_RE, 15, after=mark)
+
+
 def shell_shots(iso, disk, out):
     vm = Vm(iso, disk)
     try:
-        vm.wait_serial(r"\n> ", 90)
-        vm.shot(os.path.join(out, "boot.png"))
+        vm.wait_serial(PROMPT_RE + "|" + RASTER_UP_RE, 90)
+        if re.search(RASTER_UP_RE, vm.serial()):
+            gui_shots(vm, out)
+        else:
+            vm.shot(os.path.join(out, "boot.png"))
         vm.run("clear")
         vm.run("fetch")
         vm.run("ls")
@@ -170,6 +266,8 @@ def shell_shots(iso, disk, out):
         vm.run("lspci")
         vm.run("ping 10.0.2.2", timeout=60)
         vm.shot(os.path.join(out, "hardware.png"))
+        if os.path.exists(os.path.join(out, "raster_run.png")):
+            return
         vm.run("clear")
         mark = len(vm.serial())
         vm.type("run selftest\n")
@@ -184,8 +282,11 @@ def safemode_shot(iso, disk, out):
     try:
         # GRUB menu: wait until it is drawn, then pick the Safe Mode entry.
         vm.wait_screen("Safe Mode", 30)
-        vm.shot(os.path.join(out, "grub.png"))
+        vm.wait(lambda: "executed automatically" in vm.screen(), 30, "the GRUB countdown line")
         lines = vm.screen().splitlines()
+        # 0.28.0 split the menu into the GUI and text mode entries.
+        name = "menu.png" if any("(text mode)" in l for l in lines) else "grub.png"
+        vm.shot(os.path.join(out, name))
         entries = [l for l in lines if "BooleOS" in l]
         idx = next(i for i, l in enumerate(entries) if "Safe Mode" in l)
         for _ in range(idx):

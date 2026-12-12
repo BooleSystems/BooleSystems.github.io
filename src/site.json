@@ -13,7 +13,9 @@
       "dev_branch": "nightly",
       "version_file": "kernel/version.h",
       "run_readme": "tools/release_readme.txt",
-      "screens": true,
+      "screens": {
+        "tag": "v0.28.0"
+      },
       "tagline": {
         "en": "A bare-metal x86 operating system written from scratch in C99 and assembly.",
         "pt": "Um sistema operacional x86 bare-metal escrito do zero em C99 e assembly."
@@ -55,7 +57,11 @@
       "readme_sections": [
         "Status",
         "Differences from BooleOS"
-      ]
+      ],
+      "download_note": {
+        "en": "A static 32-bit x86 Linux program built from the release tag. Run chmod +x on it first. The BooleOS programs it runs come from a BooleOS build; the README explains how to make them.",
+        "pt": "Um programa estático de Linux x86 32-bit, compilado a partir da tag da versão. Rode chmod +x nele antes. Os programas do BooleOS que ele roda vêm de uma build do BooleOS; o README explica como gerar."
+      }
     }
   ]
 }

@@ -17,7 +17,7 @@ Versions, downloads, the changelog, the roadmap, the run command and the screens
 | "In development" line | `kernel/version.h` on the `nightly` branch |
 | Screenshots | the release zip, booted headless in QEMU by `src/screens.py` |
 
-The workflow `.github/workflows/update.yml` runs `src/build.py` every hour, on every change under `src/`, and on demand, and commits the generated HTML to `main` when something changed. GitHub Pages serves `main` as is (`.nojekyll`). Screenshots are retaken only when the latest release tag differs from `assets/screens/<project>/TAG`.
+The workflow `.github/workflows/update.yml` runs `src/build.py` every hour, on every change under `src/`, and on demand, and commits the generated HTML to `main` when something changed. GitHub Pages serves `main` as is (`.nojekyll`). Screenshots do not follow every release. `"screens": {"tag": "vX.Y.Z"}` in `site.json` pins them to one release, and they are retaken only when that tag differs from `assets/screens/<project>/TAG` and the release exists (`"screens": true` follows the latest release). Change the tag when a release looks different enough to be worth new pictures. A new set replaces the old one only when every shot worked.
 
 ## Layout
 
@@ -36,7 +36,7 @@ index.html, pt/, booleos/, data/   generated, do not edit
 2. Write `src/content/<slug>.en.md` and `<slug>.pt.md` (and optionally `<slug>-process.*.md`).
 3. Push. The workflow builds the new pages.
 
-A project gets a changelog page if its repository has `CHANGELOG.md`, and a roadmap page if it has `ROADMAP.md`. A project with no published release yet gets only its overview page, marked as not released; its first release adds the download, changelog and roadmap pages on the next build. Until then, `repo_version` (`file` and `define`) reads a version string from a header on the default branch and shows it as "in the repository, no release yet", and `readme_sections` copies those `## ` sections of the repository's README onto the page. A license comes from `license` in `site.json` if set, otherwise from what GitHub detects in the repository.
+A project gets a changelog page if its repository has `CHANGELOG.md`, and a roadmap page if it has `ROADMAP.md`. A project with no published release yet gets only its overview page, marked as not released; its first release adds the download, changelog and roadmap pages on the next build. Until then, `repo_version` (`file` and `define`) reads a version string from a header on the default branch and shows it as "in the repository, no release yet", and `readme_sections` copies those `## ` sections of the repository's README onto the page (at the release tag once there is one). `download_note` replaces the text under the download button, which by default describes the BooleOS zip. The changelog, roadmap and docs links show up only when the repository has those files. A license comes from `license` in `site.json` if set, otherwise from what GitHub detects in the repository.
 
 ## Build locally
 

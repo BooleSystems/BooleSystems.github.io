@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balun Changelog</title>
+<meta name="description" content="Runs BooleOS programs on Linux by translating their system calls.">
+<link rel="canonical" href="https://boolesystems.github.io/balun/changelog/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/balun/changelog/"><link rel="alternate" hreflang="pt" href="https://boolesystems.github.io/pt/balun/changelog/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Balun Changelog">
+<meta property="og:description" content="Runs BooleOS programs on Linux by translating their system calls.">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="https://boolesystems.github.io/balun/changelog/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=7f5b0a1b5b">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav class="tabs"><a href="/booleos/">BooleOS</a><a href="/balun/" aria-current="true">Balun</a></nav>
+  <a class="lang" href="/pt/balun/changelog/" hreflang="pt" lang="pt" title="Português">PT</a>
+</header>
+<main>
+<nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/balun/">Overview</a><a href="/balun/download/">Download</a><a href="/balun/changelog/" aria-current="page">Changelog</a></div></nav><section class="hero small-hero"><h1>Balun Changelog</h1><span class="version" data-repo="BooleSystems/balun" data-tag="v0.1.1"><span class="vlabel">Stable</span> v0.1.1 <span class="vdate">Dec 12, 2026</span></span></section><section class="doc"><p class="muted small">Rendered from CHANGELOG.md at v0.1.1.</p><h2 id="0-1-1-booleos-selftest-41-41"><a class="anchor" href="#0-1-1-booleos-selftest-41-41">[0.1.1] - BooleOS selftest 41/41</a></h2>
+<p>Tested against BooleOS 0.28.0 (stable).</p>
+<h3 id="added"><a class="anchor" href="#added">Added</a></h3>
+<ul>
+<li><code>pageref</code>: Balun keeps the copy-on-write counts BooleOS keeps. After
+  <code>fork()</code> every guest page is shared and write-protected; the first write
+  (by the program or by a call such as <code>read</code> or <code>getcwd</code>) gives the writer
+  its own copy. <code>src/core/pages.c</code>.</li>
+<li>PCI: <code>pci_list</code> (the shell's <code>lspci</code>) and <code>pci_find</code> show the bus of
+  QEMU's default <code>pc</code> machine, the one BooleOS is tested on, without the
+  network card.</li>
+<li><code>--deny NUM</code>: treat a system call as unsupported, to see whether a
+  program needs it.</li>
+<li>Tests: <code>cowcall</code> (calls that write into a shared page), <code>pci</code>, <code>pageref</code>;
+  the selftest case now needs every check to pass, with no <code>--lenient</code>.</li>
+</ul>
+<h3 id="changed"><a class="anchor" href="#changed">Changed</a></h3>
+<ul>
+<li>CI runs twice: against BooleOS <code>stable</code> (must pass; releases come from
+  it) and against BooleOS <code>nightly</code> (an early warning that never blocks).</li>
+</ul>
+<h3 id="fixed"><a class="anchor" href="#fixed">Fixed</a></h3>
+<ul>
+<li><code>pci_find</code> returned -1, which programs read as "found".</li>
+</ul>
+<h2 id="0-1-0-first-version"><a class="anchor" href="#0-1-0-first-version">[0.1.0] - first version</a></h2>
+<p>BooleOS 0.28 programs on Linux: the ELF loader, the system calls, the
+ramfs, a directory as the FAT16 disk, the console on a terminal, fork,
+exec and pipes. Tested against BooleOS 0.28.0-nightly.</p></section>
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js?v=2e67011a14" defer></script>
+</body>
+</html>

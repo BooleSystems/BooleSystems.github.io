@@ -83,6 +83,9 @@ T = {
             "selftest": "The built-in selftest: every test passes",
             "grub": "GRUB menu: normal boot, debug, Safe Mode and the previous release",
             "safemode": "Safe Mode, entered from GRUB",
+            "raster": "Raster, the graphical launcher BooleOS boots into, with the selftest tile picked",
+            "raster_run": "The selftest started from Raster, on the framebuffer console",
+            "menu": "GRUB menu: the GUI, text mode, Safe Mode and the previous release",
         },
         "shots_note": "Taken automatically in QEMU from the {tag} release.",
         "see_full_md": "Rendered from {file} at {ref}.",
@@ -131,6 +134,9 @@ T = {
             "selftest": "O selftest embutido: todos os testes passam",
             "grub": "Menu do GRUB: boot normal, debug, Safe Mode e a versão anterior",
             "safemode": "Safe Mode, aberto pelo GRUB",
+            "raster": "Raster, o lançador gráfico onde o BooleOS liga, com o selftest escolhido",
+            "raster_run": "O selftest aberto pelo Raster, no console em framebuffer",
+            "menu": "Menu do GRUB: a GUI, modo texto, Safe Mode e a versão anterior",
         },
         "shots_note": "Tirados automaticamente no QEMU a partir da versão {tag}.",
         "see_full_md": "Gerado a partir de {file} em {ref}.",
@@ -141,7 +147,11 @@ T = {
     },
 }
 
-SHOT_ORDER = ["boot", "shell", "hardware", "selftest", "grub", "safemode"]
+# The 0.28.0+ set (Raster at boot) and the older text-mode set use different
+# names where the picture means something different, so a caption never
+# describes a shot from another set.
+SHOT_ORDER = ["raster", "raster_run", "boot", "shell", "hardware", "selftest",
+              "menu", "grub", "safemode"]
 
 # --------------------------------------------------------------------------
 # Fetching
@@ -198,12 +208,7 @@ def fetch_project(p):
             m = re.search(r'#define\s+%s\s+"([^"]+)"' % re.escape(rv["define"]), text or "")
             if m:
                 d["repo_version"] = m.group(1)
-        if p.get("readme_sections"):
-            readme = raw(repo, branch, "README.md", optional=True) or ""
-            for name in p["readme_sections"]:
-                sec = readme_section(readme, name)
-                if sec:
-                    d["readme_sections"].append((name, sec))
+        d["readme_sections"] = fetch_readme_sections(p, branch)
         return d
     latest = api("/repos/%s/releases/latest" % repo)
     tag = latest["tag_name"]
@@ -216,12 +221,39 @@ def fetch_project(p):
         "run_readme": raw(repo, tag, p["run_readme"], optional=True) if p.get("run_readme") else None,
         "dev": None,
         "license": (info.get("license") or {}).get("spdx_id"),
+        "branch": tag,
+        "readme_sections": fetch_readme_sections(p, tag),
+        "has_docs": any(e["path"] == "docs" and e["type"] == "tree"
+                        for e in api("/repos/%s/git/trees/%s" % (repo, tag)).get("tree", [])),
     }
     if p.get("dev_branch") and p.get("version_file"):
         vh = raw(repo, p["dev_branch"], p["version_file"], optional=True)
         if vh:
             d["dev"] = parse_version_h(vh)
     return d
+
+
+def fetch_readme_sections(p, ref):
+    """The README sections named in site.json ("readme_sections"), at ref."""
+    if not p.get("readme_sections"):
+        return []
+    readme = raw(p["repo"], ref, "README.md", optional=True) or ""
+    out = []
+    for name in p["readme_sections"]:
+        sec = readme_section(readme, name)
+        if sec:
+            out.append((name, sec))
+    return out
+
+
+def readme_state(p, d, lang):
+    t = T[lang]
+    if not d.get("readme_sections"):
+        return ""
+    parts = "".join("<h3>%s</h3>%s" % (esc(name), md(sec, p["repo"], d["branch"]))
+                    for name, sec in d["readme_sections"])
+    snote = ('<p class="muted small">%s</p>' % esc(t["state_note"])) if t["state_note"] else ""
+    return '<section><h2>%s</h2>%s%s</section>' % (esc(t["state_now"]), snote, parts)
 
 
 def readme_section(text, name):
@@ -434,8 +466,11 @@ def project_nav(lang, p, current):
     """Section tabs of a project, shown under the global header."""
     t = T[lang]
     base = prefix(lang) + "/" + p["slug"] + "/"
-    items = [("", t["nav_project"]), ("download/", t["download"]),
-             ("changelog/", t["changelog"]), ("roadmap/", t["roadmap"])]
+    items = [("", t["nav_project"]), ("download/", t["download"])]
+    if p.get("_has_changelog", True):
+        items.append(("changelog/", t["changelog"]))
+    if p.get("_has_roadmap", True):
+        items.append(("roadmap/", t["roadmap"]))
     if not p.get("_released"):
         return ""
     links = "".join('<a href="%s%s"%s>%s</a>' % (base, sub, ' aria-current="page"' if sub == current else "", esc(label))
@@ -563,7 +598,8 @@ def download_box(p, d, lang, compact=False):
   <p class="muted small">%s</p>
   %s
 </div>""" % (esc(t["latest"]), esc(rel["html_url"]), esc(rel.get("name") or rel["tag_name"]),
-             fmt_date(rel["published_at"], lang), btn, esc(t["zip_has"]), run)
+             fmt_date(rel["published_at"], lang), btn,
+             esc((p.get("download_note") or {}).get(lang) or t["zip_has"]), run)
 
 
 def license_line(p, d, lang):
@@ -586,12 +622,7 @@ def project_index_unreleased(lang, p, d):
                       % (repo_url, esc(t["build_howto"])))
     else:
         note, build_card = t["unreleased_note"], ""
-    state = ""
-    if d.get("readme_sections"):
-        parts = "".join("<h3>%s</h3>%s" % (esc(name), md(sec, p["repo"], d["branch"]))
-                        for name, sec in d["readme_sections"])
-        snote = ('<p class="muted small">%s</p>' % esc(t["state_note"])) if t["state_note"] else ""
-        state = '<section><h2>%s</h2>%s%s</section>' % (esc(t["state_now"]), snote, parts)
+    state = readme_state(p, d, lang)
     body = """<section class="hero">
   <h1>%s</h1>
   <p class="tagline">%s</p>
@@ -639,6 +670,17 @@ def project_index(lang, p, d):
         note = ('<p class="muted small">%s</p>' % esc(t["repo_text_note"])) if t["repo_text_note"] else ""
         feats = '<section><h2>%s</h2>%s<ol class="phases">%s</ol>%s</section>' % (esc(t["done"]), note, items, nxt_html)
     repo_url = "https://github.com/" + p["repo"]
+    process = read_content(p["slug"] + "-process", lang)
+    cards = []
+    if d["changelog"]:
+        cards.append('<a class="card" href="%s/%s/changelog/"><span class="label">%s</span><span class="sub">CHANGELOG.md</span></a>'
+                     % (prefix(lang), p["slug"], esc(t["changelog"])))
+    if d["roadmap"]:
+        cards.append('<a class="card" href="%s/%s/roadmap/"><span class="label">%s</span><span class="sub">ROADMAP.md</span></a>'
+                     % (prefix(lang), p["slug"], esc(t["roadmap"])))
+    if d.get("has_docs"):
+        cards.append('<a class="card" href="%s/tree/%s/docs"><span class="label">Docs</span><span class="sub">docs/*.md</span></a>'
+                     % (repo_url, esc(d["tag"])))
     body = """<section class="hero">
   <h1>%s</h1>
   <p class="tagline">%s</p>
@@ -656,17 +698,13 @@ def project_index(lang, p, d):
   <p><a href="%s/%s/download/">%s &rarr;</a></p>
 </section>
 %s
-<section>
-  <h2>%s</h2>
-  %s
-</section>
+%s
+%s
 <section>
   <h2>%s</h2>
   <div class="links">
     <a class="card" href="%s"><span class="label">%s</span><span class="sub">github.com/%s</span></a>
-    <a class="card" href="%s/%s/changelog/"><span class="label">%s</span><span class="sub">CHANGELOG.md</span></a>
-    <a class="card" href="%s/%s/roadmap/"><span class="label">%s</span><span class="sub">ROADMAP.md</span></a>
-    <a class="card" href="%s/tree/%s/docs"><span class="label">Docs</span><span class="sub">docs/*.md</span></a>
+    %s
   </div>
   <p class="muted small">%s</p>
 </section>""" % (
@@ -674,11 +712,10 @@ def project_index(lang, p, d):
         esc(t["overview"]), md(read_content(p["slug"], lang)),
         shots_html(p, d, lang),
         esc(t["download"]), download_box(p, d, lang), prefix(lang), p["slug"], esc(t["all_releases"]),
-        feats,
-        esc(t["process"]), md(read_content(p["slug"] + "-process", lang)),
-        esc(t["links"]), repo_url, esc(t["source"]), esc(p["repo"]),
-        prefix(lang), p["slug"], esc(t["changelog"]), prefix(lang), p["slug"], esc(t["roadmap"]),
-        repo_url, esc(d["tag"]), license_line(p, d, lang))
+        feats, readme_state(p, d, lang),
+        ("<section><h2>%s</h2>%s</section>" % (esc(t["process"]), md(process))) if process else "",
+        esc(t["links"]), repo_url, esc(t["source"]), esc(p["repo"]), "\n    ".join(cards),
+        license_line(p, d, lang))
     return page(lang, "/%s/" % p["slug"], p["name"], p["tagline"][lang], project_nav(lang, p, "") + body, p["slug"])
 
 
@@ -742,13 +779,36 @@ def screens_tag(p):
     return None
 
 
+def screens_target(p, d):
+    """The release the screenshots should come from, or None.
+
+    Screenshots do not follow every release: they stay on the tag named in
+    site.json ("screens": {"tag": ...}) until someone changes it there, since
+    most releases barely change what the screen looks like. A pinned tag
+    that has no published release yet keeps the current shots. "screens":
+    true follows the latest release, as before."""
+    conf = p.get("screens")
+    if not conf or not d["tag"]:
+        return None
+    if isinstance(conf, dict) and conf.get("tag"):
+        rel = next((r for r in d["releases"] if r["tag_name"] == conf["tag"]), None)
+        return rel
+    return d["latest"]
+
+
+def need_screens(p, d):
+    rel = screens_target(p, d)
+    return bool(rel) and screens_tag(p) != rel["tag_name"]
+
+
 def update_screens(p, d):
-    if not p.get("screens") or screens_tag(p) == d["tag"]:
+    if not need_screens(p, d):
         return
+    rel = screens_target(p, d)
     if not shutil.which(os.environ.get("QEMU", "qemu-system-x86_64")):
         print("screens: QEMU not installed, keeping the old screenshots", file=sys.stderr)
         return
-    a = zip_asset(d["latest"])
+    a = zip_asset(rel)
     if not a:
         return
     work = tempfile.mkdtemp(prefix="bos-zip-")
@@ -768,13 +828,23 @@ def update_screens(p, d):
         if not iso or not disk:
             print("screens: zip has no ISO and disk image", file=sys.stderr)
             return
+        # Shots go to a scratch directory first; the published set is only
+        # replaced, whole, when every shot worked.
+        newdir = os.path.join(work, "shots")
+        r = subprocess.run([sys.executable, "-I", os.path.join(SRC, "screens.py"), iso, disk, newdir])
+        if r.returncode != 0:
+            print("screens: some shots failed; keeping the old set, next run retries", file=sys.stderr)
+            return
         outdir = os.path.join(ROOT, "assets", "screens", p["slug"])
-        r = subprocess.run([sys.executable, "-I", os.path.join(SRC, "screens.py"), iso, disk, outdir])
-        if r.returncode == 0:
-            with open(os.path.join(outdir, "TAG"), "w") as f:
-                f.write(d["tag"] + "\n")
-        else:
-            print("screens: some shots failed; TAG not updated, next run retries", file=sys.stderr)
+        os.makedirs(outdir, exist_ok=True)
+        for name in os.listdir(outdir):
+            if name.endswith(".png"):
+                os.remove(os.path.join(outdir, name))
+        for name in os.listdir(newdir):
+            if name.endswith(".png"):
+                shutil.copyfile(os.path.join(newdir, name), os.path.join(outdir, name))
+        with open(os.path.join(outdir, "TAG"), "w") as f:
+            f.write(rel["tag_name"] + "\n")
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -799,9 +869,11 @@ def main():
     data = {p["slug"]: fetch_project(p) for p in projects}
     for p in projects:
         p["_released"] = bool(data[p["slug"]]["tag"])
+        p["_has_changelog"] = bool(data[p["slug"]]["changelog"])
+        p["_has_roadmap"] = bool(data[p["slug"]]["roadmap"])
 
     if "--need-screens" in sys.argv:
-        need = any(p.get("screens") and p["_released"] and screens_tag(p) != data[p["slug"]]["tag"] for p in projects)
+        need = any(need_screens(p, data[p["slug"]]) for p in projects)
         print("true" if need else "false")
         return
 

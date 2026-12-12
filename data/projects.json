@@ -6,11 +6,11 @@
   },
   "booleos": {
     "dev": {
-      "desc": "Syscall compatibility",
-      "phase": "29",
-      "version": "0.29.0"
+      "desc": "Second pass of audit fixes",
+      "phase": "30",
+      "version": "0.30.0"
     },
-    "published_at": "2026-12-12T18:19:22Z",
-    "tag": "v0.28.0"
+    "published_at": "2026-12-12T19:18:24Z",
+    "tag": "v0.29.0"
   }
 }

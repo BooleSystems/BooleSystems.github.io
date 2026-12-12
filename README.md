@@ -1,5 +1,51 @@
 # BooleSystems.github.io
 
-Placeholder "coming soon" site for the [BooleSystems](https://github.com/BooleSystems) organization, which maintains [BooleOS](https://github.com/BooleSystems/BooleOS).
+The website of the [BooleSystems](https://github.com/BooleSystems) organization: https://boolesystems.github.io
 
-It is a single static `index.html` (no framework, no build step, no JS). It will be replaced once there is real content.
+It is a static site in English and Portuguese (`/pt/`), built by a small Python script, with one page per public project. Today that is [BooleOS](https://github.com/BooleSystems/BooleOS).
+
+## Nothing here is edited by hand after a release
+
+Versions, downloads, the changelog, the roadmap, the run command and the screenshots all come from the project repositories at build time:
+
+| On the site | Comes from |
+|---|---|
+| Version badge, downloads, release list | GitHub Releases API (latest published release) |
+| Changelog page | `CHANGELOG.md` at the latest release tag |
+| Roadmap page, "what it can do", progress bar | the phase table in `ROADMAP.md` at the latest release tag |
+| "Run it" command | `tools/release_readme.txt` at the latest release tag |
+| "In development" line | `kernel/version.h` on the `nightly` branch |
+| Screenshots | the release zip, booted headless in QEMU by `src/screens.py` |
+
+The workflow `.github/workflows/update.yml` runs `src/build.py` every hour, on every change under `src/`, and on demand, and commits the generated HTML to `main` when something changed. GitHub Pages serves `main` as is (`.nojekyll`). Screenshots are retaken only when the latest release tag differs from `assets/screens/<project>/TAG`.
+
+## Layout
+
+```
+src/build.py          the generator (Python 3, needs the `markdown` package)
+src/screens.py        boots a release ISO in QEMU and saves PNG screenshots
+src/site.json         the organization and the list of projects
+src/content/*.md      hand-written text: the organization intro, each project's overview (en and pt)
+assets/               CSS, JS, favicon, social preview, screenshots
+index.html, pt/, booleos/, data/   generated, do not edit
+```
+
+## Adding a project
+
+1. Add an entry to `projects` in `src/site.json` (`slug`, `name`, `repo`, taglines, license text; `public: false` keeps it off the site).
+2. Write `src/content/<slug>.en.md` and `<slug>.pt.md` (and optionally `<slug>-process.*.md`).
+3. Push. The workflow builds the new pages.
+
+A project gets a changelog page if its repository has `CHANGELOG.md`, and a roadmap page if it has `ROADMAP.md`.
+
+## Build locally
+
+```
+python3 -m pip install markdown
+python3 src/build.py              # also retakes screenshots if QEMU is installed
+python3 src/build.py --no-screens
+```
+
+## License
+
+The site's own code (`src/`, `assets/*.css`, `assets/*.js`) is MIT. Project content shown on the site keeps the license of its repository.

@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BooleOS Roadmap</title>
+<meta name="description" content="A bare-metal x86 operating system written from scratch in C99 and assembly.">
+<link rel="canonical" href="https://boolesystems.github.io/booleos/roadmap/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/booleos/roadmap/"><link rel="alternate" hreflang="pt" href="https://boolesystems.github.io/pt/booleos/roadmap/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BooleOS Roadmap">
+<meta property="og:description" content="A bare-metal x86 operating system written from scratch in C99 and assembly.">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="https://boolesystems.github.io/booleos/roadmap/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav><a href="/">Home</a><a href="/booleos/">Overview</a><a href="/booleos/download/">Download</a><a href="/booleos/changelog/">Changelog</a><a href="/booleos/roadmap/" aria-current="page">Roadmap</a><a class="lang" href="/pt/booleos/roadmap/" hreflang="pt">Português</a></nav>
+</header>
+<main>
+<section class="hero small-hero"><h1>BooleOS Roadmap</h1><span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.25.0">v0.25.0 &middot; released Dec 12, 2026</span></section><section><div class="bar"><span style="width:74.3%"></span></div>
+<p class="muted small">26 of 35 phases done on the way to 1.0</p><p class="dev">Version <strong>v0.26.0</strong> &middot; Phase 26: USB HID via xHCI is finished on <code>nightly</code> and goes through the release gate before it is published.</p><ol class="phases roadmap"><li class="ok"><span class="num">0</span><span>Bootloader (Multiboot2) + VGA text output</span><span class="st">Done</span></li><li class="ok"><span class="num">1</span><span>GDT, IDT, PIC, PIT (100 Hz), PS/2 keyboard</span><span class="st">Done</span></li><li class="ok"><span class="num">2</span><span>PMM (Physical Memory Manager) + VMM with paging + kernel heap (<code>kmalloc</code>/<code>kfree</code>)</span><span class="st">Done</span></li><li class="ok"><span class="num">3</span><span>Process table + cooperative round-robin scheduler, per-process context switch, per-process CR3, exception handlers</span><span class="st">Done</span></li><li class="ok"><span class="num">4</span><span>TSS, ring 3 usermode, syscalls via <code>int 0x80</code></span><span class="st">Done</span></li><li class="ok"><span class="num">5</span><span>Multiboot2 module parser, flat ramfs, ELF32 loader, <code>exec()</code>, <code>user/init</code></span><span class="st">Done</span></li><li class="ok"><span class="num">6</span><span>Syscall return value in <code>eax</code>, preemption via IRQ0 (10-tick slice)</span><span class="st">Done</span></li><li class="ok"><span class="num">7</span><span><code>SYS_READ</code>, keyboard ringbuffer, interactive userland shell</span><span class="st">Done</span></li><li class="ok"><span class="num">8</span><span><code>SYS_EXEC</code>, Ctrl+C, foreground PID, copy-from-user</span><span class="st">Done</span></li><li class="ok"><span class="num">9</span><span><code>SYS_OPEN</code>, <code>SYS_CLOSE</code>, <code>SYS_READ</code> for ramfs files, per-process fd table</span><span class="st">Done</span></li><li class="ok"><span class="num">10</span><span>Persistent disk: ATA PIO driver, FAT16 read/write, <code>SYS_CREATE</code>/<code>SYS_WRITE_FILE</code>, <code>touch</code>, editor with real saving</span><span class="st">Done</span></li><li class="ok"><span class="num">11</span><span>PCI bus enumeration (legacy Configuration Mechanism #1), device table, <code>SYS_PCI_LIST</code>/<code>lspci</code></span><span class="st">Done</span></li><li class="ok"><span class="num">12</span><span>ATA IRQ-driven I/O: IRQ14/15 handlers, process blocking instead of busy-wait, exclusion gate, <code>PROCESS_BLOCKED</code></span><span class="st">Done</span></li><li class="ok"><span class="num">13</span><span><code>fork()</code>: full address-space duplication, fabricated child kernel stack (resumes via <code>isr128_resume</code>), fd table duplication, <code>SYS_FORK</code></span><span class="st">Done</span></li><li class="ok"><span class="num">14</span><span>Kernel memory-safety hardening: userland pointer validation (4 confirmed ring 3 → ring 0 bugs), <code>kmalloc()</code> overflow fix, <code>sys_open</code>/<code>sys_create</code>/<code>sys_exec</code>/<code>sys_getarg</code> string validation; version centralized in <code>kernel/version.h</code></span><span class="st">Done</span></li><li class="ok"><span class="num">15</span><span>FAT16 subdirectories: <code>mkdir</code>/<code>cd</code>, path-aware <code>touch</code>/<code>edit</code>/<code>ls</code>, shared <code>dir_lookup()</code>/<code>dir_insert()</code>/<code>resolve_path()</code> core, <code>SYS_CHDIR</code>/<code>SYS_MKDIR</code>, <code>exec()</code> inherits <code>cwd_cluster</code></span><span class="st">Done</span></li><li class="ok"><span class="num">16</span><span>Inter-process pipes (<code>SYS_PIPE</code>/<code>SYS_EXEC_PIPE</code>) and a real blocking <code>waitpid()</code>; shell gains <code>cmd1 | cmd2</code></span><span class="st">Done</span></li><li class="ok"><span class="num">17</span><span>Cleanup A — mechanical fixes from the old audit, known technical debt, libnos/shell tool consolidation, test/build infrastructure</span><span class="st">Done</span></li><li class="ok"><span class="num">18</span><span>Safety/portability foundation (HAL + Safe Mode)</span><span class="st">Done</span></li><li class="ok"><span class="num">19</span><span>SDK / app-development experience</span><span class="st">Done</span></li><li class="ok"><span class="num">20</span><span>Crash handler leads into Safe Mode (a crash saves a dump, resets, and Safe Mode shows it)</span><span class="st">Done</span></li><li class="ok"><span class="num">21</span><span>Copy-on-write <code>fork()</code></span><span class="st">Done</span></li><li class="ok"><span class="num">22</span><span><code>unlink()</code>/<code>rmdir()</code></span><span class="st">Done</span></li><li class="ok"><span class="num">23</span><span>Memory/CR3 release in <code>process_exit()</code></span><span class="st">Done</span></li><li class="ok"><span class="num">24</span><span><code>e1000</code> driver + minimal TCP/IP (ping)</span><span class="st">Done</span></li><li class="ok"><span class="num">25</span><span>AHCI driver</span><span class="st">Done</span></li><li class="todo"><span class="num">26</span><span>USB HID via xHCI</span><span class="st">Planned</span></li><li class="todo"><span class="num">27</span><span>Heap and identity-map redesign + architecture separation (<code>arch/x86</code>)</span><span class="st">Planned</span></li><li class="todo"><span class="num">28</span><span>Linear framebuffer + simple GUI</span><span class="st">Planned</span></li><li class="todo"><span class="num">29</span><span>Syscall deprecation/compatibility strategy</span><span class="st">Planned</span></li><li class="todo"><span class="num">30</span><span>Second pass of audit fixes</span><span class="st">Planned</span></li><li class="todo"><span class="num">31</span><span>General polish</span><span class="st">Planned</span></li><li class="todo"><span class="num">32</span><span>FAT32 (FAT16 keeps working) + an installer that puts the system on a disk</span><span class="st">Planned</span></li><li class="todo"><span class="num">33</span><span>Run the test suite outside QEMU (Bochs, VirtualBox), headless</span><span class="st">Planned</span></li><li class="todo"><span class="num">34</span><span>DOOM engine port (v1.0.0 milestone)</span><span class="st">Planned</span></li></ol></section>
+<details class="full"><summary>Full roadmap</summary><section class="doc"><p class="muted small">Rendered from ROADMAP.md at v0.25.0.</p><p>The table below is the granular phase table: one row per phase AND per
+sub-phase, for both completed work (Phases 0–24, detailed in <code>README.md</code>,
+<code>CHANGELOG.md</code> and <code>docs/</code>) and planned work (Phases 26–34, ending at the
+v1.0.0 milestone, detailed in the section further down). Planned
+sub-phases become completed rows as they land.</p>
+<p>There is deliberately no package-manager phase anywhere in this roadmap — it was considered and decided against.</p>
+<p><strong>Sub-phase notation:</strong> historical phases (0–16) keep the notation they
+actually used in the original commits and CHANGELOG — a lowercase letter
+with no hyphen (<code>2b</code>, <code>3a</code>, <code>3b</code>). New phases (17 onward, defined in the
+restructuring after Phase 16) use a hyphen and an uppercase letter
+(<code>17-A</code>, <code>18-B</code>). The difference is deliberate, not an inconsistency to
+"fix".</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Description</th>
+<th>Status</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0</strong></td>
+<td>Bootloader (Multiboot2) + VGA text output</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.0.1]</code>, <code>docs/kernel.md</code></td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>GDT, IDT, PIC, PIT (100 Hz), PS/2 keyboard</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.1.0]</code>, <code>docs/kernel.md</code></td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>PMM (Physical Memory Manager) + VMM with paging + kernel heap (<code>kmalloc</code>/<code>kfree</code>)</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.2.0]</code>, <code>docs/memory.md</code></td>
+</tr>
+<tr>
+<td><strong>2b</strong></td>
+<td>VMM with paging + heap (<code>kmalloc</code>/<code>kfree</code>)</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.2.0]</code>, <code>docs/memory.md</code></td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>Process table + cooperative round-robin scheduler, per-process context switch, per-process CR3, exception handlers</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.3.0]</code>/<code>[0.4.0]</code>, <code>docs/scheduler.md</code></td>
+</tr>
+<tr>
+<td><strong>3a</strong></td>
+<td>Process table + cooperative round-robin scheduler</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.3.0]</code>, <code>docs/scheduler.md</code></td>
+</tr>
+<tr>
+<td><strong>3b</strong></td>
+<td>Per-process context switch, per-process CR3, exception handlers</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.4.0]</code>, <code>docs/scheduler.md</code></td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>TSS, ring 3 usermode, syscalls via <code>int 0x80</code></td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.4.0]</code>, <code>docs/kernel.md</code>, <code>docs/syscalls.md</code></td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>Multiboot2 module parser, flat ramfs, ELF32 loader, <code>exec()</code>, <code>user/init</code></td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.5.0]</code>, <code>docs/kernel.md</code></td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td>Syscall return value in <code>eax</code>, preemption via IRQ0 (10-tick slice)</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.6.0]</code>, <code>docs/scheduler.md</code>, <code>docs/syscalls.md</code></td>
+</tr>
+<tr>
+<td><strong>7</strong></td>
+<td><code>SYS_READ</code>, keyboard ringbuffer, interactive userland shell</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.7.0]</code>, <code>docs/shell.md</code>, <code>docs/syscalls.md</code></td>
+</tr>
+<tr>
+<td><strong>8</strong></td>
+<td><code>SYS_EXEC</code>, Ctrl+C, foreground PID, copy-from-user</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.8.0]</code>, <code>docs/shell.md</code>, <code>docs/syscalls.md</code></td>
+</tr>
+<tr>
+<td><strong>9</strong></td>
+<td><code>SYS_OPEN</code>, <code>SYS_CLOSE</code>, <code>SYS_READ</code> for ramfs files, per-process fd table</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.9.0]</code>, <code>docs/syscalls.md</code>, <code>docs/filesystem.md</code></td>
+</tr>
+<tr>
+<td><strong>10</strong></td>
+<td>Persistent disk: ATA PIO driver, FAT16 read/write, <code>SYS_CREATE</code>/<code>SYS_WRITE_FILE</code>, <code>touch</code>, editor with real saving</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.10.0]</code>/<code>[0.10.1]</code>, <code>docs/filesystem.md</code></td>
+</tr>
+<tr>
+<td><strong>11</strong></td>
+<td>PCI bus enumeration (legacy Configuration Mechanism #1), device table, <code>SYS_PCI_LIST</code>/<code>lspci</code></td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.11.0]</code>, <code>docs/pci.md</code></td>
+</tr>
+<tr>
+<td><strong>12</strong></td>
+<td>ATA IRQ-driven I/O: IRQ14/15 handlers, process blocking instead of busy-wait, exclusion gate, <code>PROCESS_BLOCKED</code></td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.12.0]</code>, <code>docs/scheduler.md</code>, <code>docs/filesystem.md</code></td>
+</tr>
+<tr>
+<td><strong>13</strong></td>
+<td><code>fork()</code>: full address-space duplication, fabricated child kernel stack (resumes via <code>isr128_resume</code>), fd table duplication, <code>SYS_FORK</code></td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.13.0]</code>, <code>docs/scheduler.md</code></td>
+</tr>
+<tr>
+<td><strong>14</strong></td>
+<td>Kernel memory-safety hardening: userland pointer validation (4 confirmed ring 3 → ring 0 bugs), <code>kmalloc()</code> overflow fix, <code>sys_open</code>/<code>sys_create</code>/<code>sys_exec</code>/<code>sys_getarg</code> string validation; version centralized in <code>kernel/version.h</code></td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.14.0]</code>, <code>docs/security.md</code></td>
+</tr>
+<tr>
+<td><strong>15</strong></td>
+<td>FAT16 subdirectories: <code>mkdir</code>/<code>cd</code>, path-aware <code>touch</code>/<code>edit</code>/<code>ls</code>, shared <code>dir_lookup()</code>/<code>dir_insert()</code>/<code>resolve_path()</code> core, <code>SYS_CHDIR</code>/<code>SYS_MKDIR</code>, <code>exec()</code> inherits <code>cwd_cluster</code></td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.15.0]</code>, <code>docs/filesystem.md</code></td>
+</tr>
+<tr>
+<td><strong>16</strong></td>
+<td>Inter-process pipes (<code>SYS_PIPE</code>/<code>SYS_EXEC_PIPE</code>) and a real blocking <code>waitpid()</code>; shell gains <code>cmd1 \| cmd2</code></td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.16.0]</code>, <code>docs/pipes.md</code>, <code>docs/scheduler.md</code></td>
+</tr>
+<tr>
+<td><strong>17</strong></td>
+<td>Cleanup A — mechanical fixes from the old audit, known technical debt, libnos/shell tool consolidation, test/build infrastructure</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.17.0]</code>, <code>README.md</code></td>
+</tr>
+<tr>
+<td><strong>17-A</strong></td>
+<td>Mechanical fixes from the old audit</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.17.0]</code></td>
+</tr>
+<tr>
+<td><strong>17-B</strong></td>
+<td>Known technical debt</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.17.0]</code></td>
+</tr>
+<tr>
+<td><strong>17-C</strong></td>
+<td>libnos consolidation + shell tools</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.17.0]</code></td>
+</tr>
+<tr>
+<td><strong>17-D</strong></td>
+<td>Test/build infrastructure</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.17.0]</code></td>
+</tr>
+<tr>
+<td><strong>18</strong></td>
+<td>Safety/portability foundation (HAL + Safe Mode)</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.18.0]</code>, <code>docs/hal.md</code>, <code>docs/safemode.md</code></td>
+</tr>
+<tr>
+<td><strong>18-A</strong></td>
+<td>HAL (hardware abstraction layer), <code>msg(ID)</code>, real memory map in the PMM</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.18.0]</code>, <code>docs/hal.md</code>, <code>docs/memory.md</code></td>
+</tr>
+<tr>
+<td><strong>18-B</strong></td>
+<td>Safe Mode (failure counter, text UI, restricted shell, previous-release GRUB entry)</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.18.0]</code>, <code>docs/safemode.md</code></td>
+</tr>
+<tr>
+<td><strong>19</strong></td>
+<td>SDK / app-development experience</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.19.0]</code>, <code>docs/sdk.md</code>, <code>docs/kernel.md</code></td>
+</tr>
+<tr>
+<td><strong>20</strong></td>
+<td>Crash handler leads into Safe Mode (a crash saves a dump, resets, and Safe Mode shows it)</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.20.0]</code>, <code>docs/safemode.md</code></td>
+</tr>
+<tr>
+<td><strong>21</strong></td>
+<td>Copy-on-write <code>fork()</code></td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.21.0]</code>, <code>docs/memory.md</code>, <code>docs/scheduler.md</code>, <code>docs/syscalls.md</code></td>
+</tr>
+<tr>
+<td><strong>22</strong></td>
+<td><code>unlink()</code>/<code>rmdir()</code></td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.22.0]</code>, <code>docs/filesystem.md</code></td>
+</tr>
+<tr>
+<td><strong>23</strong></td>
+<td>Memory/CR3 release in <code>process_exit()</code></td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.23.0]</code>, <code>docs/memory.md</code>, <code>docs/scheduler.md</code></td>
+</tr>
+<tr>
+<td><strong>23-A</strong></td>
+<td>Free the process's physical data pages</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.21.0]</code> (done inside Phase 21), <code>docs/memory.md</code></td>
+</tr>
+<tr>
+<td><strong>23-B</strong></td>
+<td>Free the page directory (CR3) and page tables</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.23.0]</code>, <code>docs/memory.md</code></td>
+</tr>
+<tr>
+<td><strong>23-C</strong></td>
+<td>Page sharing via fork/COW (needs PMM refcount)</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.21.0]</code> (done inside Phase 21), <code>docs/memory.md</code></td>
+</tr>
+<tr>
+<td><strong>24</strong></td>
+<td><code>e1000</code> driver + minimal TCP/IP (ping)</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.24.0]</code>, <code>docs/network.md</code></td>
+</tr>
+<tr>
+<td><strong>24-A</strong></td>
+<td>Raw driver: BAR mapping, RX/TX rings, one Ethernet frame</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.24.0]</code>, <code>docs/network.md</code></td>
+</tr>
+<tr>
+<td><strong>24-B</strong></td>
+<td>ARP</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.24.0]</code>, <code>docs/network.md</code></td>
+</tr>
+<tr>
+<td><strong>24-C</strong></td>
+<td>IP + ICMP (answer ping)</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.24.0]</code>, <code>docs/network.md</code></td>
+</tr>
+<tr>
+<td><strong>25</strong></td>
+<td>AHCI driver</td>
+<td>✅ Done</td>
+<td>CHANGELOG <code>[0.25.0]</code>, <code>docs/ahci.md</code></td>
+</tr>
+<tr>
+<td><strong>26</strong></td>
+<td>USB HID via xHCI</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>26-A</strong></td>
+<td>Enumerate the xHCI controller</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>26-B</strong></td>
+<td>Port reset</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>26-C</strong></td>
+<td>Enumerate the connected device</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>26-D</strong></td>
+<td>Parse HID reports</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>26-E</strong></td>
+<td>USB HID keyboard driver</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>26-F</strong></td>
+<td>Deflection — canonical input event (unifies PS/2 + USB HID)</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>27</strong></td>
+<td>Heap and identity-map redesign + architecture separation (<code>arch/x86</code>)</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>27-A</strong></td>
+<td>Heap and identity map: a heap that does not share the 4–8 MB pool, access to frames above 8 MB</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>27-B</strong></td>
+<td>Move the x86-specific code into <code>arch/x86</code> behind the HAL</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>28</strong></td>
+<td>Linear framebuffer + simple GUI</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>28-A</strong></td>
+<td>Cathode — graphics API / framebuffer driver</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>28-B</strong></td>
+<td>Raster — launcher/grid, the GUI delivered in this phase (on top of Cathode)</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>29</strong></td>
+<td>Syscall deprecation/compatibility strategy</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>30</strong></td>
+<td>Second pass of audit fixes</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>31</strong></td>
+<td>General polish</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>32</strong></td>
+<td>FAT32 (FAT16 keeps working) + an installer that puts the system on a disk</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>32-A</strong></td>
+<td>FAT32 driver next to FAT16 (format detected at mount)</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>32-B</strong></td>
+<td>Installer: copy the system to a disk and boot from it</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>33</strong></td>
+<td>Run the test suite outside QEMU (Bochs, VirtualBox), headless</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>34</strong></td>
+<td>DOOM engine port (v1.0.0 milestone)</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>34-A</strong></td>
+<td>Portability layer (<code>i_video</code>/<code>i_system</code>/<code>i_input</code>)</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>34-B</strong></td>
+<td>Single-block memory reservation syscall integration for the engine's allocator</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>34-C</strong></td>
+<td>Full engine build/link, first menu screen</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+<tr>
+<td><strong>34-D</strong></td>
+<td>Playable without crashing (no audio)</td>
+<td>🔜 Planned</td>
+<td>below</td>
+</tr>
+</tbody>
+</table>
+<h2 id="detailed-planning-phases-21-34"><a class="anchor" href="#detailed-planning-phases-21-34">Detailed planning (Phases 21–34)</a></h2>
+<p>The table above gives the one-line summary of each planned phase. This section expands each one with its goal, intended approach, main risk, and dependencies on other phases, as of the current planning pass. No code has changed as part of this — this is a documentation-only update.</p>
+<p>History of the numbering: the phases once listed as 17–22 (copy-on-write <code>fork()</code>, <code>e1000</code>, AHCI, xHCI, framebuffer/GUI, syscall deprecation) were renumbered in a full restructuring of the roadmap after Phase 16 (FAT16 subdirectories landing as Phase 15 and pipes as Phase 16 are recorded in CHANGELOG.md <code>[0.15.0]</code>/<code>[0.16.0]</code>). Later, the separate "technical prerequisites for DOOM" phase was folded away: <code>lseek</code> moved into general polish (alongside <code>mv</code>/<code>cp</code>, since it is a generic filesystem capability) and the single-block memory reservation syscall DOOM needs — its own allocator asks for one large contiguous block once at startup — was folded into the DOOM engine port phase itself; DOOM does not need a full userland <code>malloc</code>/<code>free</code>. Finally, when the crash-handler phase was implemented it took number 20, and every planned phase after it moved up by one (copy-on-write <code>fork()</code> is now 21, <code>unlink()</code> 22, memory release 23, <code>e1000</code> 24, AHCI 25, xHCI 26, framebuffer/GUI 27, syscall deprecation 28, audit pass 2 29, polish 30, the DOOM port 31). Numbers quoted in older CHANGELOG entries and commit messages use the numbering of their time.</p>
+<h3 id="phase-17-cleanup-a-closed-in-0-17-0"><a class="anchor" href="#phase-17-cleanup-a-closed-in-0-17-0">Phase 17 — Cleanup A (closed in 0.17.0)</a></h3>
+<p>Done; see the table above and CHANGELOG <code>[0.17.0]</code>. One item carried over, not blocking: <strong>test <code>docs/setup.md</code> end-to-end on Windows</strong> (no machine available; macOS is out of scope). Do it whenever a Windows environment is available, or in Phase 31 (polish).</p>
+<h3 id="phase-18-safety-portability-foundation-closed-in-0-18-0"><a class="anchor" href="#phase-18-safety-portability-foundation-closed-in-0-18-0">Phase 18 — Safety/portability foundation (closed in 0.18.0)</a></h3>
+<p>Done; see the table above, CHANGELOG <code>[0.18.0]</code>, <code>docs/hal.md</code> and <code>docs/safemode.md</code>. Items from the original plan that were deliberately <strong>not</strong> done in this phase, carried over:</p>
+<ul>
+<li>Safe Mode's GRUB entries <strong>GUI debug</strong> and <strong>Text mode</strong>, and "reboot into GUI debug" in its reboot submenu — they need the GUI (Phase 28); for now the menu has Default, serial debug mode, Safe Mode and the previous release.</li>
+<li>Safe Mode's <strong>erase</strong> action (can call <code>fat16_unlink()</code> directly since Phase 22; not written yet) and the <strong>disk check with verify-only vs. verify-and-repair</strong> submenu (an fsck-like feature; its own sub-phase, not scheduled yet). The restricted shell is read-only for now.</li>
+</ul>
+<h3 id="phase-19-sdk-app-development-experience-closed-in-0-19-0"><a class="anchor" href="#phase-19-sdk-app-development-experience-closed-in-0-19-0">Phase 19 — SDK / app-development experience (closed in 0.19.0)</a></h3>
+<p>Done; see the table above, CHANGELOG <code>[0.19.0]</code> and <code>docs/sdk.md</code>. <code>exec()</code> finds programs with <code>vfs_open()</code> (ramfs, then FAT16) — no second lookup — the ELF loader validates the file against its real size, libnos has a minimal <code>printf</code> family, and <code>sdk/</code> plus <code>docs/sdk.md</code> let someone write, build and run a program without rebuilding the ISO. Carried over, not done in this phase:</p>
+<ul>
+<li>Programs on FAT16 are limited to 192 KB and are read whole into a fixed 256 KB heap that cannot grow once processes exist (<code>PROGRESS.md</code>, "Known technical debt"). Phase 23 did not fix the underlying heap/identity-map design, so this limit is still there and that work is Phase 27; a program bigger than that, such as the DOOM engine of Phase 34, needs it first.</li>
+<li><code>run</code> passes no arguments to a program (<code>nos_exec()</code> can); there is no <code>argc</code>/<code>argv</code> convention yet.</li>
+<li>The printf family has no floating point, no 64-bit integers and no <code>#</code> flag.</li>
+</ul>
+<h3 id="phase-20-crash-handler-leads-into-safe-mode-closed-in-0-20-0"><a class="anchor" href="#phase-20-crash-handler-leads-into-safe-mode-closed-in-0-20-0">Phase 20 — Crash handler leads into Safe Mode (closed in 0.20.0)</a></h3>
+<p>Done; see the table above, CHANGELOG <code>[0.20.0]</code> and <code>docs/safemode.md</code>. An unhandled CPU exception saves a crash record in the boot config sector through polling-only ATA I/O, shows the red screen, and resets the machine; the next boot goes to Safe Mode with the reason and a "view last crash details" screen; the <code>crash &lt;de|pf|gpf&gt;</code> shell command tests the whole pipeline (<code>make run-reboot-test</code>). Carried over, not done in this phase:</p>
+<ul>
+<li>A crash <em>inside</em> the saving code (the re-entry guard), a crash before the disk is up (the halt path) and a fault in kernel mode were not exercised by the manual test; the <code>crash</code> command faults in ring 3 (BooleOS has no per-process fault isolation yet, so it takes the same fatal path).</li>
+<li>Per-process fault isolation (a user-mode fault killing only that process instead of the machine) is Phase 30's item ("Per-process fault isolation in <code>idt.c</code>") and would change what a user-mode crash does.</li>
+</ul>
+<h3 id="phase-21-copy-on-write-fork-closed-in-0-21-0"><a class="anchor" href="#phase-21-copy-on-write-fork-closed-in-0-21-0">Phase 21 — Copy-on-write <code>fork()</code> (closed in 0.21.0)</a></h3>
+<p>Done; see the table above, CHANGELOG <code>[0.21.0]</code> and <code>docs/memory.md</code>. <code>fork()</code> shares the parent's pages read-only with a <code>VMM_COW</code> PTE bit and a per-page reference count in the PMM; the first write copies the page. It also took over the data-page part of Phase 23: <code>process_exit()</code> drops the process's reference to each user page, so 23-A and the data-page half of 23-C are done. The page directory and page tables still leaked then (23-B, closed in Phase 23).</p>
+<h3 id="phase-22-unlink-rmdir-closed-in-0-22-0"><a class="anchor" href="#phase-22-unlink-rmdir-closed-in-0-22-0">Phase 22 — <code>unlink()</code>/<code>rmdir()</code> (closed in 0.22.0)</a></h3>
+<p>Done; see the table above, CHANGELOG <code>[0.22.0]</code> and <code>docs/filesystem.md</code>. <code>fat16_unlink()</code>/<code>fat16_rmdir()</code> mark the dirent <code>0xE5</code> and free the cluster chain in every FAT copy, dirent first. <code>rmdir</code> of a non-empty directory is an error, not recursive, matching the approach decided here. <code>SYS_UNLINK</code>/<code>SYS_RMDIR</code> (35/36), libnos <code>nos_unlink()</code>/<code>nos_rmdir()</code>, selftest expanded to 31 tests. The directory-sector race under concurrent access (two processes writing the same sector) is documented as known debt, not fixed — still Phase 30's whole-operation FAT16 lock.</p>
+<h3 id="phase-23-memory-cr3-release-in-process-exit-closed-in-0-23-0"><a class="anchor" href="#phase-23-memory-cr3-release-in-process-exit-closed-in-0-23-0">Phase 23 — Memory/CR3 release in <code>process_exit()</code> (closed in 0.23.0)</a></h3>
+<p>Done; see the table above, CHANGELOG <code>[0.23.0]</code> and <code>docs/memory.md</code>. 23-A and 23-C (data pages, per-page reference count) had already landed inside Phase 21; 23-B was the rest: <code>process_exit()</code> now frees the page directory and the process's page tables through <code>vmm_destroy_directory()</code>. The <code>fork()</code> and <code>exec()</code> failure paths free their half-built directory, <code>sys_kill()</code> of the caller's own pid no longer returns to user mode, and <code>pmm_free_page()</code> reports a double free on the serial port. Carried over, not done in this phase:</p>
+<ul>
+<li>The fixed 256 KB kernel heap and the identity-map design (the heap lives in the 4–8 MB range the PMM also hands to processes, and the kernel reaches physical frames only through the 0–8 MB identity map) were not touched. The 192 KB limit on FAT16 programs follows from them. This work is Phase 27 and is a prerequisite of the DOOM port (Phase 34).</li>
+<li>Three older problems found on the way are recorded in <code>docs/TODO.md</code> and not fixed: a stale ATA waiter pointer after a process is killed mid-command, a reserved child that stays blocked if its parent dies before making it ready, and <code>elf_load()</code> leaking a frame if two segments share a page.</li>
+</ul>
+<h3 id="phase-24-e1000-driver-minimal-tcp-ip-closed-in-0-24-0"><a class="anchor" href="#phase-24-e1000-driver-minimal-tcp-ip-closed-in-0-24-0">Phase 24 — <code>e1000</code> driver + minimal TCP/IP (closed in 0.24.0)</a></h3>
+<p>Done; see the table above, CHANGELOG <code>[0.24.0]</code> and <code>docs/network.md</code>. 24-A is the raw driver (<code>kernel/drivers/e1000.c</code>: BAR mapped uncached, 16-descriptor RX/TX rings, polling), 24-B is ARP and 24-C is IPv4 plus ICMP echo: the guest answers ping and can ping (<code>SYS_PING</code>, shell <code>ping</code>). The stack runs from the idle loop, needs no lock, and keeps the e1000 IRQ masked. Validated in QEMU by the headless harness (<code>make test</code>), which this phase also added. Carried over, not done in this phase (<code>docs/network.md</code>, "Limits"):</p>
+<ul>
+<li>One ping at a time, no ICMP errors, no fragment reassembly, no IPv4 options. A second network user (UDP, TCP) needs a request queue first.</li>
+<li>Turning on the e1000 IRQ would cut the receive latency below one tick; it needs an IRQ-to-network hand-off that does not exist yet.</li>
+<li>A kernel mapping made after the first process exists reaches no live process directory (<code>docs/memory.md</code>). Every driver maps at boot today.</li>
+</ul>
+<h3 id="phase-25-ahci-driver-modern-sata-closed-in-0-25-0"><a class="anchor" href="#phase-25-ahci-driver-modern-sata-closed-in-0-25-0">Phase 25 — AHCI driver (modern SATA) (closed in 0.25.0)</a></h3>
+<p>Done; see the table above, CHANGELOG <code>[0.25.0]</code> and <code>docs/ahci.md</code>. A polling driver for one SATA port (LBA48 DMA, one sector per command, static buffers), chosen by the HAL when there is no IDE disk. QEMU's default <code>pc</code> machine stays, with an <code>ich9-ahci</code> controller added, so the selftest's 440FX check still holds; the same kernel also boots on <code>-machine q35</code>. Not done on purpose: NCQ, interrupts, hot-plug, a write-cache flush, more than one disk.</p>
+<h3 id="phase-26-usb-hid-via-the-xhci-controller"><a class="anchor" href="#phase-26-usb-hid-via-the-xhci-controller">Phase 26 — USB HID via the xHCI controller</a></h3>
+<ul>
+<li><strong>Goal:</strong> keyboard/mouse working over USB — essential for running on modern hardware without a physical PS/2 port.</li>
+<li><strong>Approach:</strong> xHCI has its own descriptor structures and considerably more state than AHCI, with a full USB protocol stack on top (device enumeration, descriptors, endpoints, control and interrupt transfers).</li>
+<li><strong>Main risk:</strong> by far the largest scope/complexity jump in the entire roadmap — treated as its own sub-roadmap rather than one monolithic phase.</li>
+<li>
+<p><strong>Depends on:</strong> Phase 11 (PCI). Technically independent of Phases 24–25, but recommended to come last among the driver phases since it's the largest complexity jump.</p>
+</li>
+<li>
+<p>26-A: enumerate the xHCI controller</p>
+</li>
+<li>26-B: port reset</li>
+<li>26-C: enumerate the connected device</li>
+<li>26-D: parse HID reports (a real keyboard/mouse)</li>
+<li>26-E: USB HID keyboard driver (takes the parsed HID reports of 26-D and turns them into key events; the mouse side stays with 26-D)</li>
+<li>26-F: <strong>Deflection</strong>, the canonical input event (unifies PS/2 + USB HID)</li>
+<li><strong>Why:</strong> the PS/2 driver and the new USB HID driver each deliver data in their own raw format (PS/2 scancode vs. parsed HID report). This sub-phase unifies them before any app reads input, so no app needs to know whether the keyboard is PS/2 or USB.</li>
+<li>Define a single <code>input_event_t</code>: event type (key down / key up) + a BooleOS-own standardized keycode enum (neither raw PS/2 scancodes nor USB usage codes) + source <code>device_id</code>.</li>
+<li>The PS/2 driver and the USB HID driver (built in 26-A–26-E) translate their raw format into <code>input_event_t</code> and push it onto one kernel-wide queue.</li>
+<li>Apps read only from that single queue, never from a device driver directly.</li>
+<li><code>device_id</code> will later allow telling apart several keyboards plugged in at once (e.g. per-device local multiplayer); no extra implementation now — the field just has to exist and be filled in correctly from the start.</li>
+<li><strong>Why here and not later:</strong> every GUI app built from Phase 28 on (launcher, settings, DOOM) reads input through the standard queue from day one, avoiding rewrites when more input backends (Bluetooth, etc.) appear.</li>
+</ul>
+<h3 id="phase-27-heap-and-identity-map-redesign-architecture-separation"><a class="anchor" href="#phase-27-heap-and-identity-map-redesign-architecture-separation">Phase 27 — Heap and identity-map redesign + architecture separation</a></h3>
+<ul>
+<li><strong>Goal:</strong> two pieces of preparation work that fit together, done before the GUI and the DOOM port need them. (1) Fix the memory design that limits everything that follows: a heap that does not live in the 4–8 MB pool the PMM also hands to processes, and a way for the kernel to reach physical frames above 8 MB (today it only reaches them through the 0–8 MB identity map). (2) Move everything that is specific to x86 32-bit into an <code>arch/x86</code> directory, so the rest of the kernel does not depend on being x86 32-bit. The system stays 32-bit; this is preparation for ports (see "After 1.0" below), not a port.</li>
+<li><strong>Approach:</strong></li>
+<li>27-A: the heap gets its own virtual range (mapped on demand, grows when the PMM can give it frames) and the kernel gets a way to touch any physical frame (a temporary-mapping window or a direct map at a high address), then the 8 MB cap of the PMM goes away and the 192 KB limit on FAT16 programs follows. Memory mapping is the part that changes most between 32 and 64 bits, so doing it already split by architecture means doing it once.</li>
+<li>27-B: build on the HAL of Phase 18. Move the GDT, IDT, PIC, PIT, TSS, paging code, context switch, <code>int 0x80</code> entry and the boot assembly under <code>arch/x86</code>, behind interfaces in an architecture-neutral header set (<code>include/arch/</code>); the files that stay (<code>kernel/process.c</code>, the scheduler, FAT16, the VFS, the network stack, the syscall handlers) must not include an x86 header or inline-assemble. A check in <code>make test</code> fails if a file outside <code>arch/</code> does.</li>
+<li><strong>Tests:</strong> it is a refactor, so <code>make test</code> passes the same before and after, with no behavior change and the selftest at 100%. New: a <code>heap</code> case (allocations past the old 256 KB, free and reuse, no growth under process load, a leak check) and a case for a program bigger than 192 KB loading from FAT16.</li>
+<li><strong>Main risk / note:</strong> touches the memory manager and every early-boot file at once; do it in two steps (27-A first, with its tests green, then 27-B as pure moves) and never mix them in one commit.</li>
+<li>
+<p><strong>Depends on:</strong> Phase 18 (HAL). Needed by Phase 34 (the DOOM engine allocates a large block) and makes Phase 28 (GUI framebuffer, which also needs memory above 8 MB) simpler.</p>
+</li>
+<li>
+<p>27-A: heap and identity-map redesign</p>
+</li>
+<li>27-B: <code>arch/x86</code> separation</li>
+</ul>
+<h3 id="phase-28-linear-framebuffer-simple-gui"><a class="anchor" href="#phase-28-linear-framebuffer-simple-gui">Phase 28 — Linear framebuffer + simple GUI</a></h3>
+<ul>
+<li><strong>Goal:</strong> move off VGA text mode into a real graphics mode (pixels), with rectangular windows and mouse support.</li>
+<li><strong>Approach:</strong> GRUB2/Multiboot2 can hand over a linear framebuffer directly via a Multiboot2 protocol tag (no need for a real GPU driver like VBE/BIOS calls, which don't work anymore once protected mode has been entered) — just request it in <code>grub.cfg</code> and read the physical address from the structure.</li>
+<li><strong>Main risk / note:</strong> without a working mouse (Phase 26), a "GUI" with no decent input has limited value — recommended after Phase 26, even though the framebuffer itself has no technical dependency on USB.</li>
+<li>
+<p><strong>Depends on:</strong> none technically, but gains much more value after Phase 26 (mouse).</p>
+</li>
+<li>
+<p>28-A: <strong>Cathode</strong>, the graphics API / framebuffer driver (the linear framebuffer from the Multiboot2 tag and the drawing primitives on top of it)</p>
+</li>
+<li>28-B: <strong>Raster</strong>, the launcher/grid: the GUI this phase delivers, built on top of Cathode</li>
+</ul>
+<h3 id="phase-29-syscall-deprecation-and-compatibility-strategy"><a class="anchor" href="#phase-29-syscall-deprecation-and-compatibility-strategy">Phase 29 — Syscall deprecation and compatibility strategy</a></h3>
+<ul>
+<li><strong>Goal:</strong> allow evolving/fixing existing syscalls without breaking already-compiled user programs — important especially once the project adopts real semver (documented milestone: once the project reaches v1.0.0, the syscall interface becomes the reference "public API", per <code>CHANGELOG.md</code>).</li>
+<li><strong>Approach (to be decided in detail when this phase is implemented, but the general direction is):</strong></li>
+<li>Never remove or rewrite the behavior of an existing syscall number once the project is past v1.0 — instead, add a NEW syscall number (e.g. <code>SYS_WRITE_FILE_V2</code>) for the new behavior, keeping the old one working as before, documented as deprecated in <code>kernel/syscall.h</code> with an explicit comment pointing to its replacement.</li>
+<li>Consider introducing a small shared library (a minimal libc-style layer) that user programs link against, instead of issuing <code>int 0x80</code> with a raw syscall number directly — this allows swapping the implementation underneath (including redirecting old calls to new syscalls internally) without recompiling existing user programs, similar to glibc's role on Linux. (libnos, added in <code>[0.15.1]</code>, is the start of this.)</li>
+<li>Before v1.0.0, syscall changes remain free (as already documented — major version 0 allows any change), so this phase's compatibility discipline only actually takes effect once the project reaches v1.0.0.</li>
+<li><strong>Make the syscall ABI independent of the architecture, before it is frozen at 1.0.</strong> Fixed-size types only in every syscall argument and result (<code>uint32_t</code>, <code>uint64_t</code>, never <code>int</code>, <code>long</code> or a pointer-sized integer where the width matters), pointers passed as explicit 64-bit-safe values, structure layouts with fixed sizes and explicit padding, and nothing in the documented interface that depends on <code>int 0x80</code> (the instruction that enters the kernel becomes an implementation detail of the architecture, listed in <code>docs/syscalls.md</code> as "x86 32-bit: <code>int 0x80</code>"). Once 1.0 freezes the ABI, a port to another architecture then needs a new entry mechanism and not a new ABI.</li>
+<li><strong>Binary compatibility test, the thing that backs the 1.0 promise.</strong> Keep the compiled programs of every released version (the user ELF files and, for each, a small script of what it must print) in the repository, and run all of them on the current kernel in CI on every change (<code>make test</code> case <code>compat</code>): an old program that stops running, or prints something else, fails the build. Starts with the programs of the first release made after the ABI freeze and is extended at every release (<code>make snapshot</code> already stores the previous kernel; this stores its programs too).</li>
+<li><strong>Main risk / note:</strong> this is more an architecture/process discipline decision than a single isolated code feature — it may not require one-off "implementation," but rather be applied gradually as each future syscall is added/changed after v1.0.0.</li>
+<li><strong>Depends on:</strong> none technically, but only makes sense to actively apply starting at the v1.0.0 milestone (real semver).</li>
+</ul>
+<h3 id="phase-30-second-pass-of-audit-fixes"><a class="anchor" href="#phase-30-second-pass-of-audit-fixes">Phase 30 — Second pass of audit fixes</a></h3>
+<ul>
+<li><strong>Goal:</strong> close the items from the old audit that require design, not just a mechanical fix (they were left out of 17-A on purpose).</li>
+<li>
+<p><strong>Depends on:</strong> Phase 18 (HAL) — part of this touches the same I/O areas the HAL abstracts.</p>
+</li>
+<li>
+<p>Per-process fault isolation in <code>idt.c</code> — today any exception (including a user process's page fault) hangs the whole kernel; it should kill only the offending process</p>
+</li>
+<li>Whole-operation lock in FAT16 — today only the individual sector is protected by the ATA gate, not the complete <code>fat16_write_file</code>/<code>fat16_create</code> operation against two processes writing at the same time</li>
+</ul>
+<h3 id="phase-31-general-polish"><a class="anchor" href="#phase-31-general-polish">Phase 31 — General polish</a></h3>
+<ul>
+<li><strong>Goal:</strong> final UX/consistency review before the v1.0 milestone, not a new feature.</li>
+<li>
+<p><strong>Depends on:</strong> makes the most sense with the command/error surface already mature (hence it sits near the end).</p>
+</li>
+<li>
+<p><code>mv</code>/<code>cp</code> (once <code>unlink</code> — Phase 22 — exists)</p>
+</li>
+<li><code>lseek</code> (positional file access; a generic filesystem capability like <code>mv</code>/<code>cp</code> — the DOOM port's WAD reading (<code>W_wad.c</code>) needs it as a hard requirement, so it must land before Phase 34)</li>
+<li>Standardize shell error messages (today each command has its own style)</li>
+<li>Stress test with a huge command line / many spaces</li>
+<li>Measure boot time as a reference for future performance</li>
+<li>Re-read the README with "a stranger's eyes" before the release</li>
+<li>Multiple commands per line with <code>;</code> (low priority, optional)</li>
+<li>Actually test <code>docs/setup.md</code> on Windows (not blocking; no environment was available when this was written — carried over from Phase 17; macOS is out of scope)</li>
+</ul>
+<h3 id="phase-32-fat32-and-an-installer"><a class="anchor" href="#phase-32-fat32-and-an-installer">Phase 32 — FAT32 and an installer</a></h3>
+<ul>
+<li><strong>Goal:</strong> FAT16 tops out at 2 GB per volume, and with AHCI (Phase 25) the disks are bigger than that. FAT32 raises the limit, and an installer lets the system live on a disk of its own instead of only running from an ISO. FAT16 keeps working: existing 32 MB images and the whole test suite stay valid.</li>
+<li><strong>Approach (32-A):</strong> a FAT32 implementation beside <code>kernel/fs/fat16.c</code>, picked at mount time from the BPB (the cluster count decides the type, as the FAT spec says, not the label): 32-bit FAT entries, the root directory as a normal cluster chain (<code>BPB_RootClus</code>), FSInfo, the second FAT kept in sync, long enough clusters chains for multi-GB volumes. The VFS interface does not change; common code (dirent lookup, path resolution) is shared rather than copied, and the duplicated-logic rule of CLAUDE.md applies (a fix lands in both). <code>tools/make_disk.sh</code> learns to build a FAT32 image too. Block LBAs become 64-bit-capable (today <code>block_read_sector()</code> takes a <code>uint32_t</code>, which is 2 TB).</li>
+<li><strong>Approach (32-B), the installer:</strong> a program (or a Safe-Mode-free shell command) that partitions a blank disk (MBR, one FAT32 partition), copies the kernel, the ramfs and the boot configuration to it and writes the boot code. The boot code is not reimplemented in the kernel: the build produces an install payload with GRUB's own images (<code>grub-mkimage</code>/<code>grub-install</code> run at build time into a template), and the installer only writes it and the files. The test boots an empty AHCI disk from the ISO, runs the installer, powers off, and boots from that disk alone with the ISO removed.</li>
+<li><strong>Tests:</strong> FAT32 round trips (create, write across clusters, delete, directories, a volume bigger than 2 GB sparse-file image), the selftest on a FAT32 disk, FAT16 untouched (<code>make test</code> unchanged), the installer boot test above.</li>
+<li><strong>Main risk / note:</strong> two filesystems doubles the surface of the code that already had races (docs/filesystem.md); Phase 30's whole-operation FAT lock should land first or together. Writing a bootable disk is the first operation that can make a real machine unbootable, so the installer refuses a disk that has partitions unless told otherwise and is exercised only on test images.</li>
+<li>
+<p><strong>Depends on:</strong> Phase 25 (AHCI), Phase 30 (FAT lock).</p>
+</li>
+<li>
+<p>32-A: FAT32</p>
+</li>
+<li>32-B: installer</li>
+</ul>
+<h3 id="phase-33-run-the-test-suite-outside-qemu"><a class="anchor" href="#phase-33-run-the-test-suite-outside-qemu">Phase 33 — Run the test suite outside QEMU</a></h3>
+<ul>
+<li><strong>Goal:</strong> QEMU hides bugs (its IDE, timer and e1000 models are forgiving; the ATA probe flake of 0.24.2 and the idle-loop wakeup showed it). Run the same automatic suite on other virtual machines too, headless and without a person, so a bug that one emulator masks shows up in another.</li>
+<li><strong>Approach:</strong> the harness (<code>tools/test/qemu_driver.py</code>) gets a driver interface (start, serial log, screen text, keys, power off) with one implementation per hypervisor. Bochs first (it has a headless mode, a serial port to a file, a debugger console to read the screen and a keyboard injection command), then VirtualBox through <code>VBoxManage</code> (<code>--headless</code>, serial to a file, <code>controlvm keyboardputscancode</code>, a screenshot or the VM's text screen for the screen checks). Each case declares what it needs (screen read, key injection, a network backend with frame injection, a second disk); a case that a driver cannot do is reported as SKIP for that driver, never as a pass. CI installs Bochs and runs it on every push to <code>current</code> and <code>stable</code>; VirtualBox needs a host with hardware virtualization, so it runs where the runner allows it and the gate (<code>make test-stable</code>) reports it plainly when it cannot.</li>
+<li><strong>Tests:</strong> the suite itself on each VM (boot, selftest, Safe Mode, AHCI where the VM has it, stability boots); a deliberately broken kernel in each driver's own test to prove a failure is reported as a failure.</li>
+<li><strong>Main risk / note:</strong> the three VMs differ on timing and on what they emulate (Bochs has no e1000 filter-dump, VirtualBox has no QMP); expect new real bugs in BooleOS, which is the point, and keep each as its own item.</li>
+<li><strong>Depends on:</strong> Phase 25 (AHCI, since VirtualBox's usual disk is SATA) and the stable-gate tooling of 0.25.0 (<code>make test-stable</code>).</li>
+</ul>
+<h3 id="phase-34-doom-engine-port-v1-0-0-milestone"><a class="anchor" href="#phase-34-doom-engine-port-v1-0-0-milestone">Phase 34 — DOOM engine port (v1.0.0 milestone)</a></h3>
+<ul>
+<li><strong>Goal:</strong> the first proof that BooleOS runs real, complex third-party software, closing out pre-1.0. Scope explicitly cut: no audio, no performance target, just actually running.</li>
+<li><strong>Licensing:</strong> the engine (GPL since 1997) can go in the repo; the WAD NEVER goes in the repo — the user injects <code>doom1.wad</code> (shareware) or Freedoom on their own.</li>
+<li>
+<p><strong>Depends on:</strong> Phase 28 (framebuffer/GUI). Also uses <code>lseek</code> from Phase 31 (general polish). It comes after Phases 32 (FAT32, installer) and 33 (tests outside QEMU) so the game's disk and the emulators it will be run on are already covered.</p>
+</li>
+<li>
+<p>34-A: portability layer (<code>i_video</code>/<code>i_system</code>/<code>i_input</code> in the original code) using BooleOS's framebuffer, input and timer — reuse 100% of the original game logic (physics, AI, software rendering) untouched</p>
+</li>
+<li>34-B: integrate the single-block memory reservation syscall (a one-shot "reserve N MB contiguous" call, <code>sbrk</code>-style but called once — DOOM's Z_Zone allocator requests one large block at startup and manages it itself, so no userland <code>malloc</code>/<code>free</code> is needed); <code>lseek</code> for WAD reading already comes from Phase 31</li>
+<li>34-C: build/link of the full engine running on BooleOS, first menu screen appearing</li>
+<li>34-D: actually playing without crashing (functional level, no audio)</li>
+</ul>
+<p><strong>v1.0.0</strong> closes right after Phase 34.</p>
+<h2 id="recommended-priority-order"><a class="anchor" href="#recommended-priority-order">Recommended priority order</a></h2>
+<p><strong>Phase 24 → 25 → 26 → 27 → 28 → 29 → 30 → 31 → 32 → 33 → 34 → v1.0.0.</strong></p>
+<p>Dependency notes:</p>
+<ul>
+<li>Phase 23-C depended on Phase 21 (COW fork), which closed in 0.21.0.</li>
+<li>The heap/identity-map redesign (a heap that does not share the 4–8 MB pool with processes, and a way to reach physical frames above 8 MB) is Phase 27, together with the <code>arch/x86</code> separation. The DOOM port (Phase 34) needs it first.</li>
+<li>Phase 27 depends on Phase 18 (HAL).</li>
+<li>Phase 30 depends on Phase 18 (HAL).</li>
+<li>Phase 32 depends on Phase 25 (AHCI) and Phase 30 (FAT lock); Phase 33 on Phase 25 and the release gate.</li>
+<li>Phase 34 depends on Phase 27 (heap), on Phase 28 (framebuffer) and on <code>lseek</code> from Phase 31.</li>
+</ul>
+<p>Rationale: first close accumulated debt and build the safety/portability foundation, then improve the app-development flow, then the process/filesystem/memory work, then the drivers (lowest environment-change risk first, the largest complexity jump — xHCI — last), then the GUI, and finally the second audit pass, polish and the DOOM port that closes pre-1.0.</p>
+<h2 id="after-1-0-other-architectures"><a class="anchor" href="#after-1-0-other-architectures">After 1.0: other architectures</a></h2>
+<p>A short plan, not a commitment to dates. The order matters more than the list.</p>
+<ul>
+<li><strong>1.0 = the ABI frozen</strong>, with compatibility for old programs: a program built for 1.0 keeps running on every 1.x release (Phase 29 sets the rules, including an ABI that does not depend on the architecture).</li>
+<li><strong>Ports come after that:</strong> x86-64, ARM, LoongArch and RISC-V, each as a new directory next to <code>arch/x86</code> (Phase 27) behind the same interfaces. A port is MINOR work (additive), not a new MAJOR, as long as the syscall ABI does not change.</li>
+<li><strong>Near the end of 0.x, a minimal x86-64 that only boots in QEMU</strong> (long mode, paging, serial output, the HAL answering) to prove that the separation of Phase 27 and the architecture-independent ABI of Phase 29 hold up before 1.0 freezes them. It is a test of the design, not a supported port.</li>
+<li><strong>The 32-bit x86 system becomes a frozen LTS</strong> (security and bug fixes only) in the 1.x release in which the other ports are ready.</li>
+</ul></section></details>
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

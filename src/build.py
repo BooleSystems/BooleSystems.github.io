@@ -1,0 +1,693 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Build the BooleSystems site from src/ and the project repositories.
+
+Everything that changes with a release (versions, downloads, changelog,
+roadmap, run command, screenshots) is read from GitHub at build time, so the
+site never needs a hand edit when a project ships. The GitHub Actions
+workflow in .github/workflows/update.yml runs this every hour, on every push
+to src/, and on demand.
+
+  python3 src/build.py                 build the site into the repo root
+  python3 src/build.py --need-screens  print true/false: are the screenshots
+                                       older than the latest release?
+  python3 src/build.py --no-screens    build without touching screenshots
+
+If any fetch fails the script exits non-zero before writing anything, so a
+GitHub outage never publishes a half-empty site.
+"""
+
+import datetime
+import html
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import zipfile
+
+import markdown
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "src")
+API = "https://api.github.com"
+RAW = "https://raw.githubusercontent.com"
+LANGS = ("en", "pt")
+
+# --------------------------------------------------------------------------
+# Text
+# --------------------------------------------------------------------------
+
+T = {
+    "en": {
+        "phase": "Phase %s: %s",
+        "lang_name": "English", "other": "pt", "other_label": "Português",
+        "org_tagline": "Open-source software written entirely by AI.",
+        "how": "How we work", "projects": "Projects", "links": "Links",
+        "only_public": "More projects will show up here as they go public.",
+        "latest": "Latest release", "in_dev": "In development",
+        "released": "released", "overview": "Overview", "screens": "Screenshots",
+        "done": "What it can do today", "download": "Download",
+        "run": "Run it", "process": "How it is built and released",
+        "roadmap": "Roadmap", "changelog": "Changelog", "releases": "All releases",
+        "source": "Source code", "devlog": "Devlog", "home": "Home",
+        "phases_done": "{done} of {total} phases done on the way to 1.0",
+        "run_intro": "Download the zip, extract it, and run this in the extracted folder. You need QEMU (qemu.org/download).",
+        "run_after": "A GRUB menu appears, then the boot log and the shell prompt (<code>&gt;</code>). Type <code>help</code> to see the commands.",
+        "zip_has": "The zip holds the bootable ISO (BIOS and UEFI), a blank 32 MB FAT16 disk and a README with the same instructions.",
+        "dev_note": "The next version is being built on the <code>{branch}</code> branch: <strong>{version}</strong>{desc}.",
+        "dev_closed": "Version <strong>{version}</strong>{desc} is finished on <code>{branch}</code> and goes through the release gate before it is published.",
+        "all_releases": "See all releases",
+        "full_changelog": "Full changelog", "full_roadmap": "Full roadmap",
+        "repo_text_note": "",
+        "date": "Date", "version": "Version", "files": "Files",
+        "planned": "Planned", "status_done": "Done",
+        "license": "License", "updated": "Built from {repo} at {ref} on {date}.",
+        "shots": {
+            "boot": "Boot log and the shell prompt",
+            "shell": "fetch, ls and ps in the shell",
+            "hardware": "PCI devices and ping over the e1000 network card",
+            "selftest": "The built-in selftest: every test passes",
+            "grub": "GRUB menu: normal boot, debug, Safe Mode and the previous release",
+            "safemode": "Safe Mode, entered from GRUB",
+        },
+        "shots_note": "Taken automatically in QEMU from the {tag} release.",
+        "see_full_md": "Rendered from {file} at {ref}.",
+        "nav_project": "Overview",
+        "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        "date_fmt": "{m} {d}, {y}",
+        "size_mb": "{:.1f} MB",
+    },
+    "pt": {
+        "phase": "Fase %s: %s",
+        "lang_name": "Português", "other": "en", "other_label": "English",
+        "org_tagline": "Software de código aberto escrito inteiramente por IA.",
+        "how": "Como a gente trabalha", "projects": "Projetos", "links": "Links",
+        "only_public": "Outros projetos aparecem aqui quando ficarem públicos.",
+        "latest": "Última versão", "in_dev": "Em desenvolvimento",
+        "released": "lançada em", "overview": "Visão geral", "screens": "Prints",
+        "done": "O que ele já faz", "download": "Download",
+        "run": "Como rodar", "process": "Como ele é feito e lançado",
+        "roadmap": "Roadmap", "changelog": "Changelog", "releases": "Todas as versões",
+        "source": "Código-fonte", "devlog": "Devlog", "home": "Início",
+        "phases_done": "{done} de {total} fases prontas no caminho pra 1.0",
+        "run_intro": "Baixe o zip, extraia e rode isto na pasta extraída. Você precisa do QEMU (qemu.org/download).",
+        "run_after": "Aparece o menu do GRUB, depois o log de boot e o prompt do shell (<code>&gt;</code>). Digite <code>help</code> pra ver os comandos.",
+        "zip_has": "O zip tem a ISO bootável (BIOS e UEFI), um disco FAT16 vazio de 32 MB e um README com as mesmas instruções.",
+        "dev_note": "A próxima versão está sendo feita na branch <code>{branch}</code>: <strong>{version}</strong>{desc}.",
+        "dev_closed": "A versão <strong>{version}</strong>{desc} está pronta na <code>{branch}</code> e passa pelo portão de release antes de ser publicada.",
+        "all_releases": "Ver todas as versões",
+        "full_changelog": "Changelog completo", "full_roadmap": "Roadmap completo",
+        "repo_text_note": "Esta lista vem direto do repositório, que é escrito em inglês.",
+        "date": "Data", "version": "Versão", "files": "Arquivos",
+        "planned": "Planejada", "status_done": "Pronta",
+        "license": "Licença", "updated": "Gerado a partir de {repo} em {ref}, {date}.",
+        "shots": {
+            "boot": "Log de boot e o prompt do shell",
+            "shell": "fetch, ls e ps no shell",
+            "hardware": "Dispositivos PCI e ping pela placa de rede e1000",
+            "selftest": "O selftest embutido: todos os testes passam",
+            "grub": "Menu do GRUB: boot normal, debug, Safe Mode e a versão anterior",
+            "safemode": "Safe Mode, aberto pelo GRUB",
+        },
+        "shots_note": "Tirados automaticamente no QEMU a partir da versão {tag}.",
+        "see_full_md": "Gerado a partir de {file} em {ref}.",
+        "nav_project": "Visão geral",
+        "months": ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
+        "date_fmt": "{d} {m} {y}",
+        "size_mb": "{:.1f} MB",
+    },
+}
+
+SHOT_ORDER = ["boot", "shell", "hardware", "selftest", "grub", "safemode"]
+
+# --------------------------------------------------------------------------
+# Fetching
+# --------------------------------------------------------------------------
+
+
+def http_get(url, binary=False, accept=None):
+    headers = {"User-Agent": "boolesystems-site-builder"}
+    token = os.environ.get("GITHUB_TOKEN")
+    if token and url.startswith(API):
+        headers["Authorization"] = "Bearer " + token
+    if accept:
+        headers["Accept"] = accept
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        data = r.read()
+    return data if binary else data.decode("utf-8")
+
+
+def api(path):
+    return json.loads(http_get(API + path, accept="application/vnd.github+json"))
+
+
+def raw(repo, ref, path, optional=False):
+    try:
+        return http_get("%s/%s/%s/%s" % (RAW, repo, ref, path))
+    except urllib.error.HTTPError as e:
+        if optional and e.code == 404:
+            return None
+        raise
+
+
+def fetch_project(p):
+    repo = p["repo"]
+    releases = [r for r in api("/repos/%s/releases?per_page=100" % repo)
+                if not r.get("draft") and not r.get("prerelease")]
+    if not releases:
+        raise RuntimeError("%s has no published release" % repo)
+    latest = api("/repos/%s/releases/latest" % repo)
+    tag = latest["tag_name"]
+    d = {
+        "releases": releases,
+        "latest": latest,
+        "tag": tag,
+        "changelog": raw(repo, tag, "CHANGELOG.md", optional=True),
+        "roadmap": raw(repo, tag, "ROADMAP.md", optional=True),
+        "run_readme": raw(repo, tag, p["run_readme"], optional=True) if p.get("run_readme") else None,
+        "dev": None,
+    }
+    if p.get("dev_branch") and p.get("version_file"):
+        vh = raw(repo, p["dev_branch"], p["version_file"], optional=True)
+        if vh:
+            d["dev"] = parse_version_h(vh)
+    return d
+
+
+def parse_version_h(text):
+    def get(name):
+        m = re.search(r'#define\s+%s\s+"([^"]*)"' % name, text)
+        return m.group(1) if m else ""
+    return {"version": get("BOOLEOS_VERSION"), "phase": get("BOOLEOS_PHASE"),
+            "desc": get("BOOLEOS_PHASE_DESC")}
+
+
+# --------------------------------------------------------------------------
+# Helpers
+# --------------------------------------------------------------------------
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+def fmt_date(iso, lang):
+    d = datetime.datetime.strptime(iso[:10], "%Y-%m-%d")
+    t = T[lang]
+    return t["date_fmt"].format(m=t["months"][d.month - 1], d=d.day, y=d.year)
+
+
+def vtuple(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
+
+
+def escape_raw_html(text):
+    """Repository Markdown is text, not trusted HTML: escape '<' outside code
+    (fenced blocks and inline spans) so a placeholder like v<version> shows up
+    as written. Autolinks (<https://...>) are kept."""
+    out = []
+    for i, block in enumerate(re.split(r"(^```.*?^```[ \t]*$)", text, flags=re.S | re.M)):
+        if i % 2:
+            out.append(block)
+            continue
+        parts = re.split(r"(`+[^`]*?`+)", block)
+        for j, part in enumerate(parts):
+            if j % 2 == 0:
+                part = re.sub(r"<(?!https?://)", "&lt;", part)
+            out.append(part)
+    return "".join(out)
+
+
+def md(text, repo=None, ref=None):
+    text = escape_raw_html(text)
+    out = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
+    if repo:
+        def fix(m):
+            attr, url = m.group(1), m.group(2)
+            if re.match(r"^(https?:|mailto:|#)", url):
+                return m.group(0)
+            return '%s="https://github.com/%s/blob/%s/%s"' % (attr, repo, ref, url.lstrip("./"))
+        out = re.sub(r'(href)="([^"]*)"', fix, out)
+    return out
+
+
+def slugify(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def add_heading_ids(htmltext):
+    seen = {}
+
+    def rep(m):
+        level, inner = m.group(1), m.group(2)
+        base = slugify(re.sub(r"<[^>]+>", "", inner)) or "s"
+        n = seen.get(base, 0)
+        seen[base] = n + 1
+        hid = base if n == 0 else "%s-%d" % (base, n)
+        return '<h%s id="%s"><a class="anchor" href="#%s">%s</a></h%s>' % (level, hid, hid, inner, level)
+    return re.sub(r"<h([2-4])>(.*?)</h\1>", rep, htmltext)
+
+
+def parse_roadmap_table(text):
+    """Top-level phase rows of the granular table: (number, desc, done)."""
+    rows = []
+    for line in (text or "").splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
+        if len(cells) < 3:
+            continue
+        m = re.match(r"^\*\*(\d+)\*\*$", cells[0])
+        if m:
+            rows.append((int(m.group(1)), cells[1], "Done" in cells[2]))
+    return rows
+
+
+def inline_md(s):
+    s = esc(s)
+    s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
+    return s.replace("\\|", "|")
+
+
+def run_command(readme):
+    if not readme:
+        return None
+    for line in readme.splitlines():
+        if line.strip().startswith("qemu-system"):
+            return line.strip()
+    return None
+
+
+def zip_asset(release):
+    for a in release.get("assets", []):
+        if a["name"].endswith(".zip") and "docs" not in a["name"]:
+            return a
+    return (release.get("assets") or [None])[0]
+
+
+def read_content(name, lang):
+    path = os.path.join(SRC, "content", "%s.%s.md" % (name, lang))
+    if not os.path.exists(path):
+        return ""
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+# --------------------------------------------------------------------------
+# Page frame
+# --------------------------------------------------------------------------
+
+def prefix(lang):
+    return "/pt" if lang == "pt" else ""
+
+
+def page(lang, path, title, desc, body, nav):
+    """path is the language-neutral path, e.g. '/booleos/changelog/'."""
+    t = T[lang]
+    other = t["other"]
+    alt_href = prefix(other) + path
+    canon = "https://boolesystems.github.io" + prefix(lang) + path
+    alt_links = "".join('<link rel="alternate" hreflang="%s" href="https://boolesystems.github.io%s%s">'
+                        % (l, prefix(l), path) for l in LANGS)
+    navhtml = "".join('<a href="%s"%s>%s</a>' % (h, ' aria-current="page"' if cur else "", esc(label))
+                      for h, label, cur in nav)
+    return """<!doctype html>
+<html lang="%(lang)s">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%(title)s</title>
+<meta name="description" content="%(desc)s">
+<link rel="canonical" href="%(canon)s">
+%(alt)s
+<meta property="og:type" content="website">
+<meta property="og:title" content="%(title)s">
+<meta property="og:description" content="%(desc)s">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="%(canon)s">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="%(home)s/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav>%(nav)s<a class="lang" href="%(alt_href)s" hreflang="%(other)s">%(other_label)s</a></nav>
+</header>
+<main>
+%(body)s
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
+""" % {"lang": "pt-BR" if lang == "pt" else "en", "title": esc(title), "desc": esc(desc),
+       "canon": canon, "alt": alt_links, "home": prefix(lang), "nav": navhtml,
+       "alt_href": alt_href, "other": other, "other_label": t["other_label"], "body": body}
+
+
+def project_nav(lang, p, current):
+    t = T[lang]
+    base = prefix(lang) + "/" + p["slug"] + "/"
+    items = [("", t["nav_project"]), ("download/", t["download"]),
+             ("changelog/", t["changelog"]), ("roadmap/", t["roadmap"])]
+    return [(prefix(lang) + "/", t["home"], False)] + \
+        [(base + sub, label, sub == current) for sub, label in items]
+
+
+# --------------------------------------------------------------------------
+# Pages
+# --------------------------------------------------------------------------
+
+def version_badge(p, d, lang):
+    t = T[lang]
+    tag = d["tag"]
+    return ('<span class="version" data-repo="%s" data-tag="%s">%s &middot; %s %s</span>'
+            % (esc(p["repo"]), esc(tag), esc(tag), t["released"], fmt_date(d["latest"]["published_at"], lang)))
+
+
+def dev_line(p, d, lang):
+    t = T[lang]
+    dev = d.get("dev")
+    if not dev or not dev["version"]:
+        return ""
+    v = dev["version"]
+    desc = (" &middot; " + esc(t["phase"] % (dev["phase"], dev["desc"]))) if dev["desc"] else ""
+    if v.endswith("-nightly"):
+        key = "dev_note"
+    elif vtuple(v) > vtuple(d["tag"]):
+        key = "dev_closed"
+    else:
+        return ""
+    return '<p class="dev">%s</p>' % t[key].format(branch=esc(p["dev_branch"]), version=esc("v" + v), desc=desc)
+
+
+def org_index(lang, site, data):
+    t = T[lang]
+    cards = []
+    for p in site["projects"]:
+        d = data[p["slug"]]
+        rows = parse_roadmap_table(d["roadmap"])
+        progress = ""
+        if rows:
+            done = sum(1 for r in rows if r[2])
+            progress = '<div class="bar" role="img" aria-label="%s"><span style="width:%.1f%%"></span></div><p class="muted small">%s</p>' % (
+                esc(t["phases_done"].format(done=done, total=len(rows))), 100.0 * done / len(rows),
+                esc(t["phases_done"].format(done=done, total=len(rows))))
+        tags = "".join("<li>%s</li>" % esc(x) for x in p.get("tags", []))
+        cards.append("""<a class="project" href="%s/%s/">
+  <div class="project-head"><h3>%s</h3>%s</div>
+  <p>%s</p>
+  %s
+  <ul class="tags">%s</ul>
+</a>""" % (prefix(lang), p["slug"], esc(p["name"]), version_badge(p, d, lang), esc(p["tagline"][lang]), progress, tags))
+    body = """<section class="hero">
+  <h1>BooleSystems</h1>
+  <p class="tagline">%s</p>
+</section>
+<section>
+  <h2>%s</h2>
+  %s
+</section>
+<section>
+  <h2>%s</h2>
+  <div class="projects">%s</div>
+  <p class="muted small">%s</p>
+</section>
+<section>
+  <h2>%s</h2>
+  <div class="links">
+    <a class="card" href="%s"><span class="label">GitHub</span><span class="sub">github.com/BooleSystems</span></a>
+    <a class="card" href="%s"><span class="label">%s</span><span class="sub">dev.to/shannondev</span></a>
+  </div>
+</section>""" % (esc(t["org_tagline"]), esc(t["how"]), md(read_content("org", lang)),
+                 esc(t["projects"]), "\n".join(cards), esc(t["only_public"]),
+                 esc(t["links"]), site["org"]["github"], site["org"]["devlog"], esc(t["devlog"]))
+    nav = [(prefix(lang) + "/", t["home"], True)] + \
+          [(prefix(lang) + "/" + p["slug"] + "/", p["name"], False) for p in site["projects"]]
+    return page(lang, "/", "BooleSystems", t["org_tagline"], body, nav)
+
+
+def shots_html(p, d, lang):
+    t = T[lang]
+    sdir = os.path.join(ROOT, "assets", "screens", p["slug"])
+    if not os.path.isdir(sdir):
+        return ""
+    figs = []
+    for name in SHOT_ORDER:
+        if os.path.exists(os.path.join(sdir, name + ".png")):
+            cap = t["shots"].get(name, name)
+            figs.append('<figure><a href="/assets/screens/%s/%s.png"><img src="/assets/screens/%s/%s.png" alt="%s" width="720" height="400" loading="lazy"></a><figcaption>%s</figcaption></figure>'
+                        % (p["slug"], name, p["slug"], name, esc(cap), esc(cap)))
+    if not figs:
+        return ""
+    tag_file = os.path.join(sdir, "TAG")
+    note = ""
+    if os.path.exists(tag_file):
+        with open(tag_file) as f:
+            note = '<p class="muted small">%s</p>' % esc(t["shots_note"].format(tag=f.read().strip()))
+    return '<section><h2>%s</h2><div class="shots">%s</div>%s</section>' % (esc(t["screens"]), "".join(figs), note)
+
+
+def download_box(p, d, lang, compact=False):
+    t = T[lang]
+    rel = d["latest"]
+    a = zip_asset(rel)
+    btn = ""
+    if a:
+        btn = '<a class="button" href="%s">%s <span>%s</span></a>' % (
+            esc(a["browser_download_url"]), esc(a["name"]), t["size_mb"].format(a["size"] / 1e6))
+    cmd = run_command(d["run_readme"])
+    run = ""
+    if cmd:
+        run = """<h3>%s</h3><p>%s</p><pre class="cmd"><code>%s</code></pre><p>%s</p>""" % (
+            esc(t["run"]), esc(t["run_intro"]), esc(cmd), t["run_after"])
+    return """<div class="download">
+  <p><strong>%s:</strong> <a href="%s">%s</a> (%s)</p>
+  %s
+  <p class="muted small">%s</p>
+  %s
+</div>""" % (esc(t["latest"]), esc(rel["html_url"]), esc(rel.get("name") or rel["tag_name"]),
+             fmt_date(rel["published_at"], lang), btn, esc(t["zip_has"]), run)
+
+
+def project_index(lang, p, d):
+    t = T[lang]
+    rows = parse_roadmap_table(d["roadmap"])
+    done_rows = [r for r in rows if r[2]]
+    feats = ""
+    if done_rows:
+        items = "".join('<li><span class="num">%d</span><span>%s</span></li>' % (n, inline_md(desc))
+                        for n, desc, _ in done_rows)
+        nxt = [r for r in rows if not r[2]]
+        nxt_html = ""
+        if nxt:
+            nxt_html = '<p class="muted">%s: %s. <a href="%s/%s/roadmap/">%s &rarr;</a></p>' % (
+                esc(t["roadmap"]), ", ".join("%d. %s" % (n, inline_md(desc)) for n, desc, _ in nxt[:3]),
+                prefix(lang), p["slug"], esc(t["full_roadmap"]))
+        note = ('<p class="muted small">%s</p>' % esc(t["repo_text_note"])) if t["repo_text_note"] else ""
+        feats = '<section><h2>%s</h2>%s<ol class="phases">%s</ol>%s</section>' % (esc(t["done"]), note, items, nxt_html)
+    repo_url = "https://github.com/" + p["repo"]
+    body = """<section class="hero">
+  <h1>%s</h1>
+  <p class="tagline">%s</p>
+  %s
+  %s
+</section>
+<section>
+  <h2>%s</h2>
+  %s
+</section>
+%s
+<section id="download">
+  <h2>%s</h2>
+  %s
+  <p><a href="%s/%s/download/">%s &rarr;</a></p>
+</section>
+%s
+<section>
+  <h2>%s</h2>
+  %s
+</section>
+<section>
+  <h2>%s</h2>
+  <div class="links">
+    <a class="card" href="%s"><span class="label">%s</span><span class="sub">github.com/%s</span></a>
+    <a class="card" href="%s/%s/changelog/"><span class="label">%s</span><span class="sub">CHANGELOG.md</span></a>
+    <a class="card" href="%s/%s/roadmap/"><span class="label">%s</span><span class="sub">ROADMAP.md</span></a>
+    <a class="card" href="%s/tree/%s/docs"><span class="label">Docs</span><span class="sub">docs/*.md</span></a>
+  </div>
+  <p class="muted small">%s <a href="%s/blob/%s/LICENSE">LICENSE</a></p>
+</section>""" % (
+        esc(p["name"]), esc(p["tagline"][lang]), version_badge(p, d, lang), dev_line(p, d, lang),
+        esc(t["overview"]), md(read_content(p["slug"], lang)),
+        shots_html(p, d, lang),
+        esc(t["download"]), download_box(p, d, lang), prefix(lang), p["slug"], esc(t["all_releases"]),
+        feats,
+        esc(t["process"]), md(read_content(p["slug"] + "-process", lang)),
+        esc(t["links"]), repo_url, esc(t["source"]), esc(p["repo"]),
+        prefix(lang), p["slug"], esc(t["changelog"]), prefix(lang), p["slug"], esc(t["roadmap"]),
+        repo_url, esc(d["tag"]), esc(p["license"][lang]), repo_url, esc(d["tag"]))
+    return page(lang, "/%s/" % p["slug"], p["name"], p["tagline"][lang], body, project_nav(lang, p, ""))
+
+
+def project_download(lang, p, d):
+    t = T[lang]
+    rows = []
+    for r in d["releases"]:
+        files = " ".join('<a href="%s">%s</a>' % (esc(a["browser_download_url"]), esc(a["name"]))
+                         for a in r.get("assets", []))
+        rows.append("<tr><td><a href=\"%s\">%s</a></td><td>%s</td><td>%s</td><td class=\"files\">%s</td></tr>" % (
+            esc(r["html_url"]), esc(r["tag_name"]), esc(re.sub(r"^\S+\s+\S+\s+-\s+", "", r.get("name") or "")),
+            fmt_date(r["published_at"], lang), files))
+    body = """<section class="hero small-hero"><h1>%s %s</h1>%s</section>
+<section>%s</section>
+<section><h2>%s</h2>
+<div class="table-wrap"><table><thead><tr><th>%s</th><th></th><th>%s</th><th>%s</th></tr></thead><tbody>%s</tbody></table></div>
+</section>""" % (esc(p["name"]), esc(t["download"]), version_badge(p, d, lang), download_box(p, d, lang),
+                 esc(t["releases"]), esc(t["version"]), esc(t["date"]), esc(t["files"]), "".join(rows))
+    return page(lang, "/%s/download/" % p["slug"], "%s %s" % (p["name"], t["download"]),
+                p["tagline"][lang], body, project_nav(lang, p, "download/"))
+
+
+def project_doc(lang, p, d, kind):
+    t = T[lang]
+    text = d[kind]
+    fname = {"changelog": "CHANGELOG.md", "roadmap": "ROADMAP.md"}[kind]
+    rendered = add_heading_ids(md(text, p["repo"], d["tag"]))
+    # Drop the file's own H1; the page has one.
+    rendered = re.sub(r"^<h1>.*?</h1>\s*", "", rendered, count=1)
+    extra = ""
+    if kind == "roadmap":
+        rows = parse_roadmap_table(text)
+        if rows:
+            done = sum(1 for r in rows if r[2])
+            items = "".join('<li class="%s"><span class="num">%d</span><span>%s</span><span class="st">%s</span></li>'
+                            % ("ok" if ok else "todo", n, inline_md(desc), esc(t["status_done"] if ok else t["planned"]))
+                            for n, desc, ok in rows)
+            extra = """<section><div class="bar"><span style="width:%.1f%%"></span></div>
+<p class="muted small">%s</p>%s<ol class="phases roadmap">%s</ol></section>
+<details class="full"><summary>%s</summary>""" % (
+                100.0 * done / len(rows), esc(t["phases_done"].format(done=done, total=len(rows))),
+                dev_line(p, d, lang), items, esc(t["full_roadmap"]))
+    note = ('<p class="muted small">%s</p>' % esc(t["repo_text_note"])) if t["repo_text_note"] else ""
+    src = '<p class="muted small">%s</p>' % esc(t["see_full_md"].format(file=fname, ref=d["tag"]))
+    body = '<section class="hero small-hero"><h1>%s %s</h1>%s</section>%s<section class="doc">%s%s%s</section>%s' % (
+        esc(p["name"]), esc(t[kind]), version_badge(p, d, lang), extra, note, src, rendered,
+        "</details>" if extra else "")
+    return page(lang, "/%s/%s/" % (p["slug"], kind), "%s %s" % (p["name"], t[kind]),
+                p["tagline"][lang], body, project_nav(lang, p, kind + "/"))
+
+
+# --------------------------------------------------------------------------
+# Screenshots
+# --------------------------------------------------------------------------
+
+def screens_tag(p):
+    f = os.path.join(ROOT, "assets", "screens", p["slug"], "TAG")
+    if os.path.exists(f):
+        with open(f) as fh:
+            return fh.read().strip()
+    return None
+
+
+def update_screens(p, d):
+    if not p.get("screens") or screens_tag(p) == d["tag"]:
+        return
+    if not shutil.which(os.environ.get("QEMU", "qemu-system-x86_64")):
+        print("screens: QEMU not installed, keeping the old screenshots", file=sys.stderr)
+        return
+    a = zip_asset(d["latest"])
+    if not a:
+        return
+    work = tempfile.mkdtemp(prefix="bos-zip-")
+    try:
+        z = zipfile.ZipFile(io.BytesIO(http_get(a["browser_download_url"], binary=True)))
+        iso = disk = None
+        for n in z.namelist():
+            base = os.path.basename(n)
+            if base.endswith(".iso") or base.endswith(".img"):
+                out = os.path.join(work, base)
+                with open(out, "wb") as f:
+                    f.write(z.read(n))
+                if base.endswith(".iso"):
+                    iso = out
+                else:
+                    disk = out
+        if not iso or not disk:
+            print("screens: zip has no ISO and disk image", file=sys.stderr)
+            return
+        outdir = os.path.join(ROOT, "assets", "screens", p["slug"])
+        r = subprocess.run([sys.executable, "-I", os.path.join(SRC, "screens.py"), iso, disk, outdir])
+        if r.returncode == 0:
+            with open(os.path.join(outdir, "TAG"), "w") as f:
+                f.write(d["tag"] + "\n")
+        else:
+            print("screens: some shots failed; TAG not updated, next run retries", file=sys.stderr)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+# --------------------------------------------------------------------------
+# Main
+# --------------------------------------------------------------------------
+
+def write(path, text):
+    full = os.path.join(ROOT, path.lstrip("/"))
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def main():
+    with open(os.path.join(SRC, "site.json"), encoding="utf-8") as f:
+        site = json.load(f)
+    projects = [p for p in site["projects"] if p.get("public", True)]
+    site["projects"] = projects
+    data = {p["slug"]: fetch_project(p) for p in projects}
+
+    if "--need-screens" in sys.argv:
+        need = any(p.get("screens") and screens_tag(p) != data[p["slug"]]["tag"] for p in projects)
+        print("true" if need else "false")
+        return
+
+    if "--no-screens" not in sys.argv:
+        for p in projects:
+            update_screens(p, data[p["slug"]])
+
+    out = {}
+    for lang in LANGS:
+        pre = prefix(lang)
+        out[pre + "/index.html"] = org_index(lang, site, data)
+        for p in projects:
+            d = data[p["slug"]]
+            base = "%s/%s/" % (pre, p["slug"])
+            out[base + "index.html"] = project_index(lang, p, d)
+            out[base + "download/index.html"] = project_download(lang, p, d)
+            if d["changelog"]:
+                out[base + "changelog/index.html"] = project_doc(lang, p, d, "changelog")
+            if d["roadmap"]:
+                out[base + "roadmap/index.html"] = project_doc(lang, p, d, "roadmap")
+
+    for path, text in out.items():
+        write(path, text)
+
+    # Machine-readable summary, also used by the version check in site.js.
+    summary = {p["slug"]: {"tag": data[p["slug"]]["tag"],
+                           "published_at": data[p["slug"]]["latest"]["published_at"],
+                           "dev": data[p["slug"]]["dev"]} for p in projects}
+    write("/data/projects.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    print("built %d pages" % len(out))
+
+
+if __name__ == "__main__":
+    main()

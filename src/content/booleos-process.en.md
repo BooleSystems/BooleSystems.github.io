@@ -1,0 +1,3 @@
+- **`nightly`**: all day-to-day work. Anything can be pushed here.
+- **`current`**: a `nightly` commit gets here only after `make test` passes on it (headless QEMU cases for boot, disk, network, Safe Mode, the selftest and memory leaks) and its CI run is green.
+- **`stable`**: releases only. Before a version is tagged, `make test-stable` builds the release zip and tests that zip: BIOS and UEFI boot, 300 boots in a row, Safe Mode, the previous-release entry in GRUB, and a check of the release checklist itself.

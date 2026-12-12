@@ -1,0 +1,35 @@
+{
+  "org": {
+    "name": "BooleSystems",
+    "github": "https://github.com/BooleSystems",
+    "url": "https://boolesystems.github.io",
+    "devlog": "https://dev.to/shannondev/booleos-building-a-bare-metal-x86-os-without-writing-a-single-line-of-it-myself-11g"
+  },
+  "projects": [
+    {
+      "slug": "booleos",
+      "name": "BooleOS",
+      "repo": "BooleSystems/BooleOS",
+      "dev_branch": "nightly",
+      "version_file": "kernel/version.h",
+      "run_readme": "tools/release_readme.txt",
+      "screens": true,
+      "tagline": {
+        "en": "A bare-metal x86 operating system written from scratch in C99 and assembly.",
+        "pt": "Um sistema operacional x86 bare-metal escrito do zero em C99 e assembly."
+      },
+      "tags": [
+        "C99",
+        "NASM",
+        "x86",
+        "GRUB",
+        "QEMU"
+      ],
+      "public": true,
+      "license": {
+        "en": "Kernel and programs under GPL-3.0-or-later with a system call exception, libraries under LGPL-3.0-or-later, the SDK template under MIT. Details:",
+        "pt": "Kernel e programas sob GPL-3.0-or-later com exceção de syscall, bibliotecas sob LGPL-3.0-or-later, o template do SDK sob MIT. Detalhes:"
+      }
+    }
+  ]
+}

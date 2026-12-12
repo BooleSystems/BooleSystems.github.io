@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BooleSystems</title>
+<meta name="description" content="Software de código aberto escrito inteiramente por IA.">
+<link rel="canonical" href="https://boolesystems.github.io/pt/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/"><link rel="alternate" hreflang="pt" href="https://boolesystems.github.io/pt/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BooleSystems">
+<meta property="og:description" content="Software de código aberto escrito inteiramente por IA.">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="https://boolesystems.github.io/pt/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/pt/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav><a href="/pt/" aria-current="page">Início</a><a href="/pt/booleos/">BooleOS</a><a class="lang" href="/" hreflang="en">English</a></nav>
+</header>
+<main>
+<section class="hero">
+  <h1>BooleSystems</h1>
+  <p class="tagline">Software de código aberto escrito inteiramente por IA.</p>
+</section>
+<section>
+  <h2>Como a gente trabalha</h2>
+  <p>A BooleSystems faz software de código aberto escrito inteiramente por IA. Uma pessoa decide o que construir e em que ordem; o Claude Code escreve o código, os testes e a documentação, commit por commit. Ninguém digita a implementação à mão, e os projetos dizem isso logo de cara.</p>
+<p>Isso só funciona com checagens rígidas, então todo projeto segue as mesmas regras:</p>
+<ul>
+<li><strong>Regras escritas, não de cabeça.</strong> Cada repositório tem um <code>CLAUDE.md</code> com as convenções, a definição de pronto e o checklist de release. Toda sessão de IA lê ele antes de começar.</li>
+<li><strong>Os testes decidem o que sai.</strong> O trabalho entra na <code>nightly</code>. Só passa pra <code>current</code> depois que a suíte de testes automática passa, e só chega na <code>stable</code> depois de um portão de release mais rígido, rodado no próprio arquivo que vai ser publicado.</li>
+<li><strong>Tudo aberto.</strong> Código, histórico, changelog e roadmap ficam públicos no GitHub.</li>
+</ul>
+</section>
+<section>
+  <h2>Projetos</h2>
+  <div class="projects"><a class="project" href="/pt/booleos/">
+  <div class="project-head"><h3>BooleOS</h3><span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.25.0">v0.25.0 &middot; lançada em 12 dez 2026</span></div>
+  <p>Um sistema operacional x86 bare-metal escrito do zero em C99 e assembly.</p>
+  <div class="bar" role="img" aria-label="26 de 35 fases prontas no caminho pra 1.0"><span style="width:74.3%"></span></div><p class="muted small">26 de 35 fases prontas no caminho pra 1.0</p>
+  <ul class="tags"><li>C99</li><li>NASM</li><li>x86</li><li>GRUB</li><li>QEMU</li></ul>
+</a></div>
+  <p class="muted small">Outros projetos aparecem aqui quando ficarem públicos.</p>
+</section>
+<section>
+  <h2>Links</h2>
+  <div class="links">
+    <a class="card" href="https://github.com/BooleSystems"><span class="label">GitHub</span><span class="sub">github.com/BooleSystems</span></a>
+    <a class="card" href="https://dev.to/shannondev/booleos-building-a-bare-metal-x86-os-without-writing-a-single-line-of-it-myself-11g"><span class="label">Devlog</span><span class="sub">dev.to/shannondev</span></a>
+  </div>
+</section>
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

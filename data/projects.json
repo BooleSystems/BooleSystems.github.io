@@ -1,0 +1,11 @@
+{
+  "booleos": {
+    "dev": {
+      "desc": "USB HID via xHCI",
+      "phase": "26",
+      "version": "0.26.0"
+    },
+    "published_at": "2026-12-12T04:37:14Z",
+    "tag": "v0.25.0"
+  }
+}

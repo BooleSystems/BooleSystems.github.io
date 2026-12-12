@@ -24,9 +24,33 @@
   <a class="lang" href="/balun/changelog/" hreflang="en" lang="en" title="English">EN</a>
 </header>
 <main>
-<nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/pt/balun/">Visão geral</a><a href="/pt/balun/download/">Download</a><a href="/pt/balun/changelog/" aria-current="page">Changelog</a></div></nav><section class="hero small-hero"><h1>Balun Changelog</h1><span class="version" data-repo="BooleSystems/balun" data-tag="v0.1.1"><span class="vlabel">Estável</span> v0.1.1 <span class="vdate">12 dez 2026</span></span></section><section class="doc"><p class="muted small">Esta lista vem direto do repositório, que é escrito em inglês.</p><p class="muted small">Gerado a partir de CHANGELOG.md em v0.1.1.</p><h2 id="0-1-1-booleos-selftest-41-41"><a class="anchor" href="#0-1-1-booleos-selftest-41-41">[0.1.1] - BooleOS selftest 41/41</a></h2>
-<p>Tested against BooleOS 0.28.0 (stable).</p>
+<nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/pt/balun/">Visão geral</a><a href="/pt/balun/download/">Download</a><a href="/pt/balun/changelog/" aria-current="page">Changelog</a></div></nav><section class="hero small-hero"><h1>Balun Changelog</h1><span class="version" data-repo="BooleSystems/balun" data-tag="v0.2.0"><span class="vlabel">Estável</span> v0.2.0 <span class="vdate">12 dez 2026</span></span></section><section class="doc"><p class="muted small">Esta lista vem direto do repositório, que é escrito em inglês.</p><p class="muted small">Gerado a partir de CHANGELOG.md em v0.2.0.</p><h2 id="0-2-0-booleos-0-29"><a class="anchor" href="#0-2-0-booleos-0-29">[0.2.0] - BooleOS 0.29</a></h2>
+<p>Tested against BooleOS 0.29.0 (stable): selftest 42/42.</p>
 <h3 id="added"><a class="anchor" href="#added">Added</a></h3>
+<ul>
+<li><code>clock</code> (43): the monotonic clock in nanoseconds, from the same 10 ms
+  ticks as <code>uptime</code>; the real-time clock returns -ENODEV.</li>
+<li><code>icmp_echo</code> (44): checks its arguments like BooleOS and returns -ENODEV,
+  since Balun has no network card.</li>
+<li>Tests: BooleOS's binary compatibility programs (<code>tools/compat</code>, built for
+  0.27, 0.28 and 0.29) and <code>abicheck</code> run as test cases.</li>
+<li><code>tools/check-abi.sh</code> also compares the error codes with
+  <code>kernel/nos_errno.h</code>.</li>
+<li>CONTRIBUTING.md: each Balun release follows the latest BooleOS stable
+  release, and the steps to update Balun when a new one comes out.</li>
+</ul>
+<h3 id="changed"><a class="anchor" href="#changed">Changed</a></h3>
+<ul>
+<li>ABI 0.29. Failed calls return the negative error codes BooleOS 0.29
+  returns (<code>-ENOENT</code>, <code>-EBADF</code>, <code>-EFAULT</code>, <code>-EINVAL</code>, ...) instead of -1;
+  an unknown call number and <code>--lenient</code> return -ENOSYS.</li>
+<li><code>setcolor</code> and <code>set_raw_mode</code> reject out-of-range arguments with
+  -EINVAL, as BooleOS 0.29 does.</li>
+<li>Guest programs are linked with <code>-lgcc</code>, as BooleOS 0.29 links them.</li>
+</ul>
+<h2 id="0-1-1-booleos-selftest-41-41"><a class="anchor" href="#0-1-1-booleos-selftest-41-41">[0.1.1] - BooleOS selftest 41/41</a></h2>
+<p>Tested against BooleOS 0.28.0 (stable).</p>
+<h3 id="added-1"><a class="anchor" href="#added-1">Added</a></h3>
 <ul>
 <li><code>pageref</code>: Balun keeps the copy-on-write counts BooleOS keeps. After
   <code>fork()</code> every guest page is shared and write-protected; the first write
@@ -40,7 +64,7 @@
 <li>Tests: <code>cowcall</code> (calls that write into a shared page), <code>pci</code>, <code>pageref</code>;
   the selftest case now needs every check to pass, with no <code>--lenient</code>.</li>
 </ul>
-<h3 id="changed"><a class="anchor" href="#changed">Changed</a></h3>
+<h3 id="changed-1"><a class="anchor" href="#changed-1">Changed</a></h3>
 <ul>
 <li>CI runs twice: against BooleOS <code>stable</code> (must pass; releases come from
   it) and against BooleOS <code>nightly</code> (an early warning that never blocks).</li>

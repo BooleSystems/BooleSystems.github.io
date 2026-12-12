@@ -131,6 +131,7 @@
         });
         emulator.add_listener('emulator-started', function () {
           show(controls, true);
+          if (!watch) unstick();
           if (!ready) say(S.running);
         });
         emulator.add_listener('serial0-output-byte', function (b) {
@@ -146,9 +147,36 @@
       .catch(fail);
   }
 
+  // A key that reaches the guest while its kernel sets up the interrupt
+  // controller can leave the PS/2 byte unread with its interrupt lost; the
+  // emulated controller then raises no interrupt for later keys, so every key
+  // is dead until reboot. If a byte sits unread for two checks in a row, drop
+  // the keys queued behind it and raise the keyboard interrupt again, so the
+  // guest reads it and input comes back.
+  var watch = null;
+  function unstick() {
+    var cpu = emulator && emulator.v86 && emulator.v86.cpu;
+    var ps2 = cpu && cpu.devices && cpu.devices.ps2;
+    if (!ps2 || !cpu.device_raise_irq) return;
+    var seen = false;
+    watch = setInterval(function () {
+      if (!emulator) return;
+      if (ps2.next_byte_is_ready && seen) {
+        if (ps2.kbd_buffer && ps2.kbd_buffer.clear) ps2.kbd_buffer.clear();
+        cpu.device_lower_irq(1);
+        cpu.device_raise_irq(1);
+        seen = false;
+      } else {
+        seen = ps2.next_byte_is_ready;
+      }
+    }, 500);
+  }
+
   function stop() {
     if (!emulator) return;
     var e = emulator;
+    if (watch) clearInterval(watch);
+    watch = null;
     emulator = null;
     show(controls, false);
     show(screenWrap, false);

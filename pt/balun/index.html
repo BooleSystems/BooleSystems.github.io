@@ -27,20 +27,57 @@
 <section class="hero">
   <h1>Balun</h1>
   <p class="tagline">Roda programas do BooleOS no Linux traduzindo as chamadas de sistema deles.</p>
-  <span class="version next"><span class="vlabel">Ainda sem versão</span></span>
+  <span class="version next"><span class="vlabel">0.1.0</span> no repositório, ainda sem release</span>
 </section>
 <section>
   <h2>Visão geral</h2>
-  <p>O Balun roda no Linux programas feitos pro BooleOS. Quando um programa do BooleOS faz uma chamada de sistema, o Balun traduz pra chamada equivalente do Linux, e o programa roda sem precisar ligar o BooleOS num emulador.</p>
-<p>Ele está no começo do desenvolvimento. O repositório foi criado em dezembro de 2026 e o código está só começando, então ainda não tem nada pra baixar. O primeiro uso é prático: rodar os programas de usuário do BooleOS no Linux como parte dos testes do próprio BooleOS.</p>
+  <p>O Balun roda no Linux programas feitos pro BooleOS. Ele carrega o programa do BooleOS num processo comum do Linux e responde ele mesmo as chamadas de sistema, usando os arquivos, pipes e terminal do Linux, então o programa roda num terminal sem precisar ligar o BooleOS numa máquina virtual.</p>
+<p>Ele começou em dezembro de 2026 como ferramenta de teste do BooleOS. Os testes dele compilam os programas de usuário do BooleOS a partir da branch nightly e rodam eles no Balun a cada push e uma vez por dia, então quando uma mudança de um lado quebra o outro, isso aparece rápido. O código é dividido em dois: o lado do BooleOS, que é igual em qualquer sistema, e uma camada do sistema hospedeiro, que por enquanto é o Linux.</p>
 <p>Assim como o BooleOS, ele é escrito pelo Claude Code. O nome vem da eletrônica: um balun é o pequeno transformador que liga uma linha balanceada a uma desbalanceada, dois lados que levam o mesmo sinal de jeitos diferentes.</p>
-  <p class="muted small">Ainda não tem nenhuma versão lançada. Downloads, changelog e roadmap aparecem aqui sozinhos quando a primeira versão sair.</p>
+  <p class="muted small">A versão 0.1.0 já está no repositório, mas ainda não tem release publicada, então não tem nada pra baixar aqui. Pra testar, compile a partir do código, como o README do repositório explica. Downloads, changelog e roadmap aparecem aqui sozinhos quando a primeira release sair.</p>
 </section>
+<section><h2>Como está agora</h2><p class="muted small">Este trecho vem direto do README do repositório, que é escrito em inglês.</p><h3>Status</h3><p>Balun 0.1.0 implements the BooleOS 0.28 system call ABI (BooleOS
+<code>0.28.0-nightly</code>). Text-mode programs work: <code>hello</code>, <code>init</code>, <code>cat</code>,
+<code>forktest</code> and the shell (<code>ls</code>, <code>cd</code>, <code>mkdir</code>, <code>cat</code>, <code>run</code>, <code>ps</code>, pipes,
+background programs). The BooleOS selftest passes 36 of its 41 checks; the
+other 5 need PCI devices or the <code>pageref</code> call (see Differences).</p>
+<table>
+<thead>
+<tr>
+<th>Balun</th>
+<th>BooleOS ABI</th>
+<th>Tested against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1.0</td>
+<td>0.28</td>
+<td>BooleOS 0.28.0-nightly</td>
+</tr>
+</tbody>
+</table>
+<p>Every BooleOS program built since 0.28 carries an ABI note. <code>balun --info
+PROGRAM</code> prints the ABI a program was built for. A program built for a newer
+ABI than Balun's is refused (exit code 126); one built for an older ABI, or
+with no note at all (built before 0.28), runs with a warning.</p><h3>Differences from BooleOS</h3><ul>
+<li>No <code>pageref</code> (copy-on-write reference counts): Linux does copy-on-write
+  itself and does not expose the counts. The call stops the program with
+  exit code 125, or returns -1 with <code>--lenient</code>.</li>
+<li>No PCI, USB, network or framebuffer devices; the GUI (Raster) does not
+  run yet.</li>
+<li><code>meminfo</code> and the <code>ps</code> columns RUNS and ESP are approximations: the
+  numbers BooleOS gets from its own memory manager and scheduler do not
+  exist on Linux.</li>
+<li>Programs run as fast as the host lets them, so anything that spins on a
+  timer (<code>spintest</code>) runs far faster than under QEMU.</li>
+</ul></section>
 
 <section>
   <h2>Links</h2>
   <div class="links">
     <a class="card" href="https://github.com/BooleSystems/balun"><span class="label">Código-fonte</span><span class="sub">github.com/BooleSystems/balun</span></a>
+    <a class="card" href="https://github.com/BooleSystems/balun#building"><span class="label">Como compilar</span><span class="sub">README</span></a>
   </div>
   <p class="muted small">GPL-3.0-or-later. Detalhes: <a href="https://github.com/BooleSystems/balun/blob/HEAD/LICENSE">LICENSE</a></p>
 </section>

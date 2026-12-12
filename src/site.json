@@ -47,7 +47,15 @@
       "license": {
         "en": "GPL-3.0-or-later. Details:",
         "pt": "GPL-3.0-or-later. Detalhes:"
-      }
+      },
+      "repo_version": {
+        "file": "src/core/balun.h",
+        "define": "BALUN_VERSION"
+      },
+      "readme_sections": [
+        "Status",
+        "Differences from BooleOS"
+      ]
     }
   ]
 }

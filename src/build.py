@@ -70,6 +70,10 @@ T = {
         "license": "License", "updated": "Built from {repo} at {ref} on {date}.",
         "unreleased": "Not released yet",
         "unreleased_note": "There is no release yet. Downloads, the changelog and the roadmap show up here on their own once the first version is published.",
+        "in_repo_ver": "in the repository, no release yet",
+        "in_repo_note": "Version {version} is in the repository but has no published release yet, so there is nothing to download here. To try it, build it from source as the repository's README explains. Downloads, the changelog and the roadmap show up here on their own once the first release is published.",
+        "build_howto": "How to build it", "state_now": "Where it stands",
+        "state_note": "",
         "no_license": "No license chosen yet.",
         "license_is": "License:",
         "shots": {
@@ -114,6 +118,10 @@ T = {
         "license": "Licença", "updated": "Gerado a partir de {repo} em {ref}, {date}.",
         "unreleased": "Ainda sem versão",
         "unreleased_note": "Ainda não tem nenhuma versão lançada. Downloads, changelog e roadmap aparecem aqui sozinhos quando a primeira versão sair.",
+        "in_repo_ver": "no repositório, ainda sem release",
+        "in_repo_note": "A versão {version} já está no repositório, mas ainda não tem release publicada, então não tem nada pra baixar aqui. Pra testar, compile a partir do código, como o README do repositório explica. Downloads, changelog e roadmap aparecem aqui sozinhos quando a primeira release sair.",
+        "build_howto": "Como compilar", "state_now": "Como está agora",
+        "state_note": "Este trecho vem direto do README do repositório, que é escrito em inglês.",
         "no_license": "Ainda sem licença definida.",
         "license_is": "Licença:",
         "shots": {
@@ -175,9 +183,28 @@ def fetch_project(p):
         # A project that has not shipped yet gets an overview page only. Its
         # first release brings the download, changelog and roadmap pages
         # without any change here.
-        return {"releases": [], "latest": None, "tag": None, "changelog": None,
-                "roadmap": None, "run_readme": None, "dev": None,
-                "license": (info.get("license") or {}).get("spdx_id")}
+        d = {"releases": [], "latest": None, "tag": None, "changelog": None,
+             "roadmap": None, "run_readme": None, "dev": None,
+             "license": (info.get("license") or {}).get("spdx_id"),
+             "repo_version": None, "readme_sections": []}
+        # A version that is already in the source (but not released) and the
+        # README's own status text, both read from the default branch, so the
+        # page follows the repository without anyone editing it here.
+        branch = info.get("default_branch") or "main"
+        d["branch"] = branch
+        rv = p.get("repo_version")
+        if rv:
+            text = raw(repo, branch, rv["file"], optional=True)
+            m = re.search(r'#define\s+%s\s+"([^"]+)"' % re.escape(rv["define"]), text or "")
+            if m:
+                d["repo_version"] = m.group(1)
+        if p.get("readme_sections"):
+            readme = raw(repo, branch, "README.md", optional=True) or ""
+            for name in p["readme_sections"]:
+                sec = readme_section(readme, name)
+                if sec:
+                    d["readme_sections"].append((name, sec))
+        return d
     latest = api("/repos/%s/releases/latest" % repo)
     tag = latest["tag_name"]
     d = {
@@ -195,6 +222,12 @@ def fetch_project(p):
         if vh:
             d["dev"] = parse_version_h(vh)
     return d
+
+
+def readme_section(text, name):
+    """The body of the '## name' section of a README, or None."""
+    m = re.search(r"^##\s+%s\s*$(.*?)(?=^##\s|\Z)" % re.escape(name), text, re.M | re.S)
+    return m.group(1).strip() if m else None
 
 
 def parse_version_h(text):
@@ -419,6 +452,9 @@ def version_badge(p, d, lang):
     t = T[lang]
     tag = d["tag"]
     if not tag:
+        if d.get("repo_version"):
+            return ('<span class="version next"><span class="vlabel">%s</span> %s</span>'
+                    % (esc(d["repo_version"]), esc(t["in_repo_ver"])))
         return '<span class="version next"><span class="vlabel">%s</span></span>' % esc(t["unreleased"])
     return ('<span class="version" data-repo="%s" data-tag="%s"><span class="vlabel">%s</span> %s <span class="vdate">%s</span></span>'
             % (esc(p["repo"]), esc(tag), esc(t["stable"]), esc(tag), fmt_date(d["latest"]["published_at"], lang)))
@@ -544,6 +580,18 @@ def project_index_unreleased(lang, p, d):
     t = T[lang]
     repo_url = "https://github.com/" + p["repo"]
     process = read_content(p["slug"] + "-process", lang)
+    if d.get("repo_version"):
+        note = t["in_repo_note"].format(version=d["repo_version"])
+        build_card = ('<a class="card" href="%s#building"><span class="label">%s</span><span class="sub">README</span></a>'
+                      % (repo_url, esc(t["build_howto"])))
+    else:
+        note, build_card = t["unreleased_note"], ""
+    state = ""
+    if d.get("readme_sections"):
+        parts = "".join("<h3>%s</h3>%s" % (esc(name), md(sec, p["repo"], d["branch"]))
+                        for name, sec in d["readme_sections"])
+        snote = ('<p class="muted small">%s</p>' % esc(t["state_note"])) if t["state_note"] else ""
+        state = '<section><h2>%s</h2>%s%s</section>' % (esc(t["state_now"]), snote, parts)
     body = """<section class="hero">
   <h1>%s</h1>
   <p class="tagline">%s</p>
@@ -555,17 +603,20 @@ def project_index_unreleased(lang, p, d):
   <p class="muted small">%s</p>
 </section>
 %s
+%s
 <section>
   <h2>%s</h2>
   <div class="links">
     <a class="card" href="%s"><span class="label">%s</span><span class="sub">github.com/%s</span></a>
+    %s
   </div>
   <p class="muted small">%s</p>
 </section>""" % (
         esc(p["name"]), esc(p["tagline"][lang]), version_badge(p, d, lang),
-        esc(t["overview"]), md(read_content(p["slug"], lang)), esc(t["unreleased_note"]),
+        esc(t["overview"]), md(read_content(p["slug"], lang)), esc(note),
+        state,
         ("<section><h2>%s</h2>%s</section>" % (esc(t["process"]), md(process))) if process else "",
-        esc(t["links"]), repo_url, esc(t["source"]), esc(p["repo"]), license_line(p, d, lang))
+        esc(t["links"]), repo_url, esc(t["source"]), esc(p["repo"]), build_card, license_line(p, d, lang))
     return page(lang, "/%s/" % p["slug"], p["name"], p["tagline"][lang], body, p["slug"])
 
 

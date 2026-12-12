@@ -36,7 +36,7 @@ index.html, pt/, booleos/, data/   generated, do not edit
 2. Write `src/content/<slug>.en.md` and `<slug>.pt.md` (and optionally `<slug>-process.*.md`).
 3. Push. The workflow builds the new pages.
 
-A project gets a changelog page if its repository has `CHANGELOG.md`, and a roadmap page if it has `ROADMAP.md`. A project with no published release yet gets only its overview page, marked as not released; its first release adds the download, changelog and roadmap pages on the next build. A license comes from `license` in `site.json` if set, otherwise from what GitHub detects in the repository.
+A project gets a changelog page if its repository has `CHANGELOG.md`, and a roadmap page if it has `ROADMAP.md`. A project with no published release yet gets only its overview page, marked as not released; its first release adds the download, changelog and roadmap pages on the next build. Until then, `repo_version` (`file` and `define`) reads a version string from a header on the default branch and shows it as "in the repository, no release yet", and `readme_sections` copies those `## ` sections of the repository's README onto the page. A license comes from `license` in `site.json` if set, otherwise from what GitHub detects in the repository.
 
 ## Build locally
 

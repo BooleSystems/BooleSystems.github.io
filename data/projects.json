@@ -8,9 +8,9 @@
     "dev": {
       "desc": "General polish",
       "phase": "31",
-      "version": "0.31.0"
+      "version": "0.32.0-nightly"
     },
-    "published_at": "2026-12-12T20:26:35Z",
-    "tag": "v0.30.0"
+    "published_at": "2026-12-12T21:53:52Z",
+    "tag": "v0.31.0"
   }
 }

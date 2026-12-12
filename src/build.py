@@ -115,6 +115,8 @@ T = {
         "try_image": "Image: the ISO and blank disk from the {tag} release zip.",
         "try_credit": "Emulator: {v86} by the v86 contributors, BSD-2-Clause ({license}). BIOS: SeaBIOS and SeaVGABIOS, LGPL-3.0 ({source}).",
         "try_license": "license", "try_source": "source",
+        "try_mouse_free": "Click the screen to use the mouse in {name}. Esc gives the mouse back to the page.",
+        "try_mouse_held": "The mouse is in {name}. Press Esc to get it back; the Esc button under the screen still sends Esc to {name}.",
     },
     "pt": {
         "phase": "Fase %s: %s",
@@ -186,6 +188,8 @@ T = {
         "try_image": "Imagem: a ISO e o disco vazio do zip da versão {tag}.",
         "try_credit": "Emulador: {v86}, dos contribuidores do v86, BSD-2-Clause ({license}). BIOS: SeaBIOS e SeaVGABIOS, LGPL-3.0 ({source}).",
         "try_license": "licença", "try_source": "código",
+        "try_mouse_free": "Clique na tela pra usar o mouse no {name}. O Esc devolve o mouse pra página.",
+        "try_mouse_held": "O mouse está no {name}. Aperte Esc pra soltar; o botão Esc embaixo da tela continua mandando Esc pro {name}.",
     },
 }
 
@@ -1003,7 +1007,8 @@ def project_try(lang, p, d):
         "bytes": try_bytes(p),
         "ready": p["try"].get("ready") if isinstance(p["try"], dict) else None,
         "text": {k[4:]: t[k].format(name=name) for k in
-                 ("try_checking", "try_slow", "try_booting", "try_running", "try_off", "try_nosupport")},
+                 ("try_checking", "try_slow", "try_booting", "try_running", "try_off", "try_nosupport",
+                  "try_mouse_free", "try_mouse_held")},
     }
     # Keep "{done}", "{total}" and "{msg}" for the script to fill in.
     config["text"]["loading"] = t["try_loading"]
@@ -1025,6 +1030,7 @@ def project_try(lang, p, d):
     <div class="try-bar" hidden><span></span></div>
   </div>
   <div class="try-screen" hidden><div class="try-vm"><div class="try-text"></div><canvas></canvas></div></div>
+  <p class="try-mouse muted small" hidden></p>
   <div class="try-controls" hidden>
     <div class="try-keys">%(keys)s</div>
     <form class="try-type"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="%(type_label)s" placeholder="%(type_label)s"><button type="submit" class="key">%(send)s</button></form>

@@ -130,6 +130,7 @@
         });
         emulator.add_listener('emulator-started', function () {
           show(controls, true);
+          mouseState();
           if (!watch) unstick();
           if (!ready) say(S.running);
         });
@@ -149,39 +150,65 @@
   // A key that reaches the guest while its kernel sets up the interrupt
   // controller can leave the PS/2 byte unread with its interrupt lost; the
   // emulated controller then raises no interrupt for later keys, so every key
-  // is dead until reboot. If a byte sits unread for two checks in a row, drop
-  // the keys queued behind it and raise the keyboard interrupt again, so the
-  // guest reads it and input comes back. A stuck mouse byte gets the same,
-  // on the mouse interrupt.
+  // is dead until reboot. If the same byte is still unread at two checks in a
+  // row (the queue has not moved), raise its interrupt again so the guest
+  // reads it and input comes back. Queued keys are dropped first, so keys
+  // typed during boot do not replay; mouse bytes are kept, because dropping
+  // part of a 3-byte packet would put the guest's mouse driver out of step.
+  // v86 also loses an IRQ 12 now and then while the mouse streams, so the
+  // check runs often enough that the cursor does not visibly stall.
   var watch = null;
   function unstick() {
     var cpu = emulator && emulator.v86 && emulator.v86.cpu;
     var ps2 = cpu && cpu.devices && cpu.devices.ps2;
-    if (!ps2 || !cpu.device_raise_irq) return;
-    var seen = false;
+    if (!ps2 || !cpu.device_raise_irq || !ps2.kbd_buffer || !ps2.mouse_buffer) return;
+    var last = null;
     watch = setInterval(function () {
       if (!emulator) return;
-      if (ps2.next_byte_is_ready && seen) {
-        var aux = ps2.next_byte_is_aux, irq = aux ? 12 : 1;
-        var queue = aux ? ps2.mouse_buffer : ps2.kbd_buffer;
-        if (queue && queue.clear) queue.clear();
-        cpu.device_lower_irq(irq);
-        cpu.device_raise_irq(irq);
-        seen = false;
-      } else {
-        seen = ps2.next_byte_is_ready;
-      }
-    }, 500);
+      if (!ps2.next_byte_is_ready) { last = null; return; }
+      var now = (ps2.next_byte_is_aux ? 'm' : 'k') + ps2.kbd_buffer.start + ':' + ps2.mouse_buffer.start;
+      if (now !== last) { last = now; return; }
+      var irq = ps2.next_byte_is_aux ? 12 : 1;
+      if (irq === 1 && ps2.kbd_buffer.clear) ps2.kbd_buffer.clear();
+      cpu.device_lower_irq(irq);
+      cpu.device_raise_irq(irq);
+      last = null;
+    }, 150);
   }
+
+  // The guest has a PS/2 mouse, which only reports movement, so its cursor
+  // drifts away from the page's pointer. With a mouse, the guest only gets
+  // it while the pointer is locked to the page: a click on the screen locks
+  // it (that click does not reach the guest) and Esc frees it. A touch screen
+  // has no lock, so there the emulator keeps the mouse as before.
+  var finePointer = !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) &&
+    !!document.body.requestPointerLock;
+  var hint = $('.try-mouse');
+  function mouseState() {
+    if (!emulator || !finePointer) { show(hint, false); return; }
+    var held = !!document.pointerLockElement;
+    emulator.mouse_set_enabled(held);
+    hint.textContent = held ? S.mouse_held : S.mouse_free;
+    show(hint, true);
+  }
+  document.addEventListener('pointerlockchange', mouseState);
+  vm.addEventListener('mousedown', function (ev) {
+    if (!emulator || !finePointer || document.pointerLockElement) return;
+    ev.stopPropagation();
+    ev.preventDefault();
+    emulator.lock_mouse();
+  });
 
   function stop() {
     if (!emulator) return;
+    if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
     var e = emulator;
     if (watch) clearInterval(watch);
     watch = null;
     emulator = null;
     show(controls, false);
     show(screenWrap, false);
+    show(hint, false);
     Promise.resolve(e.destroy ? e.destroy() : e.stop()).catch(function () {});
     ready = cfg.ready ? new RegExp(cfg.ready) : null;
     root.removeAttribute('data-state');

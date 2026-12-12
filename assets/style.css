@@ -51,6 +51,13 @@ code { background: rgba(110,118,129,.18); border-radius: 4px; padding: 1px 5px; 
   .brand-mark { width: 26px; height: 26px; font-size: 14px; }
   .tabs a { padding: 5px 8px; font-size: .88rem; }
 }
+/* Two project tabs, the brand and the language switch need about 350px; on
+   the narrowest phones (360px) take a little out of the gaps and padding. */
+@media (max-width: 380px) {
+  .top { gap: 0 8px; padding: 10px 12px; }
+  .brand { gap: 6px; }
+  .tabs a { padding: 5px 6px; }
+}
 
 /* Section tabs of a project, under the global header. */
 .subnav {

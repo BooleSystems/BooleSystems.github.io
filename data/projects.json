@@ -6,9 +6,9 @@
   },
   "booleos": {
     "dev": {
-      "desc": "The test suite outside QEMU",
-      "phase": "33",
-      "version": "0.33.0"
+      "desc": "The DOOM port",
+      "phase": "34",
+      "version": "0.34.0"
     },
     "published_at": "2026-12-13T09:09:26Z",
     "tag": "v0.33.0"

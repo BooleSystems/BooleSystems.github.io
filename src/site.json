@@ -152,6 +152,13 @@
             "pt": "macOS"
           },
           "soon": true
+        },
+        {
+          "label": {
+            "en": "Android",
+            "pt": "Android"
+          },
+          "soon": true
         }
       ],
       "download_note": {

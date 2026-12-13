@@ -41,11 +41,12 @@
       "name": "Balun",
       "repo": "BooleSystems/balun",
       "tagline": {
-        "en": "Runs BooleOS programs on Linux by translating their system calls.",
-        "pt": "Roda programas do BooleOS no Linux traduzindo as chamadas de sistema deles."
+        "en": "Runs BooleOS programs on Linux and Windows by translating their system calls.",
+        "pt": "Roda programas do BooleOS no Linux e no Windows traduzindo as chamadas de sistema deles."
       },
       "tags": [
         "Linux",
+        "Windows",
         "BooleOS"
       ],
       "public": true,

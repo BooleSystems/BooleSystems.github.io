@@ -231,8 +231,9 @@ button.button { cursor: pointer; font-size: inherit; line-height: inherit; }
 
 /* Downloads per system: a row of buttons; Linux opens a grey menu with one
    entry per distro, and a system that is not ready yet is greyed out. */
-.dl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0 12px; }
-.dl-row .button { margin: 0; }
+.dl-row { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 6px 0 12px; }
+@media (min-width: 560px) { .dl-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; } }
+.dl-row .button { margin: 0; justify-content: center; }
 .button.off { background: rgba(139,148,158,.08); border-color: rgba(139,148,158,.35); color: var(--muted); cursor: default; }
 .button.off:hover { background: rgba(139,148,158,.08); }
 .dl-open[aria-expanded="true"] { background: rgba(126,231,135,.2); }

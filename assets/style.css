@@ -228,3 +228,18 @@ button.button { cursor: pointer; font-size: inherit; line-height: inherit; }
   background: rgba(110,118,129,.14); color: var(--bright); font: .85rem var(--mono); min-width: 2.6em;
 }
 .key:hover { border-color: rgba(88,166,255,.65); background: rgba(88,166,255,.1); }
+
+/* Downloads per system: a row of buttons; Linux opens a grey menu with one
+   entry per distro, and a system that is not ready yet is greyed out. */
+.dl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0 12px; }
+.dl-row .button { margin: 0; }
+.button.off { background: rgba(139,148,158,.08); border-color: rgba(139,148,158,.35); color: var(--muted); cursor: default; }
+.button.off:hover { background: rgba(139,148,158,.08); }
+.dl-open[aria-expanded="true"] { background: rgba(126,231,135,.2); }
+.dl-menu { background: rgba(139,148,158,.1); border: 1px solid rgba(139,148,158,.32); border-radius: 8px; padding: 10px 16px; margin: 0 0 14px; }
+.dl-menu[hidden] { display: none; }
+.dl-item { padding: 10px 0 2px; }
+.dl-item + .dl-item { border-top: 1px dashed rgba(139,148,158,.25); }
+.dl-item h4 { margin: 0 0 2px; color: var(--bright); font-size: .95rem; }
+.dl-item .small { margin-bottom: 8px; }
+.button.small-button { padding: 6px 12px; margin: 4px 8px 8px 0; font-size: .82rem; }

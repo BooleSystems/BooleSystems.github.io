@@ -14,7 +14,8 @@
 <meta property="og:url" content="https://boolesystems.github.io/balun/changelog/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=2b50ce0da3">
+<link rel="stylesheet" href="/assets/style.css?v=2353c98b4c">
+<noscript><style>.dl-menu[hidden] { display: block; } .dl-open { display: none; }</style></noscript>
 </head>
 <body>
 <div class="bg-glow" aria-hidden="true"></div>
@@ -24,10 +25,62 @@
   <a class="lang" href="/pt/balun/changelog/" hreflang="pt" lang="pt" title="Português">PT</a>
 </header>
 <main>
-<nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/balun/">Overview</a><a href="/balun/download/">Download</a><a href="/balun/changelog/" aria-current="page">Changelog</a></div></nav><section class="hero small-hero"><h1>Balun Changelog</h1><span class="version" data-repo="BooleSystems/balun" data-tag="v0.3.0"><span class="vlabel">Stable</span> v0.3.0 <span class="vdate">Dec 12, 2026</span></span></section><section class="doc"><p class="muted small">Rendered from CHANGELOG.md at v0.3.0.</p><h2 id="0-3-0-windows-a-window-booleos-0-31"><a class="anchor" href="#0-3-0-windows-a-window-booleos-0-31">[0.3.0] - Windows, a window, BooleOS 0.31</a></h2>
+<nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/balun/">Overview</a><a href="/balun/download/">Download</a><a href="/balun/changelog/" aria-current="page">Changelog</a></div></nav><section class="hero small-hero"><h1>Balun Changelog</h1><span class="version" data-repo="BooleSystems/balun" data-tag="v0.4.0"><span class="vlabel">Stable</span> v0.4.0 <span class="vdate">Dec 12, 2026</span></span></section><section class="doc"><p class="muted small">Rendered from CHANGELOG.md at v0.4.0.</p><h2 id="unreleased"><a class="anchor" href="#unreleased">[Unreleased]</a></h2>
+<h3 id="added"><a class="anchor" href="#added">Added</a></h3>
+<ul>
+<li>
+<p>ABI 0.32, BooleOS 0.32's installer calls: <code>disk_info</code> (46), <code>disk_io</code>
+  (47), <code>disk_format</code> (48) and <code>boot_image</code> (49), with the kernel's checks
+  in the kernel's order. The disk is shown as the 32 MB FAT16 ATA disk
+  BooleOS is tested with, its volume always mounted: raw reads and writes
+  and a format are refused with <code>EBUSY</code>, so <code>install</code> stops with its "in
+  use" message and nothing ever writes raw sectors. Without <code>--disk</code> there
+  is no disk (<code>ENODEV</code>). <code>boot_image</code> gives the <code>--ramfs</code> image, or packs a
+  <code>--ramfs</code> directory into one the way <code>tools/make_ramfs.py</code> does. Tested
+  against BooleOS 0.32.0 (stable): selftest 48/48, new cases
+  <code>install_mounted</code> and <code>boot_image_dir</code>.</p>
+</li>
+<li>
+<p>Packages: an RPM spec for Fedora (built by COPR, <code>.copr/Makefile</code>) and
+  openSUSE, <code>debian/</code> for Debian and Ubuntu, AUR PKGBUILDs (<code>balun</code> from
+  source, <code>balun-bin</code> from the release binaries), a Scoop bucket in this
+  repository and winget manifests (<code>packaging/README.md</code>). The <code>packaging</code>
+  workflow builds, installs and runs each of them on its own system.</p>
+</li>
+<li>The release workflow: on each GitHub release it adds the Linux binaries,
+  a <code>.deb</code>, an <code>.rpm</code> and a Windows zip, writes the sha256 of the files into
+  the manifests and, with the secrets set, sends the packages to COPR, the
+  AUR, OBS and winget.</li>
+<li><code>make install</code> (both programs into <code>$(PREFIX)/bin</code>) and
+  <code>tools/packaging.py</code> (version and hashes of every package). The
+  maintainer is BooleSystems &lt;theshannondev@gmail.com&gt;.</li>
+<li>Each release also gets an Arch package (<code>.pkg.tar.zst</code>, for
+  <code>pacman -U</code>), built from the tag with the source PKGBUILD. The release
+  workflow can be run by hand with <code>only_files</code> to add missing files to an
+  existing release without touching the manifests.</li>
+<li>Fedora packages come from the COPR project <code>shannondev/balun</code>
+  (<code>dnf copr enable shannondev/balun</code>); the <code>copr</code> workflow asks it for a
+  build by hand.</li>
+</ul>
+<h3 id="fixed"><a class="anchor" href="#fixed">Fixed</a></h3>
+<ul>
+<li><code>balun-gui</code> builds with SDL older than 2.24 (Ubuntu 22.04 has 2.0.20):
+  it tries Wayland and then SDL's own choice through <code>SDL_VIDEODRIVER</code>.</li>
+</ul>
+<h3 id="changed"><a class="anchor" href="#changed">Changed</a></h3>
+<ul>
+<li>The Scoop manifest moves to a new version only with the release
+  (<code>tools/packaging.py hashes</code>), since Scoop installs straight from
+  <code>stable</code>; <code>tools/packaging.py version</code> leaves it on the last release.</li>
+<li><code>CONTRIBUTING.md</code>: on each BooleOS stable release Balun's CI runs against
+  it, and a new Balun version comes out only when that release brings
+  something Balun has to support (new ABI, new or changed system calls). A
+  green run with nothing new means no Balun release.</li>
+</ul>
+<h2 id="0-3-0-windows-a-window-booleos-0-31"><a class="anchor" href="#0-3-0-windows-a-window-booleos-0-31">[0.3.0] - Windows, a window, BooleOS 0.31</a></h2>
 <p>Tested against BooleOS 0.31.0 (stable), on Linux and on Windows: selftest
 47/47 on both.</p>
-<h3 id="added"><a class="anchor" href="#added">Added</a></h3>
+<h3 id="added-1"><a class="anchor" href="#added-1">Added</a></h3>
 <ul>
 <li>Windows host (<code>src/host/windows/</code>): <code>balun.exe</code>, a 32-bit MinGW-w64
   program, runs the same BooleOS programs as on Linux, shell, pipes,
@@ -54,7 +107,7 @@
   or the screen, -EINVAL past the end or before the start.</p>
 </li>
 </ul>
-<h3 id="changed"><a class="anchor" href="#changed">Changed</a></h3>
+<h3 id="changed-1"><a class="anchor" href="#changed-1">Changed</a></h3>
 <ul>
 <li>ABI 0.31. Follows BooleOS 0.30: a CPU fault in any program but the first
   prints BooleOS's <code>[FAULT] stopped</code> line and ends only that program
@@ -75,7 +128,7 @@
 </ul>
 <h2 id="0-2-0-booleos-0-29"><a class="anchor" href="#0-2-0-booleos-0-29">[0.2.0] - BooleOS 0.29</a></h2>
 <p>Tested against BooleOS 0.29.0 (stable): selftest 42/42.</p>
-<h3 id="added-1"><a class="anchor" href="#added-1">Added</a></h3>
+<h3 id="added-2"><a class="anchor" href="#added-2">Added</a></h3>
 <ul>
 <li><code>clock</code> (43): the monotonic clock in nanoseconds, from the same 10 ms
   ticks as <code>uptime</code>; the real-time clock returns -ENODEV.</li>
@@ -88,7 +141,7 @@
 <li>CONTRIBUTING.md: each Balun release follows the latest BooleOS stable
   release, and the steps to update Balun when a new one comes out.</li>
 </ul>
-<h3 id="changed-1"><a class="anchor" href="#changed-1">Changed</a></h3>
+<h3 id="changed-2"><a class="anchor" href="#changed-2">Changed</a></h3>
 <ul>
 <li>ABI 0.29. Failed calls return the negative error codes BooleOS 0.29
   returns (<code>-ENOENT</code>, <code>-EBADF</code>, <code>-EFAULT</code>, <code>-EINVAL</code>, ...) instead of -1;
@@ -99,7 +152,7 @@
 </ul>
 <h2 id="0-1-1-booleos-selftest-41-41"><a class="anchor" href="#0-1-1-booleos-selftest-41-41">[0.1.1] - BooleOS selftest 41/41</a></h2>
 <p>Tested against BooleOS 0.28.0 (stable).</p>
-<h3 id="added-2"><a class="anchor" href="#added-2">Added</a></h3>
+<h3 id="added-3"><a class="anchor" href="#added-3">Added</a></h3>
 <ul>
 <li><code>pageref</code>: Balun keeps the copy-on-write counts BooleOS keeps. After
   <code>fork()</code> every guest page is shared and write-protected; the first write
@@ -113,12 +166,12 @@
 <li>Tests: <code>cowcall</code> (calls that write into a shared page), <code>pci</code>, <code>pageref</code>;
   the selftest case now needs every check to pass, with no <code>--lenient</code>.</li>
 </ul>
-<h3 id="changed-2"><a class="anchor" href="#changed-2">Changed</a></h3>
+<h3 id="changed-3"><a class="anchor" href="#changed-3">Changed</a></h3>
 <ul>
 <li>CI runs twice: against BooleOS <code>stable</code> (must pass; releases come from
   it) and against BooleOS <code>nightly</code> (an early warning that never blocks).</li>
 </ul>
-<h3 id="fixed"><a class="anchor" href="#fixed">Fixed</a></h3>
+<h3 id="fixed-1"><a class="anchor" href="#fixed-1">Fixed</a></h3>
 <ul>
 <li><code>pci_find</code> returned -1, which programs read as "found".</li>
 </ul>
@@ -130,6 +183,6 @@ exec and pipes. Tested against BooleOS 0.28.0-nightly.</p></section>
 <footer>
   BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
 </footer>
-<script src="/assets/site.js?v=2e67011a14" defer></script>
+<script src="/assets/site.js?v=3dd35f6468" defer></script>
 </body>
 </html>

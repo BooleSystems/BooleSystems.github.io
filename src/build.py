@@ -95,6 +95,7 @@ T = {
         "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
         "date_fmt": "{m} {d}, {y}",
         "size_mb": "{:.1f} MB",
+        "soon": "Coming soon", "pick_distro": "Pick your distro:",
         "try": "Try it", "try_title": "Try {name}",
         "try_lead": "Run the latest stable release right in this page, in an x86 emulator that works inside the browser. Nothing is installed.",
         "try_section_text": "You can run {name} {tag} in this browser without installing anything. Nothing loads until you press Start on the next page.",
@@ -168,6 +169,7 @@ T = {
         "months": ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
         "date_fmt": "{d} {m} {y}",
         "size_mb": "{:.1f} MB",
+        "soon": "Em breve", "pick_distro": "Escolha sua distro:",
         "try": "Testar", "try_title": "Testar o {name}",
         "try_lead": "Rode a última versão estável aqui mesmo nesta página, num emulador x86 que funciona dentro do navegador. Não precisa instalar nada.",
         "try_section_text": "Dá pra rodar o {name} {tag} neste navegador sem instalar nada. Nada é baixado até você apertar Ligar na próxima página.",
@@ -485,6 +487,7 @@ def page(lang, path, title, desc, body, current=None):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css?v=%(css_v)s">
+<noscript><style>.dl-menu[hidden] { display: block; } .dl-open { display: none; }</style></noscript>
 </head>
 <body>
 <div class="bg-glow" aria-hidden="true"></div>
@@ -627,9 +630,87 @@ def shots_html(p, d, lang):
     return '<section><h2>%s</h2><div class="shots">%s</div>%s</section>' % (esc(t["screens"]), "".join(figs), note)
 
 
+def find_assets(rel, patterns):
+    """The release assets whose names match each pattern, in order, or None
+    if any pattern matches nothing (that choice is then left off the page)."""
+    found = []
+    for pat in patterns:
+        a = next((a for a in rel.get("assets", []) if re.search(pat, a["name"])), None)
+        if not a:
+            return None
+        found.append(a)
+    return found
+
+
+def asset_button(a, label=None, cls="button"):
+    if a["size"] < 100e3:
+        t_size = "%d KB" % max(1, round(a["size"] / 1e3))
+    else:
+        t_size = "{:.1f} MB".format(a["size"] / 1e6)
+    return '<a class="%s" href="%s">%s <span>%s</span></a>' % (
+        cls, esc(a["browser_download_url"]), esc(label or a["name"]), t_size)
+
+
+def install_cmd(cmd, assets):
+    names = {"file": assets[0]["name"]}
+    for i, a in enumerate(assets):
+        names["file%d" % i] = a["name"]
+    return '<pre class="cmd"><code>%s</code></pre>' % esc(cmd.format(**names))
+
+
+def platform_box(p, d, lang):
+    """Per-system downloads ("platforms" in site.json): a button per system,
+    a system with "options" opens a menu with one entry per distro, and a
+    system marked "soon" is shown greyed out. Every file name and size comes
+    from the latest release's assets, matched by the patterns in site.json."""
+    t = T[lang]
+    rel = d["latest"]
+    row, notes, menus = [], [], []
+    for i, pl in enumerate(p["platforms"]):
+        label = pl["label"][lang]
+        if pl.get("soon"):
+            row.append('<span class="button off" aria-disabled="true">%s <span>%s</span></span>' % (
+                esc(label), esc(t["soon"])))
+        elif pl.get("options"):
+            items = []
+            for o in pl["options"]:
+                found = find_assets(rel, o.get("assets") or [o["asset"]])
+                if not found:
+                    continue
+                items.append('<div class="dl-item"><h4>%s</h4>%s<p class="small">%s</p>%s</div>' % (
+                    esc(o["label"][lang]), "".join(asset_button(a, cls="button small-button") for a in found),
+                    esc(o["note"][lang]), install_cmd(o["command"], found) if o.get("command") else ""))
+            if not items:
+                continue
+            mid = "dl-%s-%s-%d" % (p["slug"], lang, i)
+            row.append('<button type="button" class="button dl-open" aria-expanded="false" aria-controls="%s">%s <span>&#9662;</span></button>' % (
+                mid, esc(label)))
+            menus.append('<div class="dl-menu" id="%s" hidden><p class="small muted">%s</p>%s</div>' % (
+                mid, esc(t["pick_distro"]), "".join(items)))
+        else:
+            found = find_assets(rel, [pl["asset"]])
+            if not found:
+                continue
+            row.append(asset_button(found[0], label))
+            notes.append('<p class="small"><strong>%s:</strong> %s</p>%s' % (
+                esc(label), esc(pl["note"][lang]), install_cmd(pl["command"], found) if pl.get("command") else ""))
+    extra = (p.get("download_note") or {}).get(lang)
+    return """<div class="download">
+  <p><strong>%s:</strong> <a href="%s">%s</a> (%s)</p>
+  <div class="dl-row">%s</div>
+  %s
+  %s
+  %s
+</div>""" % (esc(t["latest"]), esc(rel["html_url"]), esc(rel.get("name") or rel["tag_name"]),
+             fmt_date(rel["published_at"], lang), "".join(row), "".join(menus), "".join(notes),
+             '<p class="muted small">%s</p>' % esc(extra) if extra else "")
+
+
 def download_box(p, d, lang, compact=False):
     t = T[lang]
     rel = d["latest"]
+    if p.get("platforms"):
+        return platform_box(p, d, lang)
     a = zip_asset(rel)
     btn = ""
     if a:

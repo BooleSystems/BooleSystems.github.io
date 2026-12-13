@@ -36,3 +36,18 @@
       .catch(function () {});
   });
 })();
+
+// Download buttons that open a menu (Linux: one entry per distro). Without
+// JavaScript the menus are simply shown open (see the noscript style).
+(function () {
+  var buttons = document.querySelectorAll('.dl-open');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener('click', function () {
+      var menu = document.getElementById(this.getAttribute('aria-controls'));
+      if (!menu) return;
+      var open = this.getAttribute('aria-expanded') !== 'true';
+      this.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menu.hidden = !open;
+    });
+  }
+})();

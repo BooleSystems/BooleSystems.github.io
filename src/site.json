@@ -61,9 +61,101 @@
         "Status",
         "Differences from BooleOS"
       ],
+      "platforms": [
+        {
+          "label": {
+            "en": "Windows",
+            "pt": "Windows"
+          },
+          "asset": "-windows\\.zip$",
+          "note": {
+            "en": "The zip holds balun.exe and balun-gui.exe for 64-bit Windows. Keep both in the same folder: balun-gui.exe opens the window for programs that draw, such as Raster. Scoop installs it and keeps it up to date:",
+            "pt": "O zip tem o balun.exe e o balun-gui.exe, pro Windows 64-bit. Deixe os dois na mesma pasta: o balun-gui.exe abre a janela dos programas que desenham, como o Raster. O Scoop instala e mantém atualizado:"
+          },
+          "command": "scoop bucket add balun https://github.com/BooleSystems/balun\nscoop install balun/balun"
+        },
+        {
+          "label": {
+            "en": "Linux",
+            "pt": "Linux"
+          },
+          "options": [
+            {
+              "label": {
+                "en": "Debian / Ubuntu",
+                "pt": "Debian / Ubuntu"
+              },
+              "asset": "_amd64\\.deb$",
+              "note": {
+                "en": "Debian 12 or later, Ubuntu 24.04 or later. apt also installs SDL2 for the window.",
+                "pt": "Debian 12 ou mais novo, Ubuntu 24.04 ou mais novo. O apt também instala o SDL2 pra janela."
+              },
+              "command": "sudo apt install ./{file}"
+            },
+            {
+              "label": {
+                "en": "Fedora",
+                "pt": "Fedora"
+              },
+              "asset": "\\.x86_64\\.rpm$",
+              "note": {
+                "en": "dnf also installs SDL2 for the window.",
+                "pt": "O dnf também instala o SDL2 pra janela."
+              },
+              "command": "sudo dnf install ./{file}"
+            },
+            {
+              "label": {
+                "en": "openSUSE",
+                "pt": "openSUSE"
+              },
+              "asset": "\\.x86_64\\.rpm$",
+              "note": {
+                "en": "The same RPM as Fedora. It is not signed, so zypper needs --allow-unsigned-rpm.",
+                "pt": "O mesmo RPM do Fedora. Ele não é assinado, então o zypper precisa do --allow-unsigned-rpm."
+              },
+              "command": "sudo zypper install --allow-unsigned-rpm ./{file}"
+            },
+            {
+              "label": {
+                "en": "Arch Linux",
+                "pt": "Arch Linux"
+              },
+              "asset": "\\.pkg\\.tar\\.zst$",
+              "note": {
+                "en": "A new version means downloading the new file and running the same command.",
+                "pt": "Pra uma versão nova, baixe o arquivo novo e rode o mesmo comando."
+              },
+              "command": "sudo pacman -U {file}"
+            },
+            {
+              "label": {
+                "en": "Other distros",
+                "pt": "Outras distros"
+              },
+              "assets": [
+                "^balun-[0-9.]+-linux-i686$",
+                "^balun-gui-[0-9.]+-linux-x86_64$"
+              ],
+              "note": {
+                "en": "The two programs on their own. balun is static; balun-gui needs SDL2 from your distro. Both have to sit in the same folder with these names:",
+                "pt": "Os dois programas soltos. O balun é estático; o balun-gui precisa do SDL2 da sua distro. Os dois têm que ficar na mesma pasta com estes nomes:"
+              },
+              "command": "mv {file0} balun\nmv {file1} balun-gui\nchmod +x balun balun-gui"
+            }
+          ]
+        },
+        {
+          "label": {
+            "en": "macOS",
+            "pt": "macOS"
+          },
+          "soon": true
+        }
+      ],
       "download_note": {
-        "en": "A static 32-bit x86 Linux program built from the release tag. Run chmod +x on it first. The BooleOS programs it runs come from a BooleOS build; the README explains how to make them.",
-        "pt": "Um programa estático de Linux x86 32-bit, compilado a partir da tag da versão. Rode chmod +x nele antes. Os programas do BooleOS que ele roda vêm de uma build do BooleOS; o README explica como gerar."
+        "en": "The BooleOS programs it runs come from a BooleOS build; the README explains how to make them.",
+        "pt": "Os programas do BooleOS que ele roda vêm de uma build do BooleOS; o README explica como gerar."
       }
     }
   ]

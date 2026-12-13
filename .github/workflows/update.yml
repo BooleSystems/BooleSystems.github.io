@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Rebuilds the site from src/ and the project repositories and commits the
-# result to main, which GitHub Pages serves. Runs every hour (so a new
+# result to main, which GitHub Pages serves. Runs every 30 minutes (so a new
 # release shows up without anyone touching this repo), on every change to
 # the generator, and on demand: Actions > Update site > Run workflow, or
 #   gh workflow run update.yml -R BooleSystems/BooleSystems.github.io
@@ -17,7 +17,7 @@ on:
       - 'assets/v86/**'
       - '.github/workflows/update.yml'
   schedule:
-    - cron: '17 * * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
   repository_dispatch:
     types: [project-release]

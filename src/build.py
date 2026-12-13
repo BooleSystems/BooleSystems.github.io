@@ -88,6 +88,7 @@ T = {
             "raster": "Raster, the graphical launcher BooleOS boots into, with the selftest tile picked",
             "raster_run": "The selftest started from Raster, on the framebuffer console",
             "menu": "GRUB menu: the GUI, text mode, Safe Mode and the previous release",
+            "balun_raster": "Raster from BooleOS 0.32.0 in a Linux window, run by Balun 0.5.2",
         },
         "shots_note": "Taken automatically in QEMU from the {tag} release.",
         "see_full_md": "Rendered from {file} at {ref}.",
@@ -162,6 +163,7 @@ T = {
             "raster": "Raster, o lançador gráfico onde o BooleOS liga, com o selftest escolhido",
             "raster_run": "O selftest aberto pelo Raster, no console em framebuffer",
             "menu": "Menu do GRUB: a GUI, modo texto, Safe Mode e a versão anterior",
+            "balun_raster": "O Raster do BooleOS 0.32.0 numa janela do Linux, rodando no Balun 0.5.2",
         },
         "shots_note": "Tirados automaticamente no QEMU a partir da versão {tag}.",
         "see_full_md": "Gerado a partir de {file} em {ref}.",
@@ -199,7 +201,7 @@ T = {
 # names where the picture means something different, so a caption never
 # describes a shot from another set.
 SHOT_ORDER = ["raster", "raster_run", "boot", "shell", "hardware", "selftest",
-              "menu", "grub", "safemode"]
+              "menu", "grub", "safemode", "balun_raster"]
 
 # --------------------------------------------------------------------------
 # Fetching
@@ -627,7 +629,8 @@ def shots_html(p, d, lang):
     if os.path.exists(tag_file):
         with open(tag_file) as f:
             note = '<p class="muted small">%s</p>' % esc(t["shots_note"].format(tag=f.read().strip()))
-    return '<section><h2>%s</h2><div class="shots">%s</div>%s</section>' % (esc(t["screens"]), "".join(figs), note)
+    cls = "shots one" if len(figs) == 1 else "shots"
+    return '<section><h2>%s</h2><div class="%s">%s</div>%s</section>' % (esc(t["screens"]), cls, "".join(figs), note)
 
 
 def find_assets(rel, patterns):

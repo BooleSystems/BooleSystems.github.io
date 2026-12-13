@@ -168,7 +168,7 @@ pre code { background: none; padding: 0; }
    always shown smaller than that, so they are scaled smoothly: nearest-pixel
    scaling drops whole rows of the text-mode font. A click opens the full size. */
 .shots { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 8px; }
-@media (min-width: 640px) { .shots { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 640px) { .shots { grid-template-columns: 1fr 1fr; } .shots.one { grid-template-columns: 1fr; max-width: 760px; } }
 figure { margin: 0; }
 figure img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid rgba(139,148,158,.3); image-rendering: auto; background: #000; }
 figure a:hover img { border-color: rgba(88,166,255,.65); }

@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://boolesystems.github.io/balun/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=1384b2dc60">
+<link rel="stylesheet" href="/assets/style.css?v=67fb02a8eb">
 <noscript><style>.dl-menu[hidden] { display: block; } .dl-open { display: none; }</style></noscript>
 </head>
 <body>
@@ -28,7 +28,7 @@
 <nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/balun/" aria-current="page">Overview</a><a href="/balun/download/">Download</a><a href="/balun/changelog/">Changelog</a></div></nav><section class="hero">
   <h1>Balun</h1>
   <p class="tagline">Runs BooleOS programs on Linux and Windows by translating their system calls.</p>
-  <span class="version" data-repo="BooleSystems/balun" data-tag="v0.4.0"><span class="vlabel">Stable</span> v0.4.0 <span class="vdate">Dec 12, 2026</span></span>
+  <span class="version" data-repo="BooleSystems/balun" data-tag="v0.5.2"><span class="vlabel">Stable</span> v0.5.2 <span class="vdate">Dec 13, 2026</span></span>
   
 </section>
 <section>
@@ -37,15 +37,15 @@
 <p>It started in December 2026 as a testing tool for BooleOS. Its tests build the BooleOS user programs and run them under Balun on every push and once a day, so a change on either side that breaks the other shows up quickly. The code is split in two: the BooleOS side, which is the same everywhere, and a host layer for each system it runs on, Linux and Windows so far.</p>
 <p>Like BooleOS, it is written by Claude Code. The name comes from electronics: a balun is the small transformer that connects a balanced line to an unbalanced one, two sides that carry the same signal in different ways.</p>
 </section>
-
+<section><h2>Screenshots</h2><div class="shots one"><figure><a href="/assets/screens/balun/balun_raster.png"><img src="/assets/screens/balun/balun_raster.png" alt="Raster from BooleOS 0.32.0 in a Linux window, run by Balun 0.5.2" width="720" height="400" loading="lazy"></a><figcaption>Raster from BooleOS 0.32.0 in a Linux window, run by Balun 0.5.2</figcaption></figure></div></section>
 
 <section id="download">
   <h2>Download</h2>
   <div class="download">
-  <p><strong>Latest release:</strong> <a href="https://github.com/BooleSystems/balun/releases/tag/v0.4.0">Balun 0.4.0</a> (Dec 12, 2026)</p>
-  <div class="dl-row"><a class="button" href="https://github.com/BooleSystems/balun/releases/download/v0.4.0/balun-0.4.0-windows.zip">Windows <span>1.3 MB</span></a><button type="button" class="button dl-open" aria-expanded="false" aria-controls="dl-balun-en-1">Linux <span>&#9662;</span></button><span class="button off" aria-disabled="true">macOS <span>Coming soon</span></span><span class="button off" aria-disabled="true">Android <span>Coming soon</span></span></div>
-  <div class="dl-menu" id="dl-balun-en-1" hidden><p class="small muted">Pick your distro:</p><div class="dl-item"><h4>Debian / Ubuntu</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.4.0/balun_0.4.0-1_amd64.deb">balun_0.4.0-1_amd64.deb <span>0.3 MB</span></a><p class="small">Debian 12 or later, Ubuntu 24.04 or later. apt also installs SDL2 for the window.</p><pre class="cmd"><code>sudo apt install ./balun_0.4.0-1_amd64.deb</code></pre></div><div class="dl-item"><h4>Fedora</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.4.0/balun-0.4.0-1.fc45.x86_64.rpm">balun-0.4.0-1.fc45.x86_64.rpm <span>0.4 MB</span></a><p class="small">dnf also installs SDL2 for the window.</p><pre class="cmd"><code>sudo dnf install ./balun-0.4.0-1.fc45.x86_64.rpm</code></pre></div><div class="dl-item"><h4>openSUSE</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.4.0/balun-0.4.0-1.fc45.x86_64.rpm">balun-0.4.0-1.fc45.x86_64.rpm <span>0.4 MB</span></a><p class="small">The same RPM as Fedora. It is not signed, so zypper needs --allow-unsigned-rpm.</p><pre class="cmd"><code>sudo zypper install --allow-unsigned-rpm ./balun-0.4.0-1.fc45.x86_64.rpm</code></pre></div><div class="dl-item"><h4>Arch Linux</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.4.0/balun-0.4.0-1-x86_64.pkg.tar.zst">balun-0.4.0-1-x86_64.pkg.tar.zst <span>0.5 MB</span></a><p class="small">A new version means downloading the new file and running the same command.</p><pre class="cmd"><code>sudo pacman -U balun-0.4.0-1-x86_64.pkg.tar.zst</code></pre></div><div class="dl-item"><h4>Other distros</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.4.0/balun-0.4.0-linux-i686">balun-0.4.0-linux-i686 <span>0.8 MB</span></a><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.4.0/balun-gui-0.4.0-linux-x86_64">balun-gui-0.4.0-linux-x86_64 <span>23 KB</span></a><p class="small">The two programs on their own. balun is static; balun-gui needs SDL2 from your distro. Both have to sit in the same folder with these names:</p><pre class="cmd"><code>mv balun-0.4.0-linux-i686 balun
-mv balun-gui-0.4.0-linux-x86_64 balun-gui
+  <p><strong>Latest release:</strong> <a href="https://github.com/BooleSystems/balun/releases/tag/v0.5.2">Balun 0.5.2</a> (Dec 13, 2026)</p>
+  <div class="dl-row"><a class="button" href="https://github.com/BooleSystems/balun/releases/download/v0.5.2/balun-0.5.2-windows.zip">Windows <span>1.4 MB</span></a><button type="button" class="button dl-open" aria-expanded="false" aria-controls="dl-balun-en-1">Linux <span>&#9662;</span></button><span class="button off" aria-disabled="true">macOS <span>Coming soon</span></span><span class="button off" aria-disabled="true">Android <span>Coming soon</span></span></div>
+  <div class="dl-menu" id="dl-balun-en-1" hidden><p class="small muted">Pick your distro:</p><div class="dl-item"><h4>Debian / Ubuntu</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.5.2/balun_0.5.2-1_amd64.deb">balun_0.5.2-1_amd64.deb <span>0.4 MB</span></a><p class="small">Debian 12 or later, Ubuntu 24.04 or later. apt also installs SDL2 for the window.</p><pre class="cmd"><code>sudo apt install ./balun_0.5.2-1_amd64.deb</code></pre></div><div class="dl-item"><h4>Fedora</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.5.2/balun-0.5.2-1.fc45.x86_64.rpm">balun-0.5.2-1.fc45.x86_64.rpm <span>0.5 MB</span></a><p class="small">dnf also installs SDL2 for the window.</p><pre class="cmd"><code>sudo dnf install ./balun-0.5.2-1.fc45.x86_64.rpm</code></pre></div><div class="dl-item"><h4>openSUSE</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.5.2/balun-0.5.2-1.fc45.x86_64.rpm">balun-0.5.2-1.fc45.x86_64.rpm <span>0.5 MB</span></a><p class="small">The same RPM as Fedora. It is not signed, so zypper needs --allow-unsigned-rpm.</p><pre class="cmd"><code>sudo zypper install --allow-unsigned-rpm ./balun-0.5.2-1.fc45.x86_64.rpm</code></pre></div><div class="dl-item"><h4>Arch Linux</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.5.2/balun-0.5.2-1-x86_64.pkg.tar.zst">balun-0.5.2-1-x86_64.pkg.tar.zst <span>0.5 MB</span></a><p class="small">A new version means downloading the new file and running the same command.</p><pre class="cmd"><code>sudo pacman -U balun-0.5.2-1-x86_64.pkg.tar.zst</code></pre></div><div class="dl-item"><h4>Other distros</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.5.2/balun-0.5.2-linux-i686">balun-0.5.2-linux-i686 <span>0.8 MB</span></a><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.5.2/balun-gui-0.5.2-linux-x86_64">balun-gui-0.5.2-linux-x86_64 <span>23 KB</span></a><p class="small">The two programs on their own. balun is static; balun-gui needs SDL2 from your distro. Both have to sit in the same folder with these names:</p><pre class="cmd"><code>mv balun-0.5.2-linux-i686 balun
+mv balun-gui-0.5.2-linux-x86_64 balun-gui
 chmod +x balun balun-gui</code></pre></div></div>
   <p class="small"><strong>Windows:</strong> The zip holds balun.exe and balun-gui.exe for 64-bit Windows. Keep both in the same folder: balun-gui.exe opens the window for programs that draw, such as Raster. Scoop installs it and keeps it up to date:</p><pre class="cmd"><code>scoop bucket add balun https://github.com/BooleSystems/balun
 scoop install balun/balun</code></pre>
@@ -109,7 +109,7 @@ branch). On every new BooleOS stable version Balun's CI runs against it, and
 a new Balun version comes out only when that BooleOS release brings
 something Balun has to support (a new ABI, new or changed system calls).
 BooleOS's <code>nightly</code> is only watched, as a warning of what the next release
-will change. The steps are in <a href="https://github.com/BooleSystems/balun/blob/v0.4.0/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+will change. The steps are in <a href="https://github.com/BooleSystems/balun/blob/v0.5.2/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
 <p>Every BooleOS program built since 0.28 carries an ABI note. <code>balun --info
 PROGRAM</code> prints the ABI a program was built for. A program built for a newer
 ABI than Balun's is refused (exit code 126); one built for an older ABI, or
@@ -125,11 +125,15 @@ with no note at all (built before 0.28), runs with a warning.</p><h3>Differences
   nothing can be done with them.</li>
 <li>No USB or network devices. With no network card, <code>icmp_echo</code> returns
   -ENODEV and <code>ping</code> -1, as on a BooleOS machine without one.</li>
-<li>The framebuffer is always 1024x768 at 32 bits, in a window that can be
-  resized (the picture is scaled). The mouse is the window's pointer: moves
+<li>The framebuffer is always 1024x768 at 32 bits. The window opens at that
+  size, or smaller when the screen has no room for it, and always keeps its
+  4:3 shape: after a resize it takes back that shape, so the picture fills
+  it with no black bars (a maximized or fullscreen window can still have
+  them). The mouse is the window's pointer: moves
   reach the program as relative moves, and each time a program takes the
   screen Balun first moves its pointer to the top left corner and then to
-  where the window's pointer is.</li>
+  where the window's pointer is. Over the window only the program's own
+  pointer shows (Raster draws one): the host's cursor is hidden there.</li>
 <li>A crash in the first program ends the session (on BooleOS that is the
   boot shell); a crash in any other program prints BooleOS's <code>[FAULT]
   stopped</code> line and ends only that program.</li>
@@ -152,7 +156,7 @@ with no note at all (built before 0.28), runs with a warning.</p><h3>Differences
     <a class="card" href="https://github.com/BooleSystems/balun"><span class="label">Source code</span><span class="sub">github.com/BooleSystems/balun</span></a>
     <a class="card" href="/balun/changelog/"><span class="label">Changelog</span><span class="sub">CHANGELOG.md</span></a>
   </div>
-  <p class="muted small">GPL-3.0-or-later. Details: <a href="https://github.com/BooleSystems/balun/blob/v0.4.0/LICENSE">LICENSE</a></p>
+  <p class="muted small">GPL-3.0-or-later. Details: <a href="https://github.com/BooleSystems/balun/blob/v0.5.2/LICENSE">LICENSE</a></p>
 </section>
 </main>
 <footer>

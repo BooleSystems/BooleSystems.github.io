@@ -1,7 +1,7 @@
 {
   "balun": {
     "dev": null,
-    "published_at": "2026-12-14T00:53:33Z",
+    "published_at": "2026-12-14T09:40:50Z",
     "tag": "v0.6.0"
   },
   "booleos": {
@@ -10,7 +10,7 @@
       "phase": "34",
       "version": "0.35.0-nightly"
     },
-    "published_at": "2026-12-14T00:48:16Z",
-    "tag": "v0.34.0"
+    "published_at": "2026-12-14T16:10:03Z",
+    "tag": "v0.34.1"
   }
 }

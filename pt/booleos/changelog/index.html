@@ -25,7 +25,7 @@
   <a class="lang" href="/booleos/changelog/" hreflang="en" lang="en" title="English">EN</a>
 </header>
 <main>
-<nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/pt/booleos/">Visão geral</a><a href="/pt/booleos/download/">Download</a><a href="/pt/booleos/changelog/" aria-current="page">Changelog</a><a href="/pt/booleos/roadmap/">Roadmap</a><a href="/pt/booleos/try/">Testar</a></div></nav><section class="hero small-hero"><h1>BooleOS Changelog</h1><span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.34.0"><span class="vlabel">Estável</span> v0.34.0 <span class="vdate">14 dez 2026</span></span></section><section class="doc"><p class="muted small">Esta lista vem direto do repositório, que é escrito em inglês.</p><p class="muted small">Gerado a partir de CHANGELOG.md em v0.34.0.</p><p>All notable changes to BooleOS are documented in this file, grouped by the
+<nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/pt/booleos/">Visão geral</a><a href="/pt/booleos/download/">Download</a><a href="/pt/booleos/changelog/" aria-current="page">Changelog</a><a href="/pt/booleos/roadmap/">Roadmap</a><a href="/pt/booleos/try/">Testar</a></div></nav><section class="hero small-hero"><h1>BooleOS Changelog</h1><span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.34.1"><span class="vlabel">Estável</span> v0.34.1 <span class="vdate">14 dez 2026</span></span></section><section class="doc"><p class="muted small">Esta lista vem direto do repositório, que é escrito em inglês.</p><p class="muted small">Gerado a partir de CHANGELOG.md em v0.34.1.</p><p>All notable changes to BooleOS are documented in this file, grouped by the
 version/phase they shipped in. Format loosely follows
 <a href="https://keepachangelog.com/en/1.0.0/">Keep a Changelog</a>.</p>
 <p>This file was reconstructed retroactively from <code>git log</code> (commit messages
@@ -44,39 +44,54 @@ called out inline rather than silently "corrected", and <code>[0.11.0]</code>–
 (following the <code>Phase N → v0.N.0</code> pattern the project used through
 Phase 10), not a version string that ever actually appeared in the repo
 at the time.</p>
-<h2 id="0-34-0-2026-12-13-phase-34-the-doom-port"><a class="anchor" href="#0-34-0-2026-12-13-phase-34-the-doom-port">[0.34.0] - 2026-12-13 - Phase 34: The DOOM port</a></h2>
+<h2 id="0-34-1-2026-12-14-uefi-boot"><a class="anchor" href="#0-34-1-2026-12-14-uefi-boot">[0.34.1] - 2026-12-14 - UEFI boot</a></h2>
 <h3 id="added"><a class="anchor" href="#added">Added</a></h3>
+<ul>
+<li>Test case <code>uefi_boot</code>: every GRUB entry boots under UEFI firmware (OVMF) to a screen with text on it. The harness can boot any case under UEFI (<code>Vm(uefi=True)</code>) and read GRUB's UEFI menu off the serial port.</li>
+</ul>
+<h3 id="changed"><a class="anchor" href="#changed">Changed</a></h3>
+<ul>
+<li><code>tools/prev/</code> holds the v0.34.0 snapshot, so the "previous release" GRUB entry is v0.34.0.</li>
+</ul>
+<h3 id="fixed"><a class="anchor" href="#fixed">Fixed</a></h3>
+<ul>
+<li>Black screen after GRUB on UEFI machines (seen with 0.34.0 on a real laptop): the text mode, Safe Mode and previous release entries asked GRUB for VGA text mode, which UEFI does not have, so the kernel wrote to a screen nothing showed. Under UEFI they now keep GRUB's framebuffer and the kernel draws its text console on it.</li>
+<li>A framebuffer above 4 GB, which UEFI firmware on newer machines can give, was refused and the kernel fell back to VGA text mode (black under UEFI). It is now mapped with PSE-36 4 MB pages (<code>vmm_map_mmio64()</code>) when the CPU has PSE-36.</li>
+<li>A large ramfs that GRUB loaded above the first 8 MB (it happens under UEFI) crashed the boot with a page fault when it was mounted. The kernel now reads the module through the direct map of RAM, or the device window past it.</li>
+</ul>
+<h2 id="0-34-0-2026-12-13-phase-34-the-doom-port"><a class="anchor" href="#0-34-0-2026-12-13-phase-34-the-doom-port">[0.34.0] - 2026-12-13 - Phase 34: The DOOM port</a></h2>
+<h3 id="added-1"><a class="anchor" href="#added-1">Added</a></h3>
 <ul>
 <li>DOOM (docs/doom.md): <code>run doom</code>, the doomgeneric engine (GPL-2.0-or-later) with a BooleOS machine layer written on libnos. No game data is included: you bring <code>doom1.wad</code> or Freedoom. New case <code>doom</code>; <code>portable_build</code> also builds the port for x86-64.</li>
 <li>A C library for programs (MIT): <code>&lt;stdio.h&gt;</code> with <code>FILE</code>, <code>&lt;stdlib.h&gt;</code> with <code>malloc</code>, <code>&lt;string.h&gt;</code>, <code>&lt;ctype.h&gt;</code>, <code>&lt;errno.h&gt;</code> and a few more, in <code>libnosc.a</code>; <code>printf</code> takes <code>%f</code> (docs/sdk.md "The C library").</li>
 <li>System calls <code>SYS_MEM_RESERVE</code> (50): one block of zeroed memory per program, up to 64 MB, and <code>SYS_SLEEP</code> (51): stop the caller for at least N milliseconds. libnos <code>nos_mem_reserve()</code> and <code>nos_sleep()</code>; syscall ABI 0.34.</li>
 <li>Selftest at 51 tests; <code>abicheck</code> exercises the new calls and the C library, and its 0.34 build is stored in <code>tools/compat/0.34/</code>.</li>
 </ul>
-<h3 id="changed"><a class="anchor" href="#changed">Changed</a></h3>
+<h3 id="changed-1"><a class="anchor" href="#changed-1">Changed</a></h3>
 <ul>
 <li>While a program has the screen, only that program reads the keyboard; before, the shell that started a graphical program with <code>run</code> read its keys too.</li>
 <li><code>tools/prev/</code> holds the v0.33.0 snapshot, so the "previous release" GRUB entry is v0.33.0.</li>
 </ul>
-<h3 id="fixed"><a class="anchor" href="#fixed">Fixed</a></h3>
+<h3 id="fixed-1"><a class="anchor" href="#fixed-1">Fixed</a></h3>
 <ul>
 <li>A ramfs of more than about 650 KB was corrupted at boot: GRUB loaded it right after the kernel, under the IDT and the page allocator's bitmap, which then overwrote its end. The kernel image now claims the memory up to 4 MB, so modules are loaded above it.</li>
 <li>Test harness: Bochs could abort at start ("buffer overflow detected" in its sound mixer thread, on hosts with no sound card), so it now gets dummy sound drivers; a screen that does not change no longer times out the driver; the <code>safemode</code> and <code>prev_release</code> tests on Bochs no longer miss GRUB's menu (Bochs can run its 3 s countdown out between two screen reads, so these two boot a copy of the ISO whose menu waits for a key, and they allow 90 s for it to appear); Bochs gets 90 s to open its display; the <code>framebuffer</code> test waits for the crash banner to be drawn before it compares pixels; the <code>raster</code> test presses Esc again if <code>inputmon</code> dropped the first one while starting; the <code>installer</code> test no longer types its next command while the installation is still printing; Bochs VMs now start one at a time until each display listens, because two starting at once could claim the same RFB port and one of them died at start (4 of the 100 boots of <code>stability</code> on CI).</li>
 </ul>
 <h2 id="0-33-0-2026-12-13-phase-33-the-test-suite-outside-qemu"><a class="anchor" href="#0-33-0-2026-12-13-phase-33-the-test-suite-outside-qemu">[0.33.0] - 2026-12-13 - Phase 33: The test suite outside QEMU</a></h2>
 <p>The automatic test suite also runs on Bochs, headless, next to QEMU, and the first runs found two real bugs: a spurious interrupt that crashed the kernel and a black screen on a graphics card without VBE. VirtualBox is left for later: it needs hardware virtualization that the test hosts do not have.</p>
-<h3 id="fixed-1"><a class="anchor" href="#fixed-1">Fixed</a></h3>
+<h3 id="fixed-2"><a class="anchor" href="#fixed-2">Fixed</a></h3>
 <ul>
 <li><strong>A spurious IRQ 7 or 15 crashed the kernel.</strong> The 8259 PIC raises its lowest line when a request goes away before the CPU acknowledges it; the IDT had gates only for the five lines with a driver, so a spurious IRQ 7 hit an empty entry (#GP, error code 0x13B). Every PIC line now has an entry stub and a gate (<code>arch/x86/isr.asm</code>, <code>arch/x86/idt.c</code>), and <code>irq_handler()</code> reads the PIC's in-service register: a spurious 7 or 15 is counted in <code>g_spurious_irqs</code> and gets no EOI (a spurious 15 gets the master's only). Found by the Bochs driver, where it happened right after the PS/2 mouse came up; a real PC can do the same. New case <code>spurious_irq</code> (docs/arch.md "Spurious interrupts").</li>
 <li><strong>Black screen on a VGA without VBE.</strong> GRUB's <code>vga</code> video module answered the kernel's 1024x768x32 framebuffer request with 640x480 in 16 colors; the kernel draws only on a 24 or 32 bpp framebuffer, so it fell back to VGA text into a card that was in graphics mode, and only the serial port showed anything. The GRUB menu (<code>tools/grub.cfg.in</code>) and the installed system's <code>core.img</code> now load GRUB's video drivers without <code>vga</code>, so such a PC stays in text mode and the text console shows. Found by the Bochs driver; <code>boot_ok</code> now requires the shell's banner on the screen.</li>
 </ul>
-<h3 id="added-1"><a class="anchor" href="#added-1">Added</a></h3>
+<h3 id="added-2"><a class="anchor" href="#added-2">Added</a></h3>
 <ul>
 <li><strong>The test suite on Bochs (Phase 33, docs/testing.md "Test drivers").</strong> <code>tools/test/bochs_driver.py</code>: Bochs 2.7 with SeaBIOS and its PCI VGA without VBE, COM1 to a file, keys as RFB KeyEvents, the screen read back from the RFB pixels against the VGA BIOS's font, guest memory through Bochs' debugger. <code>run.py --driver bochs</code>, <code>make test DRIVER=bochs</code>, <code>make test-bochs</code>, <code>make test-stable DRIVER=bochs</code>. What Bochs lacks (AHCI, USB, QMP, the gdb stub, frame capture) is reported as SKIP with a reason, never as PASS; a case can name the drivers it runs on (<code>DRIVERS</code>). <code>--driver virtualbox</code> is reported as SKIP: VirtualBox needs VT-x or AMD-V, which the test hosts do not have.</li>
 <li>CI job <code>bochs</code>: <code>make test</code> on Bochs on every branch, <code>make test-stable DRIVER=bochs</code> on <code>stable</code>.</li>
 <li>Case <code>driver_check</code>: a tiny Multiboot2 kernel (<code>tools/test/drivercheck/</code>) proves on each driver that serial, screen and keys work, that a triple fault is reported as a failure and that a silent kernel makes a wait time out.</li>
 <li><code>tools/compat/0.33/</code>: the <code>abicheck</code> of this release, run by the <code>compat</code> case on every later kernel.</li>
 </ul>
-<h3 id="changed-1"><a class="anchor" href="#changed-1">Changed</a></h3>
+<h3 id="changed-2"><a class="anchor" href="#changed-2">Changed</a></h3>
 <ul>
 <li><code>kernel/version.h</code> is <code>0.33.0</code>, phase 33. The program ABI stays 0.32: no system call changed.</li>
 <li>The harness: a VM whose process is gone or whose QEMU reports a dead state (<code>query-status</code>) fails the wait at once instead of timing out; <code>fat32</code> and <code>installer</code> put their disk on AHCI where the driver has it and on IDE otherwise; <code>stability</code> does 100 boots without USB on Bochs; <code>prev_release</code> is a SKIP on Bochs while <code>tools/prev/</code> holds a release older than 0.33.0, since those kernels have the spurious IRQ 7 crash. Bochs runs with <code>clock: sync=slowdown</code>, so a slow CI runner no longer lets GRUB's countdown run out before the menu is read, and a Bochs that dies at start shows the tail of its log in the failure.</li>
@@ -85,14 +100,14 @@ at the time.</p>
 </ul>
 <h2 id="0-32-0-2026-12-12-phase-32-fat32-and-an-installer"><a class="anchor" href="#0-32-0-2026-12-12-phase-32-fat32-and-an-installer">[0.32.0] - 2026-12-12 - Phase 32: FAT32 and an installer</a></h2>
 <p>The FAT driver reads and writes FAT32 next to FAT16, finds its volume inside an MBR partition, and an installer puts BooleOS on a blank disk that then boots alone, with GRUB and no ISO.</p>
-<h3 id="added-2"><a class="anchor" href="#added-2">Added</a></h3>
+<h3 id="added-3"><a class="anchor" href="#added-3">Added</a></h3>
 <ul>
 <li><strong>FAT32 (Phase 32-A, <code>docs/filesystem.md</code>).</strong> The FAT driver (<code>kernel/fs/fat16.c</code>, name kept) mounts FAT16 and FAT32, picked from the cluster count as the FAT spec says: 28-bit FAT entries, the root directory as a cluster chain that grows when it is full, the high half of the first cluster in directory entries, the FSInfo free count and next-free hint kept up to date, and only the FAT sectors that changed written back (before, every flush wrote the whole FAT to every copy). On FAT32 the boot config sector moves to sector 2, because sector 1 is FSInfo. <code>tools/make_disk.sh</code> makes a 64 MB FAT32 disk and a 3 GB sparse one; new case <code>fat32</code> runs the selftest on FAT32, grows the root, checks the image with <code>fsck.vfat</code> and mounts the 3 GB volume. FAT16 disks work as before.</li>
 <li><strong>Partitioned disks (Phase 32-B, first step).</strong> <code>kernel/fs/volume.c</code> finds the FAT volume: at sector 0 as before (a "superfloppy"), or, when sector 0 is an MBR, in the first FAT partition of its table (types 0x04, 0x06, 0x0E, 0x0B, 0x0C) whose first sector is a FAT boot sector. The FAT driver, the boot config sector and the Safe Mode disk screen count from that start. <code>tools/make_disk.sh</code> makes a <code>fat32-mbr</code> disk (one FAT32 partition at sector 2048, as the installer will make), and the <code>fat32</code> case boots it on AHCI, checks the file it writes with mtools and <code>fsck.vfat</code>, and checks that the MBR and the gap before the partition are left alone.</li>
 <li><strong>The installer (Phase 32-B, <code>docs/install.md</code>).</strong> <code>run install</code> on the ISO puts BooleOS on a blank disk: GRUB's <code>boot.img</code> in the MBR with one active FAT32 partition from sector 2048, GRUB's <code>core.img</code> (made at build time by <code>grub-mkimage</code>) in the gap before it, then the kernel, the ramfs image and the GRUB menu on the new volume; the disk then boots alone, with no ISO. It refuses a disk with a mounted volume or with data in sector 0 (<code>--force</code> erases the second kind). New system calls 46 to 49 (<code>SYS_DISK_INFO</code>, <code>SYS_DISK_IO</code>, <code>SYS_DISK_FORMAT</code>, <code>SYS_BOOT_IMAGE</code>) with libnos wrappers and 64-bit structures in <code>kernel/disk_api.h</code>; the kernel formats FAT32 itself (<code>kernel/fs/fat_format.c</code>). New case <code>installer</code>: installs to a blank AHCI disk, checks it with <code>fsck.vfat</code> and mtools, boots it with no CD and runs the selftest there. Selftest at 49 tests: the new one checks <code>disk_info</code> and that raw I/O and a format are refused while the volume is mounted.</li>
 <li><code>tools/compat/0.32/</code>: the <code>abicheck</code> of this release, run by the <code>compat</code> case on every later kernel.</li>
 </ul>
-<h3 id="changed-2"><a class="anchor" href="#changed-2">Changed</a></h3>
+<h3 id="changed-3"><a class="anchor" href="#changed-3">Changed</a></h3>
 <ul>
 <li><code>kernel/version.h</code> is <code>0.32.0</code>, phase 32. The program ABI in <code>kernel/abi_note.h</code> is 0.32, for system calls 46 to 49.</li>
 <li><code>tools/prev/</code> holds the v0.31.0 snapshot (kernel and ramfs built from the <code>v0.31.0</code> tree in a clean worktree), so the GRUB "previous release" entry of 0.32.0 is v0.31.0.</li>
@@ -101,13 +116,13 @@ at the time.</p>
 <li><code>ROADMAP.md</code>: new Phase 35 between the DOOM port and 1.0: a full review of every system call and structure before the ABI is frozen (rules R1 to R13, errors, flags, sizes, 64-bit readiness, naming, documentation), fixing what DOOM showed, the freeze with the 1.0 <code>compat</code> programs as the suite every 1.x passes, a guide to writing apps, and a release candidate (<code>v1.0.0-rc.N</code>) that the owner tests with DOOM before <code>v1.0.0</code> is tagged. <code>docs/compatibility.md</code> follows.</li>
 <li><code>ROADMAP.md</code>: new sub-phase 34-A0, the C library the DOOM engine needs (stdio on files, string, ctype, stdlib, <code>malloc</code> over the 34-B reservation, a sleep), with the list taken from the engine source; the engine base is doomgeneric; the line that said the engine needs no <code>malloc</code> is corrected.</li>
 </ul>
-<h3 id="fixed-2"><a class="anchor" href="#fixed-2">Fixed</a></h3>
+<h3 id="fixed-3"><a class="anchor" href="#fixed-3">Fixed</a></h3>
 <ul>
 <li>Selftest 47 (start state) read EFLAGS with <code>__builtin_ia32_readeflags_u32()</code>, which some GCC 13 builds (Ubuntu 24.04's GCC 13.3 at <code>-O2</code>, found by Balun's thread) compile into a <code>pop</code> to an <code>esp</code>-relative slot 4 bytes away from where the test then reads it, so the test failed on a correct kernel. It now calls the new libnos helper <code>nos_debug_flags()</code>, whose machine code is in <code>user/lib/arch/&lt;arch&gt;/nos_arch.h</code> and returns the value in a register. The i686-elf GCC 13.2 that builds releases was not affected.</li>
 </ul>
 <h2 id="0-31-0-2026-12-12-phase-31-general-polish"><a class="anchor" href="#0-31-0-2026-12-12-phase-31-general-polish">[0.31.0] - 2026-12-12 - Phase 31: General polish</a></h2>
 <p>Programs can use floating point, start in a known state with their arguments, and seek in a file, which the DOOM port needs. The shell gets the file commands it was missing and clearer errors, a PS/2 mouse works next to the USB one, and <code>exec()</code> no longer loses track of a program that ends at once.</p>
-<h3 id="added-3"><a class="anchor" href="#added-3">Added</a></h3>
+<h3 id="added-4"><a class="anchor" href="#added-4">Added</a></h3>
 <ul>
 <li>Floating point for programs (Phase 31, docs/scheduler.md "Floating point"): the kernel turns on the x87 unit (and SSE where the CPU has it) at boot and saves each process's registers on every switch. Programs and the SDK no longer build with <code>-mno-sse -mno-mmx -mno-80387</code>; <code>float</code> and <code>double</code> use x87 by default, <code>-msse2 -mfpmath=sse</code> for SSE.</li>
 <li><code>argc</code>, <code>argv</code> and an empty <code>envp</code> on a new program's stack, as if <code>_start(int argc, char **argv, char **envp)</code> had been called (docs/sdk.md "Starting a program"). <code>void _start(void)</code> keeps working. <code>run prog a b</code> passes the words after the program name.</li>
@@ -121,14 +136,14 @@ at the time.</p>
 <li><code>tools/compat/0.31/</code>: the <code>abicheck</code> of this release, run by the <code>compat</code> case on every later kernel.</li>
 <li>Selftests 46 (floating point survives a switch), 47 (start state and argc/argv) and 48 (seek); 48 tests in total.</li>
 </ul>
-<h3 id="changed-3"><a class="anchor" href="#changed-3">Changed</a></h3>
+<h3 id="changed-4"><a class="anchor" href="#changed-4">Changed</a></h3>
 <ul>
 <li><code>kernel/version.h</code> is <code>0.31.0</code>, phase 31. The program ABI in <code>kernel/abi_note.h</code> is 0.31, for <code>SYS_SEEK</code>.</li>
 <li><code>tools/prev/</code> holds the v0.30.0 snapshot (kernel and ramfs built from the <code>v0.30.0</code> tree in a clean worktree), so the GRUB "previous release" entry of 0.31.0 is v0.30.0.</li>
 <li>A program starts with EFLAGS 0x202 and <code>eax</code>, <code>ebx</code>, <code>ecx</code>, <code>edx</code>, <code>esi</code>, <code>edi</code>, <code>ebp</code> zero, instead of the kernel's flags and leftover registers (docs/compatibility.md R11).</li>
 <li>Shell error messages say what went wrong in one plain sentence, each starting with the command's name (<code>kill: no such process</code>, <code>shell: command not found: x</code>).</li>
 </ul>
-<h3 id="fixed-3"><a class="anchor" href="#fixed-3">Fixed</a></h3>
+<h3 id="fixed-4"><a class="anchor" href="#fixed-4">Fixed</a></h3>
 <ul>
 <li>Rewriting an open file left its descriptor pointing at the file's old, freed clusters: <code>vfs_write_all</code> now refreshes the descriptor's first cluster and size.</li>
 <li>The <code>SYS_GETARG</code> argument was one global that the next <code>exec()</code> overwrote, so a program that asked late could get another program's argument. Each process now keeps its own copy.</li>
@@ -136,7 +151,7 @@ at the time.</p>
 </ul>
 <h2 id="0-30-0-2026-12-12-phase-30-second-pass-of-audit-fixes"><a class="anchor" href="#0-30-0-2026-12-12-phase-30-second-pass-of-audit-fixes">[0.30.0] - 2026-12-12 - Phase 30: Second pass of audit fixes</a></h2>
 <p>A crash in a program now ends only that program, two programs writing files at once can no longer corrupt the disk, and the kernel states its machine assumptions so it can be ported. A key pressed while the machine boots no longer leaves the keyboard dead.</p>
-<h3 id="added-4"><a class="anchor" href="#added-4">Added</a></h3>
+<h3 id="added-5"><a class="anchor" href="#added-5">Added</a></h3>
 <ul>
 <li>Selftest 44, "a fault in a program ends only that program", and 45, "two processes writing files at once do not mix them up" (45 tests).</li>
 <li><code>portable_build</code> also checks every kernel C file for x86-64 with the R8 warnings as errors (<code>-fsyntax-only</code>, x86 arch headers; there is no <code>arch/x86_64</code> yet).</li>
@@ -144,7 +159,7 @@ at the time.</p>
 <li><code>tools/compat/0.30/</code>: the <code>abicheck</code> of this release, run by the <code>compat</code> case on every later kernel.</li>
 <li><code>include/arch/page.h</code> (<code>ARCH_PAGE_SIZE</code>, 4096 on x86) and the barrier helpers <code>cpu_wmb()</code>, <code>cpu_rmb()</code> and <code>cpu_mb()</code> in <code>include/arch/cpu.h</code>.</li>
 </ul>
-<h3 id="changed-4"><a class="anchor" href="#changed-4">Changed</a></h3>
+<h3 id="changed-5"><a class="anchor" href="#changed-5">Changed</a></h3>
 <ul>
 <li><code>kernel/version.h</code> is <code>0.30.0</code>, phase 30.</li>
 <li><code>tools/prev/</code> holds the v0.29.0 snapshot (kernel and ramfs built from the <code>v0.29.0</code> tree in a clean worktree), so the GRUB "previous release" entry of 0.30.0 is v0.29.0.</li>
@@ -153,7 +168,7 @@ at the time.</p>
 <li><strong>Machine assumptions in the kernel</strong> (docs/compatibility.md R8): the page size comes from <code>PAGE_SIZE</code> everywhere instead of <code>0x1000</code>/<code>0xFFF</code>; the AHCI, xHCI and e1000 drivers put a write barrier before ringing the device and a read barrier after reading what it wrote; the syscall handlers keep user addresses as <code>uaddr_t</code> (pointer-sized) and MMIO addresses as <code>uintptr_t</code>; <code>arch_enter_user()</code> takes <code>uintptr_t</code>. The places where a driver relies on i686's 1:1 map of low memory say so in a comment.</li>
 <li>The ramfs reads its entry count byte by byte, and keeps no ramfs if the image is not 4-byte aligned or its table runs past the end. <code>ramfs_count()</code> and <code>ramfs_entry()</code> replace reading the table through <code>ramfs_base</code> from outside <code>ramfs.c</code>.</li>
 </ul>
-<h3 id="fixed-4"><a class="anchor" href="#fixed-4">Fixed</a></h3>
+<h3 id="fixed-5"><a class="anchor" href="#fixed-5">Fixed</a></h3>
 <ul>
 <li><strong>A key pressed while the kernel boots no longer kills the keyboard</strong> (found on the site's "Try BooleOS" page): Enter to leave the GRUB menu, released while the kernel set up its interrupts, left its byte in the PS/2 controller and the PIC reset lost its IRQ1, so the keyboard stayed silent until a reboot on v86 and real PCs. <code>keyboard_init()</code> now drops such bytes (the boot screen says how many, on a <code>[KB]</code> line) and the IRQ1 handler ignores an interrupt with nothing to read.</li>
 <li><code>kmalloc()</code> rounded sizes with <code>&amp; ~3U</code>, which is only 32 bits wide: on a 64-bit build it would have cut every size down. Sizes are rounded to the pointer size now (4 bytes on i686, so nothing changes here).</li>
@@ -162,7 +177,7 @@ at the time.</p>
 </ul>
 <h2 id="0-29-0-2026-12-12-phase-29-syscall-compatibility"><a class="anchor" href="#0-29-0-2026-12-12-phase-29-syscall-compatibility">[0.29.0] - 2026-12-12 - Phase 29: Syscall compatibility</a></h2>
 <p>Programs get named error codes, a clock that does not wrap, and calls that refuse what they do not know. Every release from now on stores a test program that later kernels must keep running unchanged, and an app can ship one build per architecture in a single directory.</p>
-<h3 id="added-5"><a class="anchor" href="#added-5">Added</a></h3>
+<h3 id="added-6"><a class="anchor" href="#added-6">Added</a></h3>
 <ul>
 <li>Error codes (Phase 29, docs/compatibility.md R6): <code>kernel/nos_errno.h</code> names them with Linux's numbers (<code>NOS_ENOENT</code> 2, <code>NOS_EBADF</code> 9, <code>NOS_EINVAL</code> 22, ...), and a failed system call now returns the negative code that says why instead of a bare -1. <code>docs/syscalls.md</code> has an "Errors" section with what each code means here. A program that tests <code>&lt; 0</code> keeps working; one that tests <code>== -1</code> no longer sees most failures.</li>
 <li><code>SYS_CLOCK</code> (43): the time since boot in nanoseconds, as a <code>uint64_t</code> the program passes in (R4). The realtime clock id is reserved and returns <code>-ENODEV</code> until there is an RTC driver. The kernel keeps a 64-bit tick count, so the clock does not wrap after 497 days like <code>SYS_UPTIME</code>.</li>
@@ -173,7 +188,7 @@ at the time.</p>
 <li><strong>Binary compatibility test</strong> (<code>make test</code> case <code>compat</code>, the check behind the 1.0 promise): <code>tools/compat/X.Y/</code> keeps compiled programs of earlier releases with the lines each must print (<code>*.out</code>, one regular expression per line), and the case runs every one of them on the current kernel. It starts with the SDK <code>hello</code> of 0.27 (built before programs carried the ABI note) and of 0.28. Every release from 0.29 adds <code>ABICHECK.ELF</code>, built by the new <code>user/abicheck.c</code>: it calls the process, file, pipe and clock calls and prints the error codes it gets back, so a change to any of them in a later kernel fails the build. <code>release_checklist</code> checks that the release's own <code>ABICHECK</code> files are there. Format in <code>tools/compat/README.md</code>.</li>
 <li><code>docs/syscalls.md</code> is split: the list of calls, their arguments and results is the same on every architecture, and the "x86 32-bit binding" section says how a program enters the kernel there (<code>int 0x80</code>, registers). It also says which calls print text meant for people (<code>SYS_PS</code>, <code>SYS_READDIR</code>, <code>SYS_PCI_LIST</code>, <code>SYS_USB_LIST</code>) and are not a format to parse (R11).</li>
 </ul>
-<h3 id="changed-5"><a class="anchor" href="#changed-5">Changed</a></h3>
+<h3 id="changed-6"><a class="anchor" href="#changed-6">Changed</a></h3>
 <ul>
 <li><code>kernel/version.h</code> is <code>0.29.0</code>, phase 29.</li>
 <li>The program ABI is 0.29 (<code>kernel/abi_note.h</code>), since the error values and two new calls changed it. A 0.28 program still loads (pre-1.0 policy, R10).</li>
@@ -185,13 +200,13 @@ at the time.</p>
 <li><code>tools/prev/</code> holds the v0.28.0 snapshot (kernel and ramfs built from the <code>v0.28.0</code> tag in a clean worktree), so the "previous release" GRUB entry of the next version is v0.28.0.</li>
 <li>CI has a second job, <code>newest-gcc</code>: <code>source_rules</code> and <code>portable_build</code> with the newest GCC release (<code>gcc:latest</code>), so a warning that only a newer compiler gives fails on CI too (docs/testing.md, "CI").</li>
 </ul>
-<h3 id="fixed-5"><a class="anchor" href="#fixed-5">Fixed</a></h3>
+<h3 id="fixed-6"><a class="anchor" href="#fixed-6">Fixed</a></h3>
 <ul>
 <li><code>edit</code> built a 32-space line in a <code>char[32]</code> with no room for the string's 0. GCC 15 and later warn about it (<code>-Wunterminated-string-initialization</code>), so <code>portable_build</code> failed on a machine with GCC 16 while CI's older compiler passed. The array has room for the 0 now, and <code>source_rules</code> fails on any <code>char</code> array a string fills exactly.</li>
 </ul>
 <h2 id="0-28-0-2026-12-12-phase-28-framebuffer-and-the-raster-gui"><a class="anchor" href="#0-28-0-2026-12-12-phase-28-framebuffer-and-the-raster-gui">[0.28.0] - 2026-12-12 - Phase 28: Framebuffer and the Raster GUI</a></h2>
 <p>BooleOS boots into a graphical launcher by default. The console draws on the framebuffer with BooleOS's own font, Raster shows the programs as tiles you open with the keyboard or the mouse, and the Windows key opens Raster from anywhere. Programs now carry the ABI version they were built for, and the source follows rules that keep it portable to the architectures planned after 1.0.</p>
-<h3 id="changed-6"><a class="anchor" href="#changed-6">Changed</a></h3>
+<h3 id="changed-7"><a class="anchor" href="#changed-7">Changed</a></h3>
 <ul>
 <li><code>kernel/version.h</code> is <code>0.28.0</code>, phase 28.</li>
 <li><code>tools/prev/</code> holds the v0.27.0 snapshot (kernel and ramfs built from the <code>v0.27.0</code> tag in a clean worktree), so the "previous release" GRUB entry of the next version is v0.27.0.</li>
@@ -204,7 +219,7 @@ at the time.</p>
 <li><code>run</code> says "could not start the program (reason above)" instead of "program not found" when <code>exec()</code> fails, since the kernel line above it already names the reason.</li>
 <li>Boot and <code>exec</code> lines printed addresses as <code>0x0x...</code> (the message and <code>console_put_hex()</code> both added <code>0x</code>); now <code>0x...</code> once.</li>
 </ul>
-<h3 id="added-6"><a class="anchor" href="#added-6">Added</a></h3>
+<h3 id="added-7"><a class="anchor" href="#added-7">Added</a></h3>
 <ul>
 <li><code>docs/compatibility.md</code>: the long-term compatibility plan. What the ABI promises from 1.0 (the kernel syscall interface, since libnos is linked statically), thirteen rules that apply now with the check that enforces each (fixed-layout structures, 64-bit time and offsets, unknown flags rejected, calls only through libnos, a second-architecture CI build), the work each phase up to 1.0 does, the post-1.0 port plan, what other systems ran into and what will not be supported. Linked from <code>README.md</code> and Phase 29 in <code>ROADMAP.md</code>.</li>
 <li><strong>Cathode, a framebuffer console (Phase 28-A).</strong> GRUB now sets a 1024x768x32 linear framebuffer (an optional Multiboot2 tag, so a machine without one boots in text mode as before) and <code>kernel/drivers/cathode.c</code> draws on it: pixels, rectangles and glyphs of BooleOS's own 5x8 font (<code>tools/font/booleos-5x8.txt</code>, turned into <code>kernel/drivers/font_data.c</code> by <code>tools/gen_font.py</code>). The 80x25 console is drawn on it at scale 2 with the VGA palette, centered, so everything that printed before looks the same. The framebuffer is mapped in the kernel's MMIO window after paging. New GRUB entry <code>BooleOS (text mode)</code>; Safe Mode and the previous-release entry stay in text mode. Details in <code>docs/graphics.md</code>.</li>
@@ -223,7 +238,7 @@ at the time.</p>
 <li><strong>Boot menu:</strong> the default entry boots with <code>gui</code> and the shell opens Raster before its first prompt (Esc, Super or the exit tile give the prompt). "BooleOS (GUI debug)" (nightly builds only) replaces "serial debug mode": <code>debug</code> serial detail, the shell, no Raster. "BooleOS (text mode)" is the VGA text shell.</li>
 <li>Safe Mode's Reboot submenu: "3. GUI debug (reset boot failure counter)" writes a one-shot <code>next_boot=guidebug</code> key; the next boot is a GUI debug boot (<code>[BOOT] GUI debug (asked for in Safe Mode)</code>), the one after it is normal. docs/safemode.md "Boot menu", test case <code>boot_menu</code>.</li>
 </ul>
-<h3 id="fixed-6"><a class="anchor" href="#fixed-6">Fixed</a></h3>
+<h3 id="fixed-7"><a class="anchor" href="#fixed-7">Fixed</a></h3>
 <ul>
 <li>The boot failure counter went back to 0 only on the first keyboard read on fd 0. With the default entry opening Raster, which reads input events, a boot that stayed in Raster counted as a failed boot, and three of them would have sent the next boot to Safe Mode. The first input event read now counts too (<code>boot_menu</code> checks the counter with Raster up).</li>
 <li>The test driver could read GRUB's menu while GRUB was still drawing it (an entry cut at "(previous rel"); it now waits for the countdown line, which is drawn last.</li>
@@ -231,7 +246,7 @@ at the time.</p>
 </ul>
 <h2 id="0-27-0-2026-12-12-phase-27-kernel-memory-and-arch-x86"><a class="anchor" href="#0-27-0-2026-12-12-phase-27-kernel-memory-and-arch-x86">[0.27.0] - 2026-12-12 - Phase 27: Kernel memory and arch/x86</a></h2>
 <p>The kernel can now use memory above 8 MB and run programs up to 16 MB, and the code that is specific to x86 lives in its own directory, ready for other architectures after 1.0.</p>
-<h3 id="added-7"><a class="anchor" href="#added-7">Added</a></h3>
+<h3 id="added-8"><a class="anchor" href="#added-8">Added</a></h3>
 <ul>
 <li><strong>Kernel memory above 8 MB (Phase 27-A).</strong> The kernel now has a direct map of physical RAM at <code>0xC0000000</code> (4 MB pages, up to 512 MB), a 64 MB heap at <code>0xE0000000</code> and an MMIO window at <code>0xE4000000</code> (<code>vmm_map_mmio()</code>). The PMM manages up to 512 MB and hands out high frames first; <code>pmm_alloc_page_low()</code> gives frames below 16 MB for drivers that need them (e1000 rings). The address space table is in <code>docs/memory.md</code>.</li>
 <li><code>exec()</code> takes programs up to 16 MB (it stopped at 192 KB). Test case <code>bigprog</code>: a program with 1 MB of initialized data and 4 MB of <code>.bss</code> is copied to the disk and run four times; every byte is checked and <code>Heap</code>/<code>PMM</code> must not move after the first run. Test case <code>heap</code>: after one such run <code>Heap</code> free is above 1 MB, and rounds of short programs plus another big one leave <code>Heap</code> and <code>PMM</code> unchanged.</li>
@@ -242,7 +257,7 @@ at the time.</p>
 <li>Test case <code>mem_sizes</code>: boots with 32 MB and with 1 GB of RAM; the PMM manages what is there up to its 512 MB limit and <code>bigprog</code> runs on both.</li>
 <li><code>Vm(disk_files=...)</code> in the test driver copies host files onto the VM's FAT16 disk before boot, and <code>Vm(mem=...)</code> sets the RAM size.</li>
 </ul>
-<h3 id="changed-7"><a class="anchor" href="#changed-7">Changed</a></h3>
+<h3 id="changed-8"><a class="anchor" href="#changed-8">Changed</a></h3>
 <ul>
 <li><strong><code>user/lib/</code> (libnos: the system call wrappers, the printf family, the message table) is MIT from this version on</strong>, like <code>sdk/</code>; it was LGPL-3.0-or-later in 0.25.0 and 0.26.0, and those releases keep that license. Programs link these libraries statically, and under the LGPL a closed program would have had to ship its object files so the library could be relinked; under MIT it ships only the notice. Kernel, tools and user programs stay GPL-3.0-or-later with the system call exception. <code>COPYING.LESSER</code> is gone, since no file is LGPL any more; <code>LICENSE</code>, the syscall exception text, <code>README.md</code>, <code>CONTRIBUTING.md</code>, <code>CLAUDE.md</code>, <code>PROGRESS.md</code>, <code>docs/quickstart.md</code>, the release <code>README.txt</code> template and <code>release_checklist</code> follow.</li>
 <li><code>kernel/version.h</code> is <code>0.27.0</code>, phase 27.</li>
@@ -253,7 +268,7 @@ at the time.</p>
 <li><strong>x86 code moved to <code>arch/x86/</code> (Phase 27-B).</strong> The boot code, GDT/IDT/PIC/TSS/PIT, the context switch, the user-mode entry, the Multiboot2 parsing and the paging code now live in <code>arch/x86/</code>. The rest of the kernel uses small neutral interfaces in <code>include/arch/</code> (<code>cpu.h</code>, <code>io.h</code>, <code>interrupts.h</code>, <code>timer.h</code>, <code>context.h</code>) instead of inline <code>cli</code>/<code>sti</code>/<code>hlt</code>, copied port I/O helpers and a hand-built x86 stack frame in <code>process.c</code>. No change in behavior. The <code>source_rules</code> test case now fails on assembly or an <code>arch/</code> header used outside <code>arch/</code>.</li>
 <li><code>make test-elf</code> checks big programs (by file size or by memory size) with coarser truncation steps and fewer fuzz rounds, so it still runs in seconds.</li>
 </ul>
-<h3 id="fixed-7"><a class="anchor" href="#fixed-7">Fixed</a></h3>
+<h3 id="fixed-8"><a class="anchor" href="#fixed-8">Fixed</a></h3>
 <ul>
 <li>Rewriting a file on a full FAT16 disk (<code>SYS_WRITE_FILE</code>) corrupted it and lost space: <code>fat16_write_file()</code> freed the old clusters, wrote over them and then failed when the new content did not fit. It now checks the room first, writes to fresh clusters when it can and frees the old chain only afterwards, and returns -1 with nothing changed when the content cannot fit. Found by the new disk-full selftest.</li>
 <li>The test driver read the process table with the wrong record size, so every slot after the first was garbage in its state dumps.</li>
@@ -262,7 +277,7 @@ at the time.</p>
 </ul>
 <h2 id="0-26-0-2026-12-12-phase-26-usb-hid-via-xhci"><a class="anchor" href="#0-26-0-2026-12-12-phase-26-usb-hid-via-xhci">[0.26.0] - 2026-12-12 - Phase 26: USB HID via xHCI</a></h2>
 <p>BooleOS now drives a USB keyboard and mouse through an xHCI controller, and every input device feeds one event queue that programs can read.</p>
-<h3 id="added-8"><a class="anchor" href="#added-8">Added</a></h3>
+<h3 id="added-9"><a class="anchor" href="#added-9">Added</a></h3>
 <ul>
 <li><strong>USB keyboard and mouse through xHCI (Phase 26-A to 26-E).</strong> <code>kernel/drivers/xhci.c</code>: finds the controller by PCI class, takes it from the BIOS, resets it, sets up the command ring, the event ring and the device context array (static memory below 8 MB), resets the root hub ports with a device, and enumerates each one (Enable Slot, Address Device, descriptors, SET_CONFIGURATION, and for a HID boot keyboard or mouse SET_PROTOCOL, SET_IDLE and Configure Endpoint for its interrupt endpoint). After the boot enumeration the event ring is drained from the timer interrupt. <code>kernel/drivers/usb_hid.c</code> turns boot reports into input events, with host-side key repeat (500 ms, then every 40 ms). No hotplug, hubs or interrupts yet; Safe Mode stays PS/2 only. Details in <code>docs/usb.md</code>.</li>
 <li><strong>Deflection, one input queue for every device (Phase 26-F).</strong> <code>kernel/input.c</code> with <code>input_event_t</code> and BooleOS key codes in <code>kernel/input_event.h</code>. The PS/2 driver and the USB HID driver push key, move and button events; <code>SYS_READ</code>, <code>SYS_READ_RAW</code> (the editor), the crash screen and Safe Mode read from it, so a USB keyboard works everywhere the PS/2 one did. Details in <code>docs/input.md</code>.</li>
@@ -270,20 +285,20 @@ at the time.</p>
 <li>Test case <code>usb_hid</code>: boots with <code>qemu-xhci</code>, <code>usb-kbd</code> and <code>usb-mouse</code>; checks enumeration, <code>lsusb</code>, a shell command typed on the USB keyboard, device ids in <code>inputmon</code>, key repeat, mouse movement and a click, and that keys read by <code>inputmon</code> do not reach the shell. <code>Vm(usb=True)</code>, <code>press(..., device=USB)</code> and <code>mouse_move()</code>/<code>mouse_button()</code> in the test driver.</li>
 <li><code>pci_find_class()</code> in <code>kernel/drivers/pci.c</code>.</li>
 </ul>
-<h3 id="changed-8"><a class="anchor" href="#changed-8">Changed</a></h3>
+<h3 id="changed-9"><a class="anchor" href="#changed-9">Changed</a></h3>
 <ul>
 <li><code>kernel/keyboard.c</code> no longer keeps a character buffer: it translates scan codes to key codes and pushes them to the input queue.</li>
 <li><code>kernel/version.h</code> is <code>0.26.0</code>, phase 26.</li>
 <li><code>tools/prev/</code> holds the v0.25.0 snapshot (kernel and ramfs built from the <code>v0.25.0</code> tag in a clean worktree), so the "previous release" GRUB entry of the next version is v0.25.0.</li>
 <li>The <code>stability</code> case of the release gate boots each VM to the shell prompt, not only to the FAT16 line, and every other boot has the USB controller, keyboard and mouse.</li>
 </ul>
-<h3 id="fixed-8"><a class="anchor" href="#fixed-8">Fixed</a></h3>
+<h3 id="fixed-9"><a class="anchor" href="#fixed-9">Fixed</a></h3>
 <ul>
 <li><strong>Triple fault right after "Shell started!", about 1 boot in 200 under load.</strong> <code>scheduler_run_once()</code> marks a process current and running a few instructions before <code>context_switch()</code> saves the scheduler's stack pointer. A timer tick in that gap that found the time slice used up switched back to the scheduler through a stack pointer that was not saved yet (0 on the first switch). The slice can look used up there because QEMU delivers late ticks in a burst when the host is busy. The timer now preempts a process only when the tick interrupted that process, which means the handler runs on the process's own kernel stack. Found by the release gate (<code>usb_hid</code> hung once); a build that holds the gap open for 12 ticks hung on every boot before the fix and boots after it. Details in <code>docs/scheduler.md</code>.</li>
 </ul>
 <h2 id="0-25-0-2026-12-12-phase-25-ahci-disk-driver"><a class="anchor" href="#0-25-0-2026-12-12-phase-25-ahci-disk-driver">[0.25.0] - 2026-12-12 - Phase 25: AHCI disk driver</a></h2>
 <p>BooleOS can now use a SATA disk behind an AHCI controller. The release also adds the checks that a <code>stable</code> release has to pass, a new license for the code from this version on, and a longer roadmap.</p>
-<h3 id="added-9"><a class="anchor" href="#added-9">Added</a></h3>
+<h3 id="added-10"><a class="anchor" href="#added-10">Added</a></h3>
 <ul>
 <li><strong>AHCI (SATA) disk driver (Phase 25).</strong> <code>kernel/drivers/ahci.c</code>: finds the controller by PCI class, starts the first SATA port, reads IDENTIFY (LBA48 and size), and does <code>READ DMA EXT</code>/<code>WRITE DMA EXT</code> one sector at a time, polling, with interrupts off for the length of one command, static buffers only (so it works in Safe Mode and before the PMM/heap/scheduler), and every wait bounded with a port reset on failure. The HAL picks the backend: <code>block_init()</code> uses the IDE disk if there is one and the AHCI disk otherwise; <code>block_vmm_ready()</code> maps the controller's registers after <code>vmm_init()</code> (in <code>kmain</code> and in Safe Mode's own init). The same kernel now boots on QEMU's <code>-machine q35</code>. Details in <code>docs/ahci.md</code>. New case <code>ahci_disk</code> (AHCI-only boot, the selftest 34/34 and a persistence check on it, IDE preferred when both exist, <code>-machine q35</code>) and <code>safemode</code> now walks Safe Mode on an AHCI-only machine too.</li>
 <li><strong>Release gate for <code>stable</code>: <code>make test-stable</code>.</strong> It builds the release zip with the new <code>tools/make_release.sh</code> (ISO, blank disk, <code>README.txt</code> from <code>tools/release_readme.txt</code>) and runs every <code>make test</code> case against the zip's own ISO and disk (<code>BOOLEOS_TEST_ISO</code>, <code>TEST_DISK</code>), so Safe Mode, the previous-release GRUB entry, the selftest and the network cases test the artifact that gets published. Four new cases, marked <code>STAGE = "stable"</code> and skipped by plain <code>make test</code>: <code>zip_artifact</code> (zip content, blank disk, BIOS and UEFI entries, README command), <code>zip_uefi</code> (the ISO boots under OVMF), <code>stability</code> (300 boots, any one without the disk fails) and <code>release_checklist</code> (version, CHANGELOG, banner, <code>SECURITY.md</code>, <code>PROGRESS.md</code>, syscall table, <code>tools/prev</code>, docs links, English text, SPDX headers, clean tree; it also runs in the CI container, which has no git checkout).</li>
@@ -291,7 +306,7 @@ at the time.</p>
 <li><strong>New license from the 0.25.0 development builds on.</strong> Kernel, tools and user programs: GPL-3.0-or-later with a system call exception (a program that only uses the syscalls is not covered by the GPL, like the Linux syscall note). <code>user/lib/</code> (the libraries programs link against): LGPL-3.0-or-later. <code>sdk/</code> (the new-program template): MIT. Versions up to and including 0.24.2 were published under MIT and stay MIT. New files: <code>COPYING</code> (GPLv3), <code>COPYING.LESSER</code> (LGPLv3), <code>LICENSES/MIT.txt</code>, <code>LICENSES/LicenseRef-BooleOS-syscall-exception.txt</code>; <code>LICENSE</code> is now the overview. Every source file got an <code>SPDX-License-Identifier:</code> line (119 files); <code>README.md</code>, <code>CONTRIBUTING.md</code>, <code>docs/quickstart.md</code>, the release <code>README.txt</code> template and <code>CLAUDE.md</code> (new "License" section) follow, and <code>release_checklist</code> fails a source file without the line.</li>
 <li><code>Vm(ahci=True)</code> in the test driver puts the disk behind an ICH9 AHCI controller (<code>ahci="both"</code>: IDE plus a second AHCI disk).</li>
 </ul>
-<h3 id="changed-9"><a class="anchor" href="#changed-9">Changed</a></h3>
+<h3 id="changed-10"><a class="anchor" href="#changed-10">Changed</a></h3>
 <ul>
 <li><strong>Three branches instead of two.</strong> <code>nightly</code> takes everything, tested or not. New <code>current</code> takes only commits that passed <code>make test</code> and had a green CI run on <code>nightly</code>, fast-forwarded to that exact commit. <code>main</code> is renamed <code>stable</code> (the default branch): released versions only, every tag and zip comes out of it, and it only receives merges from <code>current</code>. Nothing was deleted, and the release tags are unchanged. <code>CLAUDE.md</code> (branch strategy, the release checklist, the push rule, the Safe Mode fallback note), <code>docs/setup.md</code> and <code>SECURITY.md</code> follow.</li>
 <li>CI runs <code>make test</code> on pushes to <code>nightly</code> and <code>current</code> and <code>make test-stable</code> on <code>stable</code> (<code>tools/ci_test.sh</code> takes <code>STAGE=stable</code>, installs <code>grub-efi-amd64-bin</code>, <code>ovmf</code>, <code>zip</code>, <code>unzip</code>; the job timeout is 60 minutes). The runs on <code>current</code> and <code>stable</code> confirm a promotion.</li>
@@ -300,13 +315,13 @@ at the time.</p>
 <li><code>tools/prev/</code> holds the v0.24.2 snapshot (kernel and ramfs built from the <code>v0.24.2</code> tag in a clean worktree), so the "previous release" GRUB entry of this version is v0.24.2.</li>
 <li><code>kernel/version.h</code> is <code>0.25.0</code>, phase 25.</li>
 </ul>
-<h3 id="fixed-9"><a class="anchor" href="#fixed-9">Fixed</a></h3>
+<h3 id="fixed-10"><a class="anchor" href="#fixed-10">Fixed</a></h3>
 <ul>
 <li><code>boot/linker.ld</code> still had Portuguese comments after 0.24.1 (found by <code>release_checklist</code> run on the <code>v0.24.2</code> tree); translated, and the header now says <code>i686-elf</code> instead of <code>x86_64-elf</code>.</li>
 </ul>
 <h2 id="0-24-2-2026-12-12-patch-known-bugs-of-0-24-0-fixed"><a class="anchor" href="#0-24-2-2026-12-12-patch-known-bugs-of-0-24-0-fixed">[0.24.2] - 2026-12-12 - Patch: known bugs of 0.24.0 fixed</a></h2>
 <p>The bugs left open in <code>docs/TODO.md</code> by 0.24.0, each reproduced or traced first, fixed at the cause, and covered by a <code>make test</code> case where a test can reach it.</p>
-<h3 id="fixed-10"><a class="anchor" href="#fixed-10">Fixed</a></h3>
+<h3 id="fixed-11"><a class="anchor" href="#fixed-11">Fixed</a></h3>
 <ul>
 <li><strong>ATA <code>probe()</code> reported "no disk" on about 1 boot in 100</strong> (<code>kernel/drivers/ata.c</code>). The failing boot's trace showed the cause: after the soft reset BSY clears at once, but the master still reads status <code>0x00</code> (good boots read <code>0x50</code>), and the IDENTIFY sent then is ignored, so all four slots came back empty. <code>probe()</code> now holds SRST for a real delay, waits 2 ms (one tick) after it, and polls the status for DRDY (up to 300 ms) before IDENTIFY; <code>ata_init()</code> scans again, up to 3 passes, if nothing answered. Measured: 1 failure in 120 boots before, 0 in 300 boots after (4 VMs in parallel). The <code>TEMP-DEBUG(ata-probe)</code> trace is removed, the <code>boot_flake</code> case no longer carries XFAIL, and <code>booted_vm()</code> and the <code>safemode</code> case no longer retry a boot without a disk. Details in <code>docs/filesystem.md</code>, "Disk detection".</li>
 <li><strong>A process killed inside an ATA command left the disk dead or woke the wrong process</strong> (<code>kernel/drivers/ata.c</code>, <code>kernel/process.c</code>). <code>process_exit()</code> now calls <code>ata_process_exited()</code>: it drops the process from the IRQ-waiter and gate-waiter bookkeeping, and if the process owned the gate it resets the channel and releases the gate. Before, the gate stayed held and every later disk access blocked for good, and a reused slot could be woken by an IRQ that was not for it. The new <code>ata_kill</code> case kills <code>selftest</code> 12 times, each inside a disk operation, and requires <code>ls</code> to work after every kill: it fails on the old kernel (the <code>ls</code> after the kill never returns) and passes now.</li>
@@ -314,25 +329,25 @@ at the time.</p>
 <li><strong>A child reserved by <code>SYS_EXEC_PIPE</code> stayed blocked for ever if its parent died first</strong> (<code>kernel/syscall.c</code>, <code>kernel/process.c</code>). <code>process_t.reserved_by</code> records the parent while the child is reserved; <code>reap_reserved_children()</code> reaps such children when the parent exits or is killed. The window is a few instructions long, so no harness case reaches it; this one is fixed by reading the code, not proven by a test (<code>docs/scheduler.md</code>).</li>
 <li><strong><code>elf_load()</code> leaked a frame when two <code>PT_LOAD</code> segments shared a page</strong> (<code>kernel/elf.c</code>): it allocated a new frame for every page of every segment and mapped it over the first one. A page already mapped is now reused. The host test (<code>tools/test_elf_load.c</code>) has a hand-built image with two segments on one page and counts live frames; it fails on the old loader and passes now. No program in the tree had such segments.</li>
 </ul>
-<h3 id="added-10"><a class="anchor" href="#added-10">Added</a></h3>
+<h3 id="added-11"><a class="anchor" href="#added-11">Added</a></h3>
 <ul>
 <li>Harness cases <code>ata_kill</code> and <code>elf_load</code> (12 cases in all). <code>elf_load</code> runs <code>make test-elf</code> into the harness's own build directory.</li>
 </ul>
-<h3 id="changed-10"><a class="anchor" href="#changed-10">Changed</a></h3>
+<h3 id="changed-11"><a class="anchor" href="#changed-11">Changed</a></h3>
 <ul>
 <li><code>kernel/version.h</code> is <code>0.24.2</code>; the phase stays 24. The README banner and <code>SECURITY.md</code> follow.</li>
 <li><code>tools/prev/</code> still holds the v0.24.1 snapshot, so the "previous release" GRUB entry of this version is v0.24.1.</li>
 <li><code>docs/TODO.md</code> keeps only the selftest hangs, which do not reproduce (0 in 280 runs since the idle-loop fix, and none in the <code>make test</code> runs after it), with the reason it was not fixed.</li>
 <li><code>PROGRESS.md</code>: the ATA probe debt is gone, and two architecture notes were added (state held across a blocking syscall has to be released by <code>process_exit()</code>; <code>probe()</code> waits for readiness).</li>
 </ul>
-<h3 id="changed-11"><a class="anchor" href="#changed-11">Changed</a></h3>
+<h3 id="changed-12"><a class="anchor" href="#changed-12">Changed</a></h3>
 <ul>
 <li><code>kernel/version.h</code> is <code>0.25.0-nightly</code>.</li>
 <li><code>tools/prev/</code> now holds the v0.24.1 snapshot (kernel + ramfs built from the <code>v0.24.1</code> tag in a clean worktree), so the "previous release" GRUB entry of the next version is v0.24.1.</li>
 </ul>
 <h2 id="0-24-1-2026-12-12-patch-audit-of-0-24-0-claude-md-in-english"><a class="anchor" href="#0-24-1-2026-12-12-patch-audit-of-0-24-0-claude-md-in-english">[0.24.1] - 2026-12-12 - Patch: audit of 0.24.0, CLAUDE.md in English</a></h2>
 <p>No kernel or userland behavior changed. This patch fixes documentation that 0.24.0 (and in two cases older releases) left out of date, and refreshes the previous-release snapshot.</p>
-<h3 id="changed-12"><a class="anchor" href="#changed-12">Changed</a></h3>
+<h3 id="changed-13"><a class="anchor" href="#changed-13">Changed</a></h3>
 <ul>
 <li>Development moved from Claude Code to Claude Duet, and the project is in transition to it. <code>PROGRESS.md</code> says so for the next session.</li>
 <li><code>tools/prev/</code> holds the v0.24.0 snapshot (kernel + ramfs built from the <code>v0.24.0</code> tag in a clean worktree), so the "previous release" GRUB entry of this version is v0.24.0. The 0.24.0 package had v0.23.0 there.</li>
@@ -340,7 +355,7 @@ at the time.</p>
 <li>Audit of the rest of the repository for Portuguese: <code>boot/linker.ld</code> (two comments) and <code>tools/readme.txt</code>, the <code>readme.txt</code> every blank disk starts with (it also listed only the commands of Phase 7, and now lists the current ones), are translated. Nothing else is left: the accented text that remains in <code>CHANGELOG.md</code> quotes the old Portuguese section names of <code>CLAUDE.md</code> in past entries, and <code>.claude/skills/de-ai-writing/</code> only uses accents in its examples.</li>
 <li><code>kernel/version.h</code> is <code>0.24.1</code>; the phase stays 24. The README banner follows.</li>
 </ul>
-<h3 id="fixed-11"><a class="anchor" href="#fixed-11">Fixed</a></h3>
+<h3 id="fixed-12"><a class="anchor" href="#fixed-12">Fixed</a></h3>
 <ul>
 <li><code>SECURITY.md</code> named <code>v0.21.0</code> as the supported version; it had not been updated since 0.21.0. It now says <code>v0.24.1</code>.</li>
 <li><code>README.md</code>: the build section did not list <code>make test</code>, <code>make test-fast</code> or <code>make run-net</code>, and the structure listing had no <code>.github/workflows/test.yml</code>, <code>tools/ci_test.sh</code> or <code>tools/prev/</code>. All added.</li>
@@ -349,7 +364,7 @@ at the time.</p>
 <li><code>docs/testing.md</code> said the CI workflow had not run on GitHub yet. It has run on every push to <code>nightly</code> since 0.24.0.</li>
 </ul>
 <h2 id="0-24-0-2026-12-12-phase-24-e1000-network-driver-and-ping"><a class="anchor" href="#0-24-0-2026-12-12-phase-24-e1000-network-driver-and-ping">[0.24.0] - 2026-12-12 - Phase 24: e1000 network driver and ping</a></h2>
-<h3 id="added-11"><a class="anchor" href="#added-11">Added</a></h3>
+<h3 id="added-12"><a class="anchor" href="#added-12">Added</a></h3>
 <ul>
 <li><strong>Networking: an Intel e1000 driver and a minimal IPv4 stack, enough to answer ping and to ping (Phase 24).</strong> Validated in QEMU by the <code>net_ping_out</code>, <code>net_ping_in</code> and <code>net_malformed</code> harness cases. Fixed addressing, QEMU's user-mode defaults: 10.0.2.15/24, gateway 10.0.2.2. Full description in <code>docs/network.md</code>.</li>
 <li><strong>Driver (24-A), <code>kernel/drivers/e1000.c/h</code>.</strong> Finds the 82540EM (<code>8086:100E</code>, from a table of accepted IDs), turns on Memory Space and Bus Master, maps its 128 KB register window uncached into the kernel, resets it with every interrupt masked, reads the MAC (from <code>RAL0</code>/<code>RAH0</code>, or the EEPROM through <code>EERD</code>), brings the link up and sets up 16-descriptor RX and TX rings in PMM pages. <code>e1000_send()</code> and <code>e1000_poll_rx()</code> move raw frames by polling. Every wait has a timeout, and an init failure releases what it took, PCI command register included, and lets the boot continue without network. The driver keeps 11 PMM pages (44 KB).</li>
@@ -367,7 +382,7 @@ at the time.</p>
 <li><code>tools/Makefile</code>: the <code>user</code> target passes <code>BUILD</code> down to <code>user/</code>, so the whole tree can be built elsewhere with <code>make BUILD=...</code>. <code>.gitignore</code> ignores <code>*.img</code> and <code>*.iso</code> (<code>tools/prev/ramfs.img</code> stays tracked).</li>
 <li>Documentation: <code>docs/network.md</code>; new sections in <code>docs/pci.md</code>, <code>docs/memory.md</code> (kernel mappings above 8 MB), <code>docs/scheduler.md</code> ("Idle loop"), <code>docs/filesystem.md</code> (the ATA timeout) and <code>docs/testing.md</code> (the harness). CLAUDE.md makes <code>make test</code> part of the Definition of Done.</li>
 </ul>
-<h3 id="changed-13"><a class="anchor" href="#changed-13">Changed</a></h3>
+<h3 id="changed-14"><a class="anchor" href="#changed-14">Changed</a></h3>
 <ul>
 <li>The network stack runs from the kmain idle loop (<code>net_service()</code> after <code>scheduler_run_once()</code>), which the timer never preempts into a process, so nothing in it is locked. A process in <code>SYS_PING</code> only posts a request into one state block and reads the result, under <code>irq_save()</code>/<code>irq_restore()</code>, sleeping one tick between reads. The e1000 IRQ stays masked.</li>
 <li><code>vmm_create_directory()</code> copies every kernel PDE present at that moment, not only PDE 0/1, so boot-time kernel mappings above 8 MB (the e1000 registers) reach every process. <code>process_fork()</code> skips PDEs without <code>VMM_USER</code>, and <code>vmm_map_user_page_flags()</code> refuses an address whose PDE is a kernel one.</li>
@@ -375,7 +390,7 @@ at the time.</p>
 <li><code>tools/prev/</code> now holds the v0.23.0 snapshot (kernel + ramfs built from the <code>v0.23.0</code> tag in a clean worktree), so the "previous release" GRUB entry of this version is v0.23.0.</li>
 <li><code>kernel/version.h</code> is <code>0.24.0</code>, phase <code>24</code> "e1000 network driver and ping"; the README banner, phase table and documentation list follow, and ROADMAP.md marks Phase 24 and 24-A to 24-C done.</li>
 </ul>
-<h3 id="fixed-12"><a class="anchor" href="#fixed-12">Fixed</a></h3>
+<h3 id="fixed-13"><a class="anchor" href="#fixed-13">Fixed</a></h3>
 <ul>
 <li>Idle loop lost wakeups (<code>kernel/main.c</code>, <code>kernel/scheduler.c</code>): it checked for nothing and halted with interrupts on, so a process woken by an IRQ between its block and the <code>hlt</code> (an ATA completion, nearly every time) waited for the next PIT tick, and the loop also halted after running one process while others were READY. Now it checks <code>scheduler_has_ready()</code> with interrupts off and runs <code>sti; hlt</code> as one asm statement only when nothing is READY. Headless selftest: ~120 s to ~7 s. The same check-then-<code>hlt</code> window is closed in the Safe Mode <code>read_key()</code>s, <code>keyboard_getchar()</code> and <code>timer_sleep()</code> (those could only add up to one tick of latency).</li>
 <li><code>kernel/drivers/ata.c</code>: <code>g_irq_fired</code> is now reset before <code>outb(REG_CMD)</code> for read, write and flush (it was reset after, for read and flush), so a completion IRQ raised right after the command is written can no longer be erased and leave <code>ata_wait_irq()</code> blocked for good. <code>ata_wait_irq()</code> uses <code>irq_save()</code>/<code>irq_restore()</code> instead of a bare <code>cli</code>/<code>sti</code>.</li>
@@ -389,7 +404,7 @@ at the time.</p>
 <li>The older problems listed in <code>docs/TODO.md</code> are still open: selftest hangs seen only before the idle-loop fix (none since, in 280 runs), a stale ATA waiter after a process is killed mid-command, a reserved child that stays blocked if its parent dies first, a possible <code>elf_load()</code> frame leak, and 44 bytes of kernel heap lost when <code>selftest</code> is killed during "file create".</li>
 </ul>
 <h2 id="0-23-0-2026-10-02-phase-23-process-memory-release"><a class="anchor" href="#0-23-0-2026-10-02-phase-23-process-memory-release">[0.23.0] - 2026-10-02 - Phase 23: process memory release</a></h2>
-<h3 id="added-12"><a class="anchor" href="#added-12">Added</a></h3>
+<h3 id="added-13"><a class="anchor" href="#added-13">Added</a></h3>
 <ul>
 <li><strong>A process's page directory and page tables are freed when it exits (Phase 23-B).</strong> Until now <code>process_exit()</code> released the user data pages (since Phase 21) but kept the page directory and every per-process page table, 3 to 4 pages per process, so each <code>run</code>, <code>fork()</code> and <code>exec()</code> that ended took memory out of the pool for good. The new <code>vmm_destroy_directory()</code> in <code>kernel/memory/vmm.c</code> does the whole teardown in one interrupt-off section:
   1. If the directory being freed is the one loaded in CR3, it loads the kernel directory first. That directory has the same PDE 0 and 1 (the identity map of 0–8 MB), so a process that is exiting itself keeps running on its static kernel stack until <code>scheduler_yield()</code>, and only loses its user mapping.
@@ -402,7 +417,7 @@ at the time.</p>
 <li><code>pmm_free_page()</code> of a page that is not allocated (already free, or out of range) prints <code>pmm: ERROR free of a page that is not allocated (double free?): 0x...</code> on the serial port. It used to return without a word. Nothing else changes in that case.</li>
 <li>Documentation: "Freeing a process's address space" and "Double frees" in <code>docs/memory.md</code>, "Exit and the CR3 in use" in <code>docs/scheduler.md</code>, tests 33 and 34 in <code>docs/testing.md</code>.</li>
 </ul>
-<h3 id="changed-14"><a class="anchor" href="#changed-14">Changed</a></h3>
+<h3 id="changed-15"><a class="anchor" href="#changed-15">Changed</a></h3>
 <ul>
 <li><code>fork()</code> and <code>exec()</code> failure paths (ELF load, user stack, no free slot) free the half-built directory, its page tables and the pages already mapped. They leaked them before.</li>
 <li><code>sys_kill()</code> of the caller's own pid now leaves the CPU like <code>sys_exit()</code>. It used to return to user mode, which only worked because the directory leaked.</li>
@@ -416,7 +431,7 @@ at the time.</p>
 <li>Four older problems are recorded in <code>docs/TODO.md</code> and not fixed. The first, seen while validating this release: after killing <code>selftest</code> with Ctrl+C during its "file create" test, the kernel heap shrank by 44 bytes (229344 B to 229300 B) and stayed there; the cause is not known. The other three were found while doing this work: a process killed mid ATA command leaves a stale waiter pointer in <code>kernel/drivers/ata.c</code> (it can wake the wrong process if the slot is reused, and the ATA gate is never released if the process held it); a child reserved by <code>fork()</code> or <code>SYS_EXEC_PIPE</code> stays blocked forever if its parent is killed before making it ready; <code>elf_load()</code> would leak a frame if two segments of a program shared a page, which no program in the tree does.</li>
 </ul>
 <h2 id="0-22-1-2026-10-02-patch-console-output-race-fixed"><a class="anchor" href="#0-22-1-2026-10-02-patch-console-output-race-fixed">[0.22.1] - 2026-10-02 - Patch: console output race fixed</a></h2>
-<h3 id="fixed-13"><a class="anchor" href="#fixed-13">Fixed</a></h3>
+<h3 id="fixed-14"><a class="anchor" href="#fixed-14">Fixed</a></h3>
 <ul>
 <li><strong>Console output race, found while validating Phase 22.</strong> Typing at the shell while a background <code>run</code> program kept printing corrupted the screen: characters lost or doubled, a command's name scrambled, and in the worst case what looked like a command running again by itself.</li>
 <li>Cause: <code>vga_putchar()</code>, <code>vga_clear()</code> and <code>vga_set_cursor()</code> in <code>kernel/drivers/vga.c</code> read and wrote <code>term_col</code>, <code>term_row</code> and the VGA buffer with nothing stopping a preemption. Any process reaches them through <code>SYS_WRITE</code> (the shell's key echo included), <code>SYS_CLEAR</code> and <code>SYS_GOTOXY</code>. A timer tick landing mid-write left that shared state half-updated for whichever process ran next. A tick inside the roughly 2000-cell copy loop of <code>vga_scroll()</code> could tear a whole scroll, duplicating or dropping a line; that was the "command ran again by itself" symptom.</li>
@@ -424,25 +439,25 @@ at the time.</p>
 <li>Fix: the whole body of each of the three functions now runs between <code>irq_save()</code> and <code>irq_restore()</code>, the same pattern <code>fat16.c</code> uses. That is safe here because nothing in <code>vga.c</code> waits on an IRQ, unlike disk I/O.</li>
 <li>Not changed: two processes that print at the same time still interleave their output line by line, and the echo of what you type mixes with another process's output. That is how a shared terminal behaves. The FAT16 buffers held across blocking disk writes (lock planned for Phase 29) are a separate problem and were not touched.</li>
 </ul>
-<h3 id="added-13"><a class="anchor" href="#added-13">Added</a></h3>
+<h3 id="added-14"><a class="anchor" href="#added-14">Added</a></h3>
 <ul>
 <li>selftest test 32 (32 tests in total, was 31): four children and the parent each write about 4000 bytes at once, which forces the race above. No syscall reads the screen back, so the test checks what it can: every child is reaped and an unrelated syscall still behaves normally afterwards.</li>
 <li>A manual test in <code>docs/testing.md</code>: type a command while <code>run selftest</code> is still printing and check by eye that no line is duplicated or lost and no command runs twice.</li>
 </ul>
-<h3 id="changed-15"><a class="anchor" href="#changed-15">Changed</a></h3>
+<h3 id="changed-16"><a class="anchor" href="#changed-16">Changed</a></h3>
 <ul>
 <li><code>kernel/version.h</code> bumped to <code>0.22.1</code> (PATCH: no new phase, <code>BOOLEOS_PHASE</code> stays <code>22</code>); the README banner follows.</li>
 <li><code>docs/hal.md</code> and <code>PROGRESS.md</code> describe the interrupt-off section in <code>vga.c</code>; the known issue about typing while a program prints is gone from <code>docs/TODO.md</code>.</li>
 </ul>
 <h2 id="0-22-0-2026-09-28-phase-22-unlink-rmdir"><a class="anchor" href="#0-22-0-2026-09-28-phase-22-unlink-rmdir">[0.22.0] - 2026-09-28 - Phase 22: unlink()/rmdir()</a></h2>
-<h3 id="added-14"><a class="anchor" href="#added-14">Added</a></h3>
+<h3 id="added-15"><a class="anchor" href="#added-15">Added</a></h3>
 <ul>
 <li><strong><code>unlink()</code>/<code>rmdir()</code> (Phase 22).</strong> <code>fat16_unlink()</code>/<code>fat16_rmdir()</code> mark the dirent <code>0xE5</code> and free the cluster chain in every FAT copy, dirent first and then the FAT (a crash between the two loses space, never leaves a live entry pointing at freed clusters). <code>rmdir</code> refuses a non-empty directory (not recursive) and both refuse a file open in any live process or a directory that is any process's cwd, checked through a <code>fat16_busy_fn</code> callback so <code>fat16.c</code> stays free of process knowledge. <code>SYS_UNLINK</code> (35) and <code>SYS_RMDIR</code> (36); libnos wrappers <code>nos_unlink()</code>/<code>nos_rmdir()</code>. Freeing and allocating FAT clusters now run with interrupts off (disk I/O can't: <code>ata_wait_irq()</code> blocks on the IRQ with interrupts on).</li>
 <li>selftest tests 25–31 (31 total, was 24): <code>unlink()</code> of a file and a second <code>unlink()</code> failing, <code>unlink()</code> refusing an open file then succeeding after close, <code>rmdir()</code> of an empty directory and a second <code>rmdir()</code> failing, <code>rmdir()</code> refusing a non-empty directory then succeeding once emptied, <code>unlink()</code>/<code>rmdir()</code> refusing the wrong kind and the root/<code>.</code>/<code>..</code>, <code>rmdir()</code> refusing a directory that is a live process's cwd (its own included), and a counted cleanup that deletes every file and directory the suite created. The old <code>[INFO]</code> note about files left on disk is gone.</li>
 <li>Documentation for the phase: a "Deleting files and directories" section in <code>docs/filesystem.md</code> (the delete steps, why the dirent is written before the FAT, the in-use checks, and the directory-sector race left open as Phase 29 debt, with a reproduced case: two <code>run selftest</code> at once can fail cleanup, though shared test names and the cwd refusal can cause that on their own, so it isn't proof of the race by itself); <code>docs/syscalls.md</code> rows 35/36; <code>docs/sdk.md</code> lists the new wrappers.</li>
 <li><code>SECURITY.md</code> (repository root, the file GitHub's Security tab shows): supported versions (only the latest tag, <code>v0.21.0</code> at the time), how to report a vulnerability (email <code>theshannondev@gmail.com</code>, best effort, no SLA, no bounty, receipt of the report is confirmed), and a "Phase 21: Copy-on-write fork() hardening" section (per-page reference count, <code>user_kptr_write()</code> breaking copy-on-write before kernel writes, <code>CR0.WP</code>, known limits). The Phase 14 and Phase 19 material stays in <code>docs/security.md</code> and is linked, not copied.</li>
 </ul>
-<h3 id="changed-16"><a class="anchor" href="#changed-16">Changed</a></h3>
+<h3 id="changed-17"><a class="anchor" href="#changed-17">Changed</a></h3>
 <ul>
 <li><code>sys_kill()</code> now closes the killed process's fds and pipe ends before <code>process_exit()</code> (only <code>sys_exit()</code> did before), so <code>unlink()</code> no longer refuses a file forever just because the process that had it open was killed rather than exited.</li>
 <li>Two known issues found while validating this phase, recorded and not fixed: two concurrent <code>run selftest</code> can fail the cleanup test (30/31, cause not isolated, see <code>docs/filesystem.md</code>); typing at the shell while a <code>run</code> program is still printing garbles the input (lost/doubled characters, a command re-running by itself — <code>run</code> doesn't wait for the program, so the shell's line reading and the program's output run at once), recorded in <code>docs/TODO.md</code>.</li>
@@ -452,7 +467,7 @@ at the time.</p>
 <li><code>tools/prev/</code> now holds the v0.21.0 snapshot (kernel + ramfs built from the <code>v0.21.0</code> tag in a clean worktree), so the "previous release" GRUB entry of this version is v0.21.0.</li>
 </ul>
 <h2 id="0-21-0-2026-09-27-phase-21-copy-on-write-fork"><a class="anchor" href="#0-21-0-2026-09-27-phase-21-copy-on-write-fork">[0.21.0] - 2026-09-27 - Phase 21: Copy-on-write fork()</a></h2>
-<h3 id="added-15"><a class="anchor" href="#added-15">Added</a></h3>
+<h3 id="added-16"><a class="anchor" href="#added-16">Added</a></h3>
 <ul>
 <li><strong>Copy-on-write <code>fork()</code> (Phase 21).</strong> <code>process_fork()</code> no longer copies the parent's pages. Each user page is mapped into the child at the same physical frame, a writable page becomes read-only with the new <code>VMM_COW</code> PTE bit (bit 9, one of the bits the CPU leaves to the OS) in both processes, and the frame's reference count goes up by one. The parent's TLB entry is flushed with <code>invlpg</code> right after its PTE changes. The whole pass runs with interrupts off. A page that was already read-only without <code>VMM_COW</code> stays read-only in both, and a write to it is still a genuine fault.</li>
 <li>Per-page reference count in the PMM (<code>pmm_refcount[]</code>, a <code>uint16_t</code> per page, 4 KB in <code>.bss</code>; <code>PROCESS_MAX</code> is 16, and a compile-time check fails the build if it ever reaches the type's limit). Every allocation starts at 1; <code>pmm_page_ref()</code> adds one, and <code>pmm_free_page()</code> now drops one and returns the page to the pool only at 0. A page mapped with no count (reserved with <code>pmm_mark_used()</code>) counts as having one owner, so sharing it can never make it look free. Allocation, reference and free run with interrupts off.</li>
@@ -466,7 +481,7 @@ at the time.</p>
 <li>GitHub issue templates in <code>.github/ISSUE_TEMPLATE/</code> (bug report, feature request, boot/compatibility report).</li>
 <li><code>CONTRIBUTING.md</code>: contribution guide with the pull request policy. PRs must be AI-generated, and the commit must prove it with a <code>Co-Authored-By</code> trailer naming the AI tool (Claude Code adds it automatically); PRs without the trailer are closed, and code that reads as hand-written despite it is sent back to be redone. It also lists what to read before opening a PR (<code>CLAUDE.md</code>, <code>ROADMAP.md</code>), the local build-and-boot expectation, and what kinds of contributions are welcome.</li>
 </ul>
-<h3 id="changed-17"><a class="anchor" href="#changed-17">Changed</a></h3>
+<h3 id="changed-18"><a class="anchor" href="#changed-18">Changed</a></h3>
 <ul>
 <li><code>process_exit()</code> now drops the exiting process's reference to each of its user pages, so a page is freed when no process maps it any more (the data-page part of ROADMAP 23-A/23-C, pulled into Phase 21). The page directory and page tables are still leaked (23-B). The release, clearing <code>cr3</code> and marking the slot unused happen in one interrupt-off section, and a slot claimed by <code>fork()</code>/spawn starts with <code>cr3 = 0</code>, so killing a half-built process never walks the previous occupant's directory.</li>
 <li>CR0.WP is set together with paging, so a ring-0 write through a read-only user PTE faults (and is resolved if it is copy-on-write) instead of writing into the shared frame.</li>
@@ -476,20 +491,20 @@ at the time.</p>
 <li>ROADMAP.md: Phase 21 is marked closed; the data-page parts of 23-A and 23-C are marked done in Phase 21's work.</li>
 <li><code>kernel/version.h</code> bumped to <code>0.21.0</code>, phase <code>21</code> "Copy-on-write fork()".</li>
 </ul>
-<h3 id="fixed-14"><a class="anchor" href="#fixed-14">Fixed</a></h3>
+<h3 id="fixed-15"><a class="anchor" href="#fixed-15">Fixed</a></h3>
 <ul>
 <li><code>make test-elf</code> failed on whichever program it loaded last once <code>selftest.elf</code> grew (its new page-aligned test buffers): <code>tools/test_elf_load.c</code> never unmapped the pages and image buffers of earlier loads, and its thousands of fuzzing loads ran the host out of 32-bit <code>mmap</code> space. Each load is now released before the next one. The kernel's ELF loader was not involved.</li>
 <li><code>CONTRIBUTING.md</code>: removed a reference to a component (<code>cathode_host</code>, SDL2) that does not exist in the BooleOS kernel.</li>
 <li>Repository links in <code>README.md</code>, <code>docs/quickstart.md</code> and <code>docs/setup.md</code> (releases page, source link, <code>git clone</code> URL) now point to <code>github.com/BooleSystems/BooleOS</code>; they still had the pre-relocation path.</li>
 </ul>
 <h2 id="0-20-1-2026-09-25-patch-the-debug-boot-argument-works-booleos-rename-and-repository-move"><a class="anchor" href="#0-20-1-2026-09-25-patch-the-debug-boot-argument-works-booleos-rename-and-repository-move">[0.20.1] - 2026-09-25 - Patch: the <code>debug</code> boot argument works; BooleOS rename and repository move</a></h2>
-<h3 id="added-16"><a class="anchor" href="#added-16">Added</a></h3>
+<h3 id="added-17"><a class="anchor" href="#added-17">Added</a></h3>
 <ul>
 <li>ROADMAP.md: new sub-phase 26-E (canonical <code>input_event_t</code> unifying PS/2 and USB HID input), closing Phase 26.</li>
 <li>Release tags for every version in this changelog: <code>v0.2.0</code> through <code>v0.16.0</code> were created retroactively (annotated, at the commit that closed each version, with the original commit date), joining the existing <code>v0.0.1</code>, <code>v0.1.0</code> and <code>v0.17.0</code>–<code>v0.20.0</code>. All 26 tags <code>v0.0.1</code>–<code>v0.20.0</code> now exist.</li>
 <li>Retroactive release packages for <code>v0.0.1</code>–<code>v0.20.0</code>, each built from a clean checkout of its tag: the bootable ISO (named as the build produced it, <code>nullos.iso</code>), a blank FAT16 <code>disk.img</code> for the versions that have one (0.10.0 and later), a per-version <code>README.txt</code> that describes what that specific ISO does and how to run it in QEMU, the original docs of that version untouched, and an English translation of the docs of the Portuguese-language versions (0.0.1–0.10.0).</li>
 </ul>
-<h3 id="changed-18"><a class="anchor" href="#changed-18">Changed</a></h3>
+<h3 id="changed-19"><a class="anchor" href="#changed-19">Changed</a></h3>
 <ul>
 <li><strong>Project renamed from NullOS to BooleOS.</strong> The old name was too generic and already saturated on GitHub (several unrelated projects called "NullOS"). The new name references George Boole and Boolean algebra, the mathematical basis of every digital circuit.</li>
 <li>Prose and UI text (boot banner, ASCII logo, <code>fetch</code>, GRUB entries, README, ROADMAP, <code>docs/*.md</code>, <code>CLAUDE.md</code>) now say "BooleOS".</li>
@@ -502,7 +517,7 @@ at the time.</p>
 <li><code>.gitignore</code> gains <code>*.log</code> (serial logs captured by hand with <code>make run ... | tee boot_serial.log</code> shouldn't be tracked — see Removed).</li>
 <li><code>kernel/version.h</code> bumped to <code>0.20.1</code> (PATCH: no new phase, only the <code>debug</code> boot argument fix below); the README banner follows.</li>
 </ul>
-<h3 id="fixed-15"><a class="anchor" href="#fixed-15">Fixed</a></h3>
+<h3 id="fixed-16"><a class="anchor" href="#fixed-16">Fixed</a></h3>
 <ul>
 <li><strong>The <code>debug</code> boot argument of the "serial debug mode" GRUB entry did nothing.</strong> GRUB passed it and the kernel could read the command line, but no code ever looked for it, so that entry booted exactly like the default one. <code>hal_boot_init()</code> now sets a global flag, <code>g_debug_boot</code>, when the word <code>debug</code> is on the command line. While it is set, <code>kmain</code> writes extra <code>[DEBUG]</code> detail to the serial port only (nothing changes on screen): the command line and the bootloader's memory map region by region, the boot configuration values that decide Safe Mode (<code>fail_count</code>, threshold, <code>safemode</code> flag, pending crash), and one line per boot step (ATA, boot config, PMM, paging, heap, scheduler, FAT16, PCI, ramfs/shell) with the PIT tick count. No new subsystem, no allocation. Without the argument the boot output is unchanged. Docs: <code>docs/setup.md</code> ("Debug via serial"), <code>docs/quickstart.md</code>, <code>docs/safemode.md</code>.</li>
 </ul>
@@ -513,7 +528,7 @@ at the time.</p>
 <li>A stray <code>Untagged</code> tag (left over from a draft release) that did not correspond to any version.</li>
 </ul>
 <h2 id="0-20-0-2026-09-20-phase-20-crash-handler-leads-into-safe-mode"><a class="anchor" href="#0-20-0-2026-09-20-phase-20-crash-handler-leads-into-safe-mode">[0.20.0] - 2026-09-20 - Phase 20: Crash handler leads into Safe Mode</a></h2>
-<h3 id="added-17"><a class="anchor" href="#added-17">Added</a></h3>
+<h3 id="added-18"><a class="anchor" href="#added-18">Added</a></h3>
 <ul>
 <li><strong>A crash restarts into Safe Mode.</strong> An unhandled CPU exception used to end in
   a red screen and a <code>hlt</code> loop; now <code>exception_handler()</code> saves a crash record in
@@ -549,7 +564,7 @@ at the time.</p>
   phase's testing and later found to have been committed by mistake (removed
   in 0.20.1).</li>
 </ul>
-<h3 id="changed-19"><a class="anchor" href="#changed-19">Changed</a></h3>
+<h3 id="changed-20"><a class="anchor" href="#changed-20">Changed</a></h3>
 <ul>
 <li><strong>Roadmap renumbered:</strong> the crash-handler phase took number 20, so every
   planned phase after it moved up by one (copy-on-write <code>fork()</code> is now 21,
@@ -564,7 +579,7 @@ at the time.</p>
   <code>docs/setup.md</code> (<code>make run-reboot-test</code> for the crash test) and the README.</li>
 </ul>
 <h2 id="0-19-0-2026-09-20-phase-19-sdk-app-development-experience"><a class="anchor" href="#0-19-0-2026-09-20-phase-19-sdk-app-development-experience">[0.19.0] - 2026-09-20 - Phase 19: SDK / app-development experience</a></h2>
-<h3 id="added-18"><a class="anchor" href="#added-18">Added</a></h3>
+<h3 id="added-19"><a class="anchor" href="#added-19">Added</a></h3>
 <ul>
 <li><strong><code>exec()</code> runs programs from FAT16</strong>, not only from the ramfs baked into the
   ISO. The program is found with <code>vfs_open()</code> — the lookup every file open
@@ -592,7 +607,7 @@ at the time.</p>
   154 new lines in <code>user/selftest.c</code> — 21 tests total.</li>
 <li><code>docs/quickstart.md</code> (124 new lines) and <code>docs/sdk.md</code> (103 new lines).</li>
 </ul>
-<h3 id="changed-20"><a class="anchor" href="#changed-20">Changed</a></h3>
+<h3 id="changed-21"><a class="anchor" href="#changed-21">Changed</a></h3>
 <ul>
 <li><code>elf_load()</code> (<code>kernel/elf.c</code>/<code>elf.h</code>) takes the file size and no longer trusts
   the image: the program header table and every segment's file data are
@@ -655,7 +670,7 @@ at the time.</p>
   explains how to switch to the <code>nightly</code> branch to build the development
   version.</li>
 </ul>
-<h3 id="fixed-16"><a class="anchor" href="#fixed-16">Fixed</a></h3>
+<h3 id="fixed-17"><a class="anchor" href="#fixed-17">Fixed</a></h3>
 <ul>
 <li>A kernel page fault (<code>#PF</code> inside <code>vmm_get_user_phys_from_dir</code>) when the heap
   had to grow after a process existed. <code>heap_expand()</code> mapped <code>heap_end</code> — an
@@ -670,7 +685,7 @@ at the time.</p>
   <code>user/</code> first.</li>
 </ul>
 <h2 id="0-18-0-phase-18-safety-portability-foundation-hal-msg-id-safe-mode"><a class="anchor" href="#0-18-0-phase-18-safety-portability-foundation-hal-msg-id-safe-mode">[0.18.0] - Phase 18: Safety/portability foundation (HAL, msg(ID), Safe Mode)</a></h2>
-<h3 id="added-19"><a class="anchor" href="#added-19">Added</a></h3>
+<h3 id="added-20"><a class="anchor" href="#added-20">Added</a></h3>
 <ul>
 <li><strong>Hardware abstraction layer</strong> (<code>kernel/hal.h</code>, <code>kernel/hal.c</code>,
   <code>docs/hal.md</code>): an arch-neutral interface over the existing drivers, as thin
@@ -719,7 +734,7 @@ at the time.</p>
     the current build there (run by hand after tagging a release, never
     automatically). <code>tools/prev/</code> holds the v0.17.1 build.</li>
 </ul>
-<h3 id="changed-21"><a class="anchor" href="#changed-21">Changed</a></h3>
+<h3 id="changed-22"><a class="anchor" href="#changed-22">Changed</a></h3>
 <ul>
 <li>Everything outside the drivers goes through the HAL: <code>kmain</code>, <code>syscall.c</code>,
   <code>process.c</code>, <code>scheduler.c</code>, <code>exec.c</code>, <code>power.c</code>, <code>memory/{pmm,vmm,heap}.c</code>,
@@ -747,7 +762,7 @@ at the time.</p>
   cannot save (Ctrl+S reports the misleading "saved (no disk)").</li>
 <li><code>kernel/version.h</code>: <code>0.18.0</code>, phase <code>18</code>, "Safety/portability foundation".</li>
 </ul>
-<h3 id="fixed-17"><a class="anchor" href="#fixed-17">Fixed</a></h3>
+<h3 id="fixed-18"><a class="anchor" href="#fixed-18">Fixed</a></h3>
 <ul>
 <li><code>pmm_free_pages()</code> over-reported by the total page count since Phase 2:
   <code>pmm_used</code> started at 0 while the bitmap started all-used, so releasing a
@@ -756,18 +771,18 @@ at the time.</p>
   (4096 KB), the real figure.</li>
 </ul>
 <h2 id="0-17-1-documentation-patch-v0-17-0-closing-gaps-roadmap-restructuring"><a class="anchor" href="#0-17-1-documentation-patch-v0-17-0-closing-gaps-roadmap-restructuring">[0.17.1] - Documentation patch: v0.17.0 closing gaps + ROADMAP restructuring</a></h2>
-<h3 id="fixed-18"><a class="anchor" href="#fixed-18">Fixed</a></h3>
+<h3 id="fixed-19"><a class="anchor" href="#fixed-19">Fixed</a></h3>
 <ul>
 <li>README.md/PROGRESS.md: "For planned Phases 17–31" corrected to "17–30" (ROADMAP was restructured to end at Phase 30, the DOOM port, with v1.0.0 closing right after it).</li>
 <li>README.md: <code>make run</code> documented as keeping <code>-no-reboot</code>; the new <code>make run-reboot-test</code>/<code>make inject</code> targets from <code>[0.17.0]</code> documented in the "Build and run" section.</li>
 <li>docs/testing.md: expected selftest output block updated to the real 18/18-test output introduced in <code>[0.17.0]</code> (it still showed the old 13/13 block).</li>
 </ul>
-<h3 id="changed-22"><a class="anchor" href="#changed-22">Changed</a></h3>
+<h3 id="changed-23"><a class="anchor" href="#changed-23">Changed</a></h3>
 <ul>
 <li>PROGRESS.md: noted the permanent "NullOS vX.Y.Z (anterior)" GRUB fallback entry CLAUDE.md requires at every merge into <code>main</code> was never actually implemented for the <code>v0.16.0</code>/<code>v0.17.0</code> merges, and is owed to ROADMAP's Phase 18-B.</li>
 </ul>
 <h2 id="0-17-0-phase-17-cleanup-a-audit-fixes-libnos-shell-tools-test-build-infrastructure"><a class="anchor" href="#0-17-0-phase-17-cleanup-a-audit-fixes-libnos-shell-tools-test-build-infrastructure">[0.17.0] - Phase 17: Cleanup A (audit fixes, libnos/shell tools, test/build infrastructure)</a></h2>
-<h3 id="added-20"><a class="anchor" href="#added-20">Added</a></h3>
+<h3 id="added-21"><a class="anchor" href="#added-21">Added</a></h3>
 <ul>
 <li><strong>Power management</strong> (<code>kernel/power.c/h</code>): <code>power_reboot()</code> pulses the 8042 controller (<code>0xFE</code> → port <code>0x64</code>) after draining its input buffer, printing a failure message if the machine is still running afterward; <code>power_shutdown()</code> finds the PIIX4 power-management function (8086:7113) via <code>pci_find_device()</code> and writes SLP_EN/SLP_TYP=0 to its <code>PM1a_CNT</code> I/O register (ACPI S5, works under QEMU). <code>SYS_REBOOT (31)</code>/<code>SYS_SHUTDOWN (32)</code> and shell <code>reboot</code>/<code>shutdown</code> commands.</li>
 <li><code>pci_find_device(vendor, device, &amp;bus, &amp;dev, &amp;fn)</code> and <code>SYS_PCI_FIND (33)</code> / <code>nos_pci_find()</code>, so <code>selftest</code> can check for a specific device (Intel 440FX, 8086:1237) instead of only "found ≥ 1"; noted as expected to break once Phase 24 moves QEMU to <code>-machine q35</code>. PCI BAR reads are now per header type (type 0: 6 BARs, type 1 bridge: 2, type 2 CardBus: 1).</li>
@@ -779,7 +794,7 @@ at the time.</p>
 <li><code>docs/TODO.md</code>: a running stub file for documentation owed but not yet written, to be emptied at each version's polish (per the new CLAUDE.md "Definition of Done" convention).</li>
 <li><code>user/selftest.c</code>: 6 more tests (18 total) — <code>SYS_WRITE</code> accumulating past 128 bytes across a cluster boundary, the 440FX PCI check, a real two-process pipeline (<code>fork()</code> + <code>SYS_EXEC_PIPE</code> cat), <code>waitpid</code> correctness across 3 concurrently-exiting children, and 3-level-deep <code>mkdir</code>/<code>cd</code>/<code>pwd</code>.</li>
 </ul>
-<h3 id="fixed-19"><a class="anchor" href="#fixed-19">Fixed</a></h3>
+<h3 id="fixed-20"><a class="anchor" href="#fixed-20">Fixed</a></h3>
 <ul>
 <li><strong><code>vmm_map_page()</code>/<code>vmm_map_user_page()</code> used to return <code>void</code>, silently swallowing an out-of-range address or an exhausted page-table pool.</strong> They now return <code>int</code> (0 success, <code>VMM_ERR_RANGE</code>/<code>VMM_ERR_NOMEM</code>); every caller (<code>heap_expand()</code>, <code>exec()</code>'s user-stack loop, <code>elf_load()</code>, <code>process_fork()</code>) checks the result, and the three <code>vmm_map_user_page</code> call sites now free the physical page they'd already allocated instead of leaking it on failure.</li>
 <li><code>vmm_map_user_page()</code> now rejects <code>virt &lt; 0x800000</code>: the first 8 MB is the kernel identity map shared by every process's page directory, so a user mapping there would have altered it for every process.</li>
@@ -798,12 +813,12 @@ at the time.</p>
 <li><code>tools/run_qemu.sh</code>, the older standalone script that booted the ISO without attaching the disk, was removed in favor of <code>cd tools &amp;&amp; make run</code>; <code>tools/setup_env.sh</code>'s printed next-steps updated to match.</li>
 <li><code>-no-reboot</code> was removed from the base <code>QEMU_FLAGS</code> (kept only in the new <code>QEMU_FLAGS_RUN</code> used by <code>run</code>/<code>debug</code>) so <code>run-reboot-test</code> can omit it.</li>
 </ul>
-<h3 id="changed-23"><a class="anchor" href="#changed-23">Changed</a></h3>
+<h3 id="changed-24"><a class="anchor" href="#changed-24">Changed</a></h3>
 <ul>
 <li><code>docs/setup.md</code>/<code>docs/kernel.md</code>/<code>docs/pipes.md</code>/<code>docs/filesystem.md</code>/<code>docs/scheduler.md</code>/<code>docs/syscalls.md</code>/<code>docs/shell.md</code>/<code>docs/testing.md</code>/<code>docs/pci.md</code>/<code>docs/memory.md</code> all updated for the above; <code>PROGRESS.md</code> reorganized/condensed per its own &gt;200-300-line maintenance rule (closed-phase detail moved out into one line each, referring to CHANGELOG.md/README.md).</li>
 </ul>
 <h2 id="0-16-0-phase-16-pipes-and-real-waitpid"><a class="anchor" href="#0-16-0-phase-16-pipes-and-real-waitpid">[0.16.0] - Phase 16: pipes and real waitpid</a></h2>
-<h3 id="added-21"><a class="anchor" href="#added-21">Added</a></h3>
+<h3 id="added-22"><a class="anchor" href="#added-22">Added</a></h3>
 <ul>
 <li><strong>Inter-process pipes</strong> (<code>kernel/pipe.c/h</code>): a fixed static pool, <code>pipe_table[PIPE_MAX]</code> (<code>PIPE_MAX=8</code>, <code>PIPE_BUF_SIZE=512</code> bytes each), never <code>kmalloc()</code>'d — following the same fixed-array style as <code>process_table</code>/<code>g_gate_waiters</code>, and deliberately avoiding a second unreclaimed heap allocation on top of the known <code>process_exit()</code> leak. Single reader/single writer per pipe, mirroring <code>ata.c</code>'s <code>g_irq_waiter</code> precedent.</li>
 <li><code>vfs_fd_t</code> gains two backend tags, <code>VFS_PIPE_READ</code>/<code>VFS_PIPE_WRITE</code>, and a new <code>vfs_dup()</code> that bumps a pipe's refcount on duplication (<code>fork()</code>, <code>SYS_EXEC_PIPE</code>) — needed because a raw struct copy without it would let one holder's <code>close()</code> drop the pipe's refcount below the number of copies still genuinely open.</li>
@@ -816,12 +831,12 @@ at the time.</p>
 <li><code>docs/pipes.md</code>: new file with the full pipe design (storage, blocking protocol, refcounting/EOF, <code>SYS_EXEC_PIPE</code>, manual test).</li>
 <li><code>user/cat.c</code>: minimal pipe sink, added specifically to have a real second endpoint to test <code>forktest | cat</code> against (existing builtins like <code>ps</code>/<code>echo</code> bypass fd 1 entirely).</li>
 </ul>
-<h3 id="fixed-20"><a class="anchor" href="#fixed-20">Fixed</a></h3>
+<h3 id="fixed-21"><a class="anchor" href="#fixed-21">Fixed</a></h3>
 <ul>
 <li><strong><code>kernel/keyboard.c</code> had no Shift handling at all</strong> — found because it blocked typing <code>cmd1 | cmd2</code> in the shell (<code>Shift+\</code> never produced <code>|</code>, <code>Shift+5</code> never produced <code>%</code>). There was no shifted scancode table and no Shift press/release tracking (only <code>ctrl_pressed</code> existed); every character came from the single unshifted <code>scancode_map</code>. Fixed by tracking Shift (<code>0x2A</code>/<code>0x36</code> press, <code>0xAA</code>/<code>0xB6</code> release) and adding a second, index-matched <code>scancode_map_shift</code> table. The raw-scancode path used by <code>user/edit.c</code>'s own <code>sc_map</code> table has the identical gap and was deliberately left unfixed (out of scope — see below).</li>
 <li><code>sys_exit()</code>'s fd cleanup used to zero <code>fd_table[slot][j].used</code> directly, bypassing <code>vfs_close()</code> — harmless for ramfs/FAT16 (no-op beyond that flag) but for pipes this was the only place a process's pipe-end references were ever released on exit. <code>sys_exit()</code> now calls <code>vfs_close()</code> per used fd.</li>
 </ul>
-<h3 id="changed-24"><a class="anchor" href="#changed-24">Changed</a></h3>
+<h3 id="changed-25"><a class="anchor" href="#changed-25">Changed</a></h3>
 <ul>
 <li><code>SYS_FORK</code>'s existing raw <code>fd_table</code> copy is now followed by <code>vfs_dup()</code> on every duplicated entry, so a forked child's pipe-end reference is properly counted (no-op for ramfs/FAT16 entries).</li>
 <li><code>process_fork()</code> also copies the new <code>stdin_redirect</code>/<code>stdout_redirect</code> fields parent→child.</li>
@@ -832,23 +847,23 @@ at the time.</p>
 <li><code>SYS_EXEC_PIPE</code> has no <code>arg</code> parameter — all 3 syscall registers are spent on <code>name</code>+<code>stdin_fd</code>+<code>stdout_fd</code>, so a piped command can't take a <code>SYS_EXEC</code>-style filename argument in this first cut.</li>
 </ul>
 <h2 id="0-15-1-libnos-shared-user-space-syscall-wrapper-library"><a class="anchor" href="#0-15-1-libnos-shared-user-space-syscall-wrapper-library">[0.15.1] - libnos: shared user-space syscall wrapper library</a></h2>
-<h3 id="added-22"><a class="anchor" href="#added-22">Added</a></h3>
+<h3 id="added-23"><a class="anchor" href="#added-23">Added</a></h3>
 <ul>
 <li><code>user/lib/nullos.c/h</code> ("libnos"): one thin <code>nos_*</code> wrapper per syscall (<code>nos_write</code>, <code>nos_open</code>, <code>nos_fork</code>, <code>nos_mkdir</code>, etc.), doing <code>int $0x80</code> with the matching <code>SYS_*</code> number included straight from <code>kernel/syscall.h</code> and returning whatever the kernel put in <code>eax</code> — no added logic, no retries. Replaces six independent, hand-written copies of the same wrappers previously duplicated across <code>shell.c</code>, <code>edit.c</code>, <code>forktest.c</code>, <code>selftest.c</code>, <code>init.c</code>, <code>spintest.c</code>.</li>
 <li><code>user/Makefile</code>: <code>lib/nullos.c</code> compiles once to <code>$(BUILD)/lib/nullos.o</code>, which every program's link line now includes alongside its own <code>.c</code> file.</li>
 <li><code>docs/kernel.md</code>: new "User-space syscall library (libnos)" section documenting the design and the steps to add a syscall wrapper for a new syscall (one function in <code>nullos.c</code>/<code>nullos.h</code>, no changes to programs that don't need it).</li>
 </ul>
-<h3 id="changed-25"><a class="anchor" href="#changed-25">Changed</a></h3>
+<h3 id="changed-26"><a class="anchor" href="#changed-26">Changed</a></h3>
 <ul>
 <li><code>nos_write</code>/<code>nos_read</code> take an explicit <code>fd</code> argument. The wrappers they replaced had <code>fd</code> hardcoded inline (<code>1</code> for write, <code>0</code> for read) in some programs even though the real <code>SYS_WRITE</code>/<code>SYS_READ</code> syscalls always took <code>(fd, buf, len)</code>; <code>edit.c</code> and <code>selftest.c</code> had already independently converged on the explicit form, so this standardizes on that.</li>
 <li><code>nos_exec(name, arg)</code> replaces <code>shell.c</code>'s old <code>sys_exec(name)</code> / <code>sys_exec_arg(name, arg)</code> split with the syscall's real 2-argument signature (<code>arg</code> may be <code>NULL</code>).</li>
 </ul>
-<h3 id="fixed-21"><a class="anchor" href="#fixed-21">Fixed</a></h3>
+<h3 id="fixed-22"><a class="anchor" href="#fixed-22">Fixed</a></h3>
 <ul>
 <li>The old single-argument <code>sys_exec(name)</code> inline asm never constrained <code>ecx</code>, so the kernel's <code>sys_exec</code> read whatever garbage was in <code>ecx</code> as the argument pointer. Harmless in practice (an invalid address just made <code>copy_user_str</code> fail silently), but fixed by <code>nos_exec</code>'s unified 2-argument form rather than preserved.</li>
 </ul>
 <h2 id="0-15-0-phase-15-fat16-subdirectories"><a class="anchor" href="#0-15-0-phase-15-fat16-subdirectories">[0.15.0] - Phase 15: FAT16 subdirectories</a></h2>
-<h3 id="added-23"><a class="anchor" href="#added-23">Added</a></h3>
+<h3 id="added-24"><a class="anchor" href="#added-24">Added</a></h3>
 <ul>
 <li><strong>FAT16 subdirectories</strong>: <code>mkdir</code>/<code>cd</code>, and path-aware <code>touch</code>/<code>edit</code>/<code>ls</code> (e.g. <code>edit docs/notes.txt</code>). A subdirectory is an ordinary dirent with <code>ATTR_DIRECTORY</code> whose <code>first_cluster</code> starts a regular FAT chain (grows like file data); its first sector holds <code>.</code>/<code>..</code> entries. The root stays the old fixed-size region with no chain and no <code>.</code>/<code>..</code>.</li>
 <li>Shared lookup/insert/path-walk core in <code>kernel/fs/fat16.c</code>, replacing the old root-only scan, so every FAT16 code path goes through the same logic instead of duplicating it: <code>dir_iter_t</code>/<code>dir_iter_next_sector()</code> (steps through a directory's sectors, root or chain), <code>dir_lookup()</code> (the one place that builds the 11-byte name and compares it), <code>dir_insert()</code> (the one place that finds a free/deleted slot and writes a dirent, extending a subdirectory's chain via <code>fat16_alloc_cluster()</code> when full), <code>resolve_path()</code> (walks a <code>"/"</code>-separated path via <code>dir_lookup()</code>, stopping right before the final component), <code>fat16_flush_fat()</code>, <code>fat16_free_chain()</code>. <code>fat16_find</code>, <code>fat16_create</code>, <code>fat16_mkdir</code>, <code>fat16_readdir</code>, <code>fat16_resolve_dir</code> are now thin wrappers over this core.</li>
@@ -859,7 +874,7 @@ at the time.</p>
 <li><code>user/selftest.c</code>: four new tests (<code>mkdir</code>, file write/read roundtrip inside a subdirectory, <code>fork()</code> inheriting <code>cwd_cluster</code>, subdirectory files not leaking into the root), bringing the suite to 11/11. Test filenames were deliberately renamed to have distinct FAT 8.3 encodings (<code>st_root.txt</code>/<code>st_sub.txt</code>/<code>st_mark.txt</code>) after an earlier revision using <code>selftest_*.txt</code> names collided (see Fixed).</li>
 <li><code>docs/setup.md</code>: Arch Linux manual package list, and a Windows/macOS section documenting the <code>tools/docker_build.sh</code> path (untested on either platform, flagged as such).</li>
 </ul>
-<h3 id="fixed-22"><a class="anchor" href="#fixed-22">Fixed</a></h3>
+<h3 id="fixed-23"><a class="anchor" href="#fixed-23">Fixed</a></h3>
 <ul>
 <li><strong><code>to_8_3()</code> dropped the extension of any base name longer than 8 characters</strong> (e.g. <code>"selftest_tmp.txt"</code> → <code>"SELFTEST"</code> instead of <code>"SELFTEST.TXT"</code>): the base-name loop stopped scanning at the 8-char cap without checking further ahead for a real <code>.</code>. It now keeps scanning (without writing) past the cap until it finds the <code>.</code> or the end of the string. This had already produced a real collision: <code>selftest_tmp.txt</code>/<code>selftest_sub.txt</code>/<code>selftest_fork_marker.txt</code> all packed to the identical on-disk name <code>SELFTESTTXT</code>, causing a false test failure in <code>user/selftest.c</code>'s subdirectory-isolation check (fixed by renaming the test files, not by changing the truncation rule further — an inherent 8.3 limitation).</li>
 <li><code>to_8_3(".")</code>/<code>to_8_3("..")</code> now special-cased up front instead of going through the normal name/extension split, which treated the leading <code>.</code> as the extension separator and produced the wrong bytes for both — without this, <code>resolve_path()</code> could never match the <code>.</code>/<code>..</code> entries <code>fat16_mkdir</code> writes, breaking <code>cd .</code>/<code>cd ..</code> in every subdirectory.</li>
@@ -867,7 +882,7 @@ at the time.</p>
 <li><code>run</code>/<code>edit</code> (<code>exec()</code>/<code>SYS_EXEC</code>) previously always started the new process at the root regardless of the caller's cwd, unlike <code>fork()</code>, which already inherited it — found during this phase's own manual testing.</li>
 <li>A freshly allocated directory cluster is now explicitly zeroed sector-by-sector before <code>.</code>/<code>..</code> are written into it, so leftover data from a reused cluster can't be misread as real dirents on the first scan.</li>
 </ul>
-<h3 id="changed-26"><a class="anchor" href="#changed-26">Changed</a></h3>
+<h3 id="changed-27"><a class="anchor" href="#changed-27">Changed</a></h3>
 <ul>
 <li><code>fat16_find</code>/<code>fat16_create</code>/<code>fat16_mkdir</code>/<code>fat16_resolve_dir</code> all now take an explicit directory cluster (cwd) parameter and resolve relative paths against it; <code>vfs_open</code>/<code>vfs_create</code> (<code>kernel/fs/vfs.c</code>) pass the caller's <code>cwd_cluster</code> through. <code>vfs_fd_t</code> caches <code>parent_cluster</code> + the final path component at open/create time rather than the full path, so a later <code>vfs_write()</code> doesn't depend on the process's cwd at write time (which could have changed via <code>cd</code> since the file was opened).</li>
 <li><code>fat16_write_file(parent_cluster, name, buf, len)</code> now takes an already-resolved parent cluster and single final path component instead of a full path.</li>
@@ -875,27 +890,27 @@ at the time.</p>
 <li>ROADMAP.md phase numbers 15+ shifted by one: FAT16 subdirectories was originally planned as "Phase 17" but landed before the two process-related phases (pipes, copy-on-write fork) that preceded it in that list, taking the next available completed-phase slot (15); those two are renumbered 16/17.</li>
 </ul>
 <h2 id="0-14-2-docs-audit-fixes-license-push-rule-convention-make-debug"><a class="anchor" href="#0-14-2-docs-audit-fixes-license-push-rule-convention-make-debug">[0.14.2] - Docs audit fixes, LICENSE, push-rule convention, <code>make debug</code></a></h2>
-<h3 id="added-24"><a class="anchor" href="#added-24">Added</a></h3>
+<h3 id="added-25"><a class="anchor" href="#added-25">Added</a></h3>
 <ul>
 <li><code>LICENSE</code>: MIT license file (previously the README just said "MIT" with no actual license file in the repo).</li>
 <li><code>tools/Makefile</code>: new <code>make debug</code> target using <code>qemu-system-i386</code> (not <code>qemu-system-x86_64</code>) with <code>-s -S</code> for GDB — the x86_64 QEMU binary's gdbstub always reports the 64-bit register set over the wire regardless of <code>-cpu</code>, which GDB rejects with "g packet reply is too long"; the i386 binary reports plain i386 as expected. <code>make run</code> is unaffected and keeps using <code>qemu-system-x86_64</code>.</li>
 <li><code>.gitignore</code>: editor/IDE artifacts (<code>.vscode/</code>, <code>.idea/</code>, <code>*.swp</code>/<code>*.swo</code>, <code>*~</code>, <code>.DS_Store</code>, <code>Thumbs.db</code>).</li>
 <li><code>CLAUDE.md</code>: new "Regra de push" section (push to the working branch requires at least one <code>.c</code>/<code>.h</code>/<code>.asm</code> file changed in the task; documentation-only changes don't trigger a push unless they retroactively correct an already-pushed version) and a refined "<code>[Unreleased]</code>" CHANGELOG flow — intermediate work accumulates under <code>[Unreleased]</code> and <code>kernel/version.h</code> is only bumped when the user explicitly asks to close a version, replacing the previous rule of bumping PATCH immediately on every small task.</li>
 </ul>
-<h3 id="fixed-23"><a class="anchor" href="#fixed-23">Fixed</a></h3>
+<h3 id="fixed-24"><a class="anchor" href="#fixed-24">Fixed</a></h3>
 <ul>
 <li><code>docs/setup.md</code>: corrected several stale/inaccurate claims found by auditing against the actual scripts — the cross-compiler must be <code>i686-elf-gcc</code> (32-bit), not <code>x86_64-elf-gcc</code> as the old text suggested; the Docker section now describes the project's actual <code>tools/docker_build.sh</code> instead of a generic <code>ghcr.io/osdev/osdev-env</code> image; the crosstool-ng instructions target <code>i686-unknown-elf</code> instead of <code>x86_64-unknown-elf</code>.</li>
 <li><code>docs/kernel.md</code>: the "Using the ramfs" section previously described <code>tools/mkramfs</code> as "to be implemented" and gave manual build steps; corrected to reflect that <code>tools/make_ramfs.py</code> is fully implemented and already wired into <code>make</code>/<code>make all</code>, and replaced with the real steps for adding a new user program to the ramfs.</li>
 <li><code>README.md</code>: license line now links to the new <code>LICENSE</code> file instead of just naming "MIT".</li>
 </ul>
 <h2 id="0-14-1-documentation-reorganization-selftest-tool"><a class="anchor" href="#0-14-1-documentation-reorganization-selftest-tool">[0.14.1] - Documentation reorganization + selftest tool</a></h2>
-<h3 id="added-25"><a class="anchor" href="#added-25">Added</a></h3>
+<h3 id="added-26"><a class="anchor" href="#added-26">Added</a></h3>
 <ul>
 <li><code>user/selftest.c</code>: an automated regression test suite (<code>run selftest</code> from the shell) covering file create/write/read via <code>SYS_CREATE</code>/<code>SYS_WRITE_FILE</code>/<code>SYS_READ</code>, <code>fork()</code>+<code>SYS_WAIT</code>, and <code>SYS_PCI_LIST</code>'s device count — a PASS/FAIL readout instead of manually exercising <code>touch</code>/<code>edit</code>/<code>ls</code>/<code>fork</code> by hand after every kernel change.</li>
 <li><code>docs/kernel.md</code>, <code>docs/memory.md</code>, <code>docs/scheduler.md</code>, <code>docs/syscalls.md</code>, <code>docs/filesystem.md</code>, <code>docs/security.md</code>, <code>docs/pci.md</code>, <code>docs/shell.md</code>, <code>docs/testing.md</code>: per-system technical documentation split out of <code>README.md</code>, one file per subsystem.</li>
 <li><code>kernel/drivers/pci.c</code>/<code>pci.h</code>: <code>pci_device_count()</code> — returns the count from the last <code>pci_scan_bus()</code> without rescanning, so a caller can check "found anything?" without parsing VGA text output.</li>
 </ul>
-<h3 id="changed-27"><a class="anchor" href="#changed-27">Changed</a></h3>
+<h3 id="changed-28"><a class="anchor" href="#changed-28">Changed</a></h3>
 <ul>
 <li><code>README.md</code> restructured into a lean index: short overview, version banner, a table of only <em>completed</em> phases, links to <code>ROADMAP.md</code> (new — future-phase planning moved there) and to each <code>docs/&lt;subject&gt;.md</code>, build instructions, license. The detailed Phase 15-21 planning section previously inline in the README moved to <code>ROADMAP.md</code> unchanged in content.</li>
 <li><code>kernel/syscall.c</code>: <code>SYS_PCI_LIST</code> now returns <code>pci_device_count()</code> instead of always <code>0</code>.</li>
@@ -903,7 +918,7 @@ at the time.</p>
 <li>This release is itself a PATCH under that new scheme (<code>0.14.0</code> → <code>0.14.1</code>): no new phase, just the documentation split and <code>selftest.c</code>/<code>pci_device_count()</code>.</li>
 </ul>
 <h2 id="0-14-0-phase-14-kernel-memory-safety-hardening"><a class="anchor" href="#0-14-0-phase-14-kernel-memory-safety-hardening">[0.14.0] - Phase 14: kernel memory-safety hardening</a></h2>
-<h3 id="added-26"><a class="anchor" href="#added-26">Added</a></h3>
+<h3 id="added-27"><a class="anchor" href="#added-27">Added</a></h3>
 <ul>
 <li><code>PROGRESS.md</code>: new working-memory file for future sessions — current phase status, non-obvious architecture decisions, and known technical debt, explicitly not duplicating README content.</li>
 <li><code>kernel/version.h</code>: single source of truth for the version string (<code>NULLOS_VERSION</code>/<code>NULLOS_PHASE</code>/<code>NULLOS_PHASE_DESC</code>, composed <code>NULLOS_BANNER</code>/<code>NULLOS_SHORT_BANNER</code>); <code>kernel/main.c</code>'s boot banner, <code>user/shell.c</code>'s <code>fetch</code>/<code>uname</code> (included directly since it's plain-text macros with no kernel types), and <code>tools/grub.cfg</code> (generated at build time from a new <code>tools/grub.cfg.in</code>) all read from it instead of each hardcoding the version string.</li>
@@ -911,13 +926,13 @@ at the time.</p>
 <li><code>kernel/memory/vmm.c</code>/<code>vmm.h</code>: <code>vmm_get_user_phys_from_dir()</code> — like the existing <code>vmm_get_phys_from_dir()</code> but also requires <code>VMM_USER</code> on both the PDE and PTE, not just "present" (every process's page directory clones the kernel's PDE0/PDE1, so that region is always "present" everywhere but never <code>VMM_USER</code>).</li>
 <li><code>kernel/memory/heap.c</code>: <code>kmalloc()</code> now rejects any <code>size &gt; HEAP_MAX - HEAP_START</code> up front, before the "align to 4 bytes" arithmetic (<code>size + 3</code>) that could otherwise silently overflow for a size close to <code>UINT32_MAX</code> and hand back a much smaller block than requested.</li>
 </ul>
-<h3 id="fixed-24"><a class="anchor" href="#fixed-24">Fixed</a></h3>
+<h3 id="fixed-25"><a class="anchor" href="#fixed-25">Fixed</a></h3>
 <ul>
 <li><code>kernel/syscall.c</code>: <code>user_kptr()</code> (the byte-resolution helper behind <code>sys_open</code>/<code>sys_create</code>/<code>sys_exec</code>/<code>sys_getarg</code>'s filename/argument copying) now resolves through <code>vmm_get_user_phys_from_dir()</code> instead of the looser <code>vmm_get_phys_from_dir()</code>, closing the same kernel-memory-disclosure gap in those four syscalls with no change needed at any of their call sites.</li>
 <li><code>sys_open</code>: removed leftover debug output.</li>
 </ul>
 <h2 id="0-13-0-phase-13-fork"><a class="anchor" href="#0-13-0-phase-13-fork">[0.13.0] - Phase 13: fork()</a></h2>
-<h3 id="added-27"><a class="anchor" href="#added-27">Added</a></h3>
+<h3 id="added-28"><a class="anchor" href="#added-28">Added</a></h3>
 <ul>
 <li><code>process_fork()</code> (<code>kernel/process.c</code>): full (not copy-on-write) address-space duplication — a fresh page directory, a fresh physical page for every page actually mapped in the parent (code/data/stack), and a duplicated fd table entry for every open file. Atomically claims a free process-table slot under <code>cli</code>/<code>sti</code> (pid assigned and state set to <code>PROCESS_BLOCKED</code> in one uninterruptible step) so two concurrent <code>fork()</code>s can't collide on the same slot.</li>
 <li>Child resumption via a fabricated kernel stack: the 13-word frame captured from the parent's syscall entry (8 <code>pusha</code> registers + the CPU's ring3→ring0 trap frame) is copied onto the child's stack with <code>eax</code> forced to 0, with the return address pointed at a new <code>isr128_resume</code> label in <code>isr.asm</code> (right before the existing <code>popa</code>/<code>iret</code>) instead of the normal bootstrap function. The first scheduler switch into the child lands on <code>isr128_resume</code>, resuming in ring 3 at the instruction after the parent's <code>fork()</code> call with <code>eax=0</code>.</li>
@@ -928,7 +943,7 @@ at the time.</p>
 </ul>
 <p>Known, explicitly out-of-scope limitations documented in code comments: <code>process_spawn()</code>/<code>process_spawn_user()</code> still claim a free slot without <code>cli</code>/<code>sti</code> protection; <code>process_exit()</code> never frees a process's <code>cr3</code> or its mapped pages (forked children included); the page-copy assumes physical pages fall in the identity-mapped first 8MB, the same assumption <code>elf_load()</code> already makes.</p>
 <h2 id="0-12-0-phase-12-irq-driven-ata"><a class="anchor" href="#0-12-0-phase-12-irq-driven-ata">[0.12.0] - Phase 12: IRQ-driven ATA</a></h2>
-<h3 id="changed-28"><a class="anchor" href="#changed-28">Changed</a></h3>
+<h3 id="changed-29"><a class="anchor" href="#changed-29">Changed</a></h3>
 <ul>
 <li><code>kernel/drivers/ata.c</code>: <code>ata_read_sector</code>/<code>ata_write_sector</code> now wait for command completion via IRQ14/15 instead of busy-wait polling, whenever called from a scheduled process; the original polling path is kept as a fallback when there's no current process (early boot, e.g. <code>fat16_init()</code> reading the BPB before the scheduler runs anything). <code>probe()</code> and the reset/detect path are unchanged — they only ever run once at boot.</li>
 <li><code>kernel/isr.asm</code>/<code>idt.c</code>: new <code>irq14</code>/<code>irq15</code> stubs (vectors 46/47) following the existing IRQ0/IRQ1 pattern; <code>ata_init()</code> registers the handler and unmasks the detected channel's line, plus the master PIC's IRQ2 cascade line (required for any slave-PIC IRQ to reach the CPU).</li>
@@ -936,13 +951,13 @@ at the time.</p>
 <li><code>ata_wait_irq()</code>: checks an "IRQ already fired?" flag and, if not set, marks the process <code>PROCESS_BLOCKED</code> and calls the new <code>scheduler_block_current()</code> — both the check and the state transition happen inside the same <code>cli</code>/<code>sti</code> section so an IRQ firing before the block completes is never lost.</li>
 <li>New exclusion gate (<code>ata_gate_acquire</code>/<code>ata_gate_release</code>) serializing ATA controller access across processes, since a process no longer holds the CPU for a whole disk operation; a second process waiting on the gate also blocks for real (no busy-wait) and rechecks the gate state after being woken.</li>
 </ul>
-<h3 id="added-28"><a class="anchor" href="#added-28">Added</a></h3>
+<h3 id="added-29"><a class="anchor" href="#added-29">Added</a></h3>
 <ul>
 <li><code>PROCESS_BLOCKED</code> (<code>kernel/process.h</code>): a new process state distinct from <code>PROCESS_SLEEPING</code>, so the timer's tick-based wake-up (<code>process_wake_sleepers</code>) never touches a process waiting on an external event like a disk IRQ.</li>
 <li><code>scheduler_block_current()</code> (<code>kernel/scheduler.c</code>): a sibling of <code>scheduler_yield()</code> that switches away from the CPU without forcing the process's state back to <code>READY</code> — the caller (or whoever owns the wait) is responsible for that transition. Both the IRQ handler and the gate re-check that a waiter is still <code>PROCESS_BLOCKED</code> before waking it, so a process killed while waiting can't resurrect a possibly-reused process-table slot.</li>
 </ul>
 <h2 id="0-11-0-phase-11-pci-bus-enumeration"><a class="anchor" href="#0-11-0-phase-11-pci-bus-enumeration">[0.11.0] - Phase 11: PCI bus enumeration</a></h2>
-<h3 id="added-29"><a class="anchor" href="#added-29">Added</a></h3>
+<h3 id="added-30"><a class="anchor" href="#added-30">Added</a></h3>
 <ul>
 <li><code>kernel/drivers/pci.c</code>/<code>pci.h</code>: PCI configuration space access via the legacy Configuration Mechanism #1 (32-bit <code>outl</code>/<code>inl</code> on <code>CONFIG_ADDRESS</code>/<code>0xCF8</code> and <code>CONFIG_DATA</code>/<code>0xCFC</code>); <code>pci_config_read32/16/8</code> always read the containing dword and shift/mask for the narrower widths.</li>
 <li><code>pci_scan_bus()</code>: iterates bus 0-255 × device 0-31 × function 0-7 (vendor ID <code>0xFFFF</code> = empty slot; only probes functions 1-7 when the function-0 header type declares itself multi-function via bit <code>0x80</code>), storing vendor/device ID, class/subclass/prog IF, header type and all 6 raw BARs for up to 64 devices in a static table.</li>
@@ -952,12 +967,12 @@ at the time.</p>
 </ul>
 <h2 id="0-10-1-phase-10-english-translation"><a class="anchor" href="#0-10-1-phase-10-english-translation">[0.10.1] - Phase 10: English translation</a></h2>
 <p>Pure text/comment translation pass — no functional change. Every kernel, userland and tool source file with Portuguese comments, boot/error/help strings, and identifiers had them translated to English (<code>boot/boot.asm</code>, <code>docs/setup.md</code>, all of <code>kernel/drivers/</code>, <code>kernel/fs/</code>, <code>kernel/memory/</code>, <code>kernel/{gdt,idt,isr,keyboard,main,pic,process,ramfs,scheduler,syscall,timer,usermode}.*</code>, <code>tools/{Makefile,grub.cfg,make_disk.sh,make_ramfs.py,setup_env.sh}</code>, <code>user/{edit,init,shell,spintest}.c</code>), touching 46 files. <code>README.md</code> was rewritten fully in English (previously mixed Portuguese/English).</p>
-<h3 id="changed-29"><a class="anchor" href="#changed-29">Changed</a></h3>
+<h3 id="changed-30"><a class="anchor" href="#changed-30">Changed</a></h3>
 <ul>
 <li><code>CLAUDE.md</code>: expanded substantially — new "Debug e instrumentação temporária" section (serial-only debug prints, never duplicate a mirrored <code>serial_putchar</code> call, remove temporary instrumentation after investigating, always reproduce with a clean disk state) and "Convenções técnicas" section (C99 strict, no libc, no allocation outside <code>kmalloc</code>/<code>kfree</code>, care with fixed-size FAT16 dirent arrays and undefined behavior, watch for duplicated find/compare logic between <code>fat16_find</code> and <code>fat16_write_file</code>, distinguish "primary I/O operation failed" from "flush/confirmation failed" in low-level disk functions). Adds a new <strong>"Idioma do código"</strong> rule: starting from this version, all new code (comments, boot messages, error strings, help text, identifiers) must be written in English, and touching an existing file is an opportunity to translate nearby Portuguese text still in scope — chat prompts stay in Portuguese, only code/system output becomes English going forward.</li>
 </ul>
 <h2 id="0-10-0-phase-10-persistent-disk-ata-pio-fat16"><a class="anchor" href="#0-10-0-phase-10-persistent-disk-ata-pio-fat16">[0.10.0] - Phase 10: persistent disk (ATA PIO + FAT16)</a></h2>
-<h3 id="added-30"><a class="anchor" href="#added-30">Added</a></h3>
+<h3 id="added-31"><a class="anchor" href="#added-31">Added</a></h3>
 <ul>
 <li><code>kernel/drivers/ata.c</code>/<code>ata.h</code>: polling-only ATA PIO driver (no IRQ/DMA). <code>ata_init()</code> probes all four possible drives (primary/secondary × master/slave) with <code>IDENTIFY</code> (<code>0xEC</code>) and rejects ATAPI devices by their <code>LBA_MID=0x14</code>/<code>LBA_HI=0xEB</code> signature; <code>ata_read_sector</code>/<code>ata_write_sector</code> do LBA28 <code>READ SECTORS</code>(<code>0x20</code>)/<code>WRITE SECTORS</code>(<code>0x30</code>)+<code>CACHE FLUSH</code>(<code>0xE7</code>), polling the <code>BSY</code>/<code>DRQ</code> status bits (<code>wait_not_busy</code>/<code>wait_drq</code>) rather than using a fixed delay.</li>
 <li><code>kernel/fs/fat16.c</code>/<code>fat16.h</code>: FAT16 filesystem over the ATA driver. Reads the BPB from sector 0, caches the whole FAT table in the kernel heap; <code>fat16_find</code>/<code>fat16_readdir</code> scan the root directory (8.3 names via <code>to_8_3</code>); <code>fat16_read_at</code> follows the cluster chain from an arbitrary byte offset; <code>fat16_write_file</code> frees the file's old cluster chain, allocates a fresh one (<code>fat16_alloc_cluster</code>), writes the data and flushes the updated FAT back to disk (<code>fat16_flush_fat</code>); <code>fat16_create</code> finds a free/deleted root directory entry and writes an empty dirent (idempotent — succeeds silently if the file already exists).</li>
@@ -969,25 +984,25 @@ at the time.</p>
 <li><code>tools/make_disk.sh</code>, <code>tools/Makefile</code> (<code>disk</code> target): generates a 32 MB FAT16 <code>build/disk.img</code> via <code>mkfs.vfat</code> only if it doesn't already exist, so on-disk data persists across rebuilds; <code>make run</code> attaches it as <code>-drive file=build/disk.img,format=raw,if=ide</code>.</li>
 <li><code>tools/readme.txt</code>: template file copied onto the generated FAT16 disk image.</li>
 </ul>
-<h3 id="changed-30"><a class="anchor" href="#changed-30">Changed</a></h3>
+<h3 id="changed-31"><a class="anchor" href="#changed-31">Changed</a></h3>
 <ul>
 <li><code>kmain</code> now calls <code>ata_init()</code> and <code>fat16_init()</code> right after the scheduler starts; if no disk is present or it isn't valid FAT16, boot continues normally and file operations against the disk simply return -1 instead of crashing.</li>
 <li><code>SYS_WRITE</code> (fd 1/2) still only writes to VGA; file writes go through the new dedicated <code>SYS_WRITE_FILE</code>, which routes through <code>vfs_write</code>/<code>fat16_write_file</code> — the ramfs stays read-only.</li>
 </ul>
 <h2 id="0-9-0-phase-9-sys-open-sys-close-sys-read-for-ramfs-files"><a class="anchor" href="#0-9-0-phase-9-sys-open-sys-close-sys-read-for-ramfs-files">[0.9.0] - Phase 9: <code>SYS_OPEN</code>/<code>SYS_CLOSE</code>/<code>SYS_READ</code> for ramfs files</a></h2>
-<h3 id="added-31"><a class="anchor" href="#added-31">Added</a></h3>
+<h3 id="added-32"><a class="anchor" href="#added-32">Added</a></h3>
 <ul>
 <li><code>SYS_OPEN</code> (11): <code>open(name) → fd (≥3) or -1</code>. Copies the name from userland (same <code>user_kptr</code> technique as <code>SYS_EXEC</code>), looks it up with <code>ramfs_find</code>, and allocates the first free slot in a new per-process file descriptor table.</li>
 <li><code>SYS_CLOSE</code> (12): <code>close(fd) → 0 or -1</code>, frees the fd slot.</li>
 <li><code>kernel/syscall.c</code>: a global <code>fd_table[PROCESS_MAX][FD_PER_PROC]</code> (8 descriptors per process, fds 0-2 reserved for stdin/stdout/stderr, file fds start at 3) tracking <code>{used, offset, size, pos}</code> for each open ramfs file, indexed by <code>proc_slot()</code> (the process's index in the process table). <code>sys_exit()</code> now zeroes every fd slot belonging to the exiting process to prevent slot leaks.</li>
 <li><code>kernel/ramfs.h</code>: exposes <code>ramfs_base</code> (previously file-local to <code>ramfs.c</code>) so <code>syscall.c</code> can read file bytes directly out of the mounted image.</li>
 </ul>
-<h3 id="changed-31"><a class="anchor" href="#changed-31">Changed</a></h3>
+<h3 id="changed-32"><a class="anchor" href="#changed-32">Changed</a></h3>
 <ul>
 <li><code>SYS_READ</code> is now polymorphic: fd 0 still blocks on the keyboard with echo/backspace as before; fd ≥ 3 reads up to <code>len</code> bytes from <code>ramfs_base + offset + pos</code> for an fd opened via <code>SYS_OPEN</code>, advances the position non-blockingly, and returns 0 at EOF instead of blocking.</li>
 </ul>
 <h2 id="0-8-0-phase-8-sys-exec-ctrl-c-foreground-pid"><a class="anchor" href="#0-8-0-phase-8-sys-exec-ctrl-c-foreground-pid">[0.8.0] - Phase 8: <code>SYS_EXEC</code>, Ctrl+C, foreground PID</a></h2>
-<h3 id="added-32"><a class="anchor" href="#added-32">Added</a></h3>
+<h3 id="added-33"><a class="anchor" href="#added-33">Added</a></h3>
 <ul>
 <li><code>SYS_EXEC</code> (10): <code>exec(name) → pid or -1</code>. <code>sys_exec()</code> copies the program name byte-by-byte out of the calling process's virtual address space via <code>vmm_get_phys_from_dir(cur-&gt;cr3, vaddr)</code> (the new <code>user_kptr()</code> helper), then calls the kernel's <code>exec()</code> and returns the new process's PID.</li>
 <li><code>kernel/keyboard.c</code>: tracks left-Ctrl press/release (scancodes <code>0x1D</code>/<code>0x9D</code>); when Ctrl is held and <code>C</code> (<code>0x2E</code>) is pressed, injects <code>0x03</code> into the ring buffer instead of a normal character.</li>
@@ -995,7 +1010,7 @@ at the time.</p>
 <li><code>user/shell.c</code>: new <code>run &lt;program&gt;</code> command (calls <code>sys_exec</code>); the shell tracks the spawned PID in <code>foreground_pid</code> and, on receiving Ctrl+C from <code>sys_read</code>, calls <code>sys_kill(foreground_pid)</code> and clears it. <code>foreground_pid</code> is reset whenever a different command is typed.</li>
 </ul>
 <h2 id="0-7-0-phase-7-sys-read-interactive-userland-shell"><a class="anchor" href="#0-7-0-phase-7-sys-read-interactive-userland-shell">[0.7.0] - Phase 7: <code>SYS_READ</code> + interactive userland shell</a></h2>
-<h3 id="added-33"><a class="anchor" href="#added-33">Added</a></h3>
+<h3 id="added-34"><a class="anchor" href="#added-34">Added</a></h3>
 <ul>
 <li>Five new syscalls: <code>SYS_READ</code> (5, <code>read(fd, buf, len)</code> — reads from the keyboard ring buffer), <code>SYS_UPTIME</code> (6, PIT ticks since boot), <code>SYS_MEMINFO</code> (7, <code>meminfo(*pmm_pages, *heap_bytes, *nprocs)</code>), <code>SYS_PS</code> (8, dumps the process table to VGA), <code>SYS_KILL</code> (9, <code>kill(pid)</code>).</li>
 <li><code>kernel/keyboard.c</code>/<code>.h</code>: <code>keyboard_getchar_nowait()</code>, a non-blocking read of the ring buffer (returns -1 if empty), used by <code>sys_read</code>'s poll loop.</li>
@@ -1004,7 +1019,7 @@ at the time.</p>
 <li><code>user/shell.c</code>: the first interactive shell. Reads a line via <code>SYS_READ</code>, dispatches to <code>help</code>, <code>uname</code>, <code>fetch</code> (ASCII banner with OS/arch/uptime/free PMM/free heap/running process count), <code>ps</code>, <code>mem</code>, <code>echo &lt;text&gt;</code>, <code>kill &lt;pid&gt;</code>, <code>clear</code>, <code>exit</code>. Its own hand-rolled <code>sh_strlen</code>/<code>sh_strcmp</code>/<code>sh_strncmp</code>/<code>sh_uitoa</code> (no libc).</li>
 <li><code>tools/Makefile</code>, <code>user/Makefile</code>: build and package <code>shell.elf</code>.</li>
 </ul>
-<h3 id="changed-32"><a class="anchor" href="#changed-32">Changed</a></h3>
+<h3 id="changed-33"><a class="anchor" href="#changed-33">Changed</a></h3>
 <ul>
 <li><code>kernel/keyboard.c</code>: the IRQ1 handler no longer echoes characters to VGA directly (<code>vga_putchar(c)</code> removed from <code>keyboard_callback</code>) — echo is now the responsibility of <code>sys_read</code>, since a blind hardware-level echo would double up with a syscall-level one.</li>
 <li><code>kernel/process.c</code>: <code>process_exit()</code> now sets the process back to <code>PROCESS_UNUSED</code> (freeing its table slot for reuse) instead of <code>PROCESS_ZOMBIE</code>, which the scheduler never reclaimed.</li>
@@ -1012,20 +1027,20 @@ at the time.</p>
 <li><code>user/init.c</code>: simplified to <code>SYS_WRITE</code> + <code>SYS_EXIT</code> (previously looped forever calling <code>SYS_YIELD</code>).</li>
 </ul>
 <h2 id="0-6-0-phase-6-syscall-return-values-irq0-preemption"><a class="anchor" href="#0-6-0-phase-6-syscall-return-values-irq0-preemption">[0.6.0] - Phase 6: syscall return values + IRQ0 preemption</a></h2>
-<h3 id="added-34"><a class="anchor" href="#added-34">Added</a></h3>
+<h3 id="added-35"><a class="anchor" href="#added-35">Added</a></h3>
 <ul>
 <li><code>kernel/timer.c</code>: the PIT IRQ0 handler now enforces a preemption time slice — after <code>scheduler_tick()</code>, if the currently running process has held the CPU for <code>PREEMPT_TICKS</code> (10 ticks = 100 ms at 100 Hz), it calls <code>scheduler_yield()</code> on its behalf, so a process that never calls <code>yield</code>/<code>sleep</code> no longer monopolizes the CPU.</li>
 <li><code>user/spintest.c</code>: a new userland test program with a tight busy loop that never yields (prints "spintest: still spinning" every 5,000,000 iterations), added specifically to exercise the new preemption path.</li>
 <li><code>kmain</code> now <code>exec()</code>s both <code>init</code> and <code>spintest</code> when a ramfs module is present.</li>
 <li><code>tools/Makefile</code>, <code>user/Makefile</code>: build and package <code>spintest.elf</code> into the ramfs image alongside <code>init.elf</code>.</li>
 </ul>
-<h3 id="fixed-25"><a class="anchor" href="#fixed-25">Fixed</a></h3>
+<h3 id="fixed-26"><a class="anchor" href="#fixed-26">Fixed</a></h3>
 <ul>
 <li><code>kernel/isr.asm</code>: <code>isr128</code> now writes the syscall's return value into the saved <code>eax</code> slot of the <code>pusha</code> frame before <code>popa</code>, so a ring-3 program actually receives the syscall's result in <code>eax</code> after <code>int 0x80</code> — this had been implemented once in v0.4.0 and then reverted in v0.5.0.</li>
 <li><code>user/init.c</code>: <code>sys_write</code>/<code>sys_yield</code> inline <code>int $0x80</code> blocks gained <code>"=a"</code>/<code>"0"</code> output/input constraints so GCC doesn't assume <code>eax</code> is unchanged across the syscall (without this, <code>-O2</code> could reuse a stale <code>eax</code> value for the next syscall instead of reloading the syscall number).</li>
 </ul>
 <h2 id="0-5-0-phase-5-ramfs-elf32-loader-exec"><a class="anchor" href="#0-5-0-phase-5-ramfs-elf32-loader-exec">[0.5.0] - Phase 5: ramfs + ELF32 loader + <code>exec()</code></a></h2>
-<h3 id="added-35"><a class="anchor" href="#added-35">Added</a></h3>
+<h3 id="added-36"><a class="anchor" href="#added-36">Added</a></h3>
 <ul>
 <li><code>kernel/multiboot2.h</code>: minimal Multiboot2 info parser (<code>multiboot2_find_module()</code>) that walks the MBI's 8-byte-aligned tag list looking for a type-3 (module) tag, returning the module's physical start/end address if GRUB loaded one.</li>
 <li><code>kernel/ramfs.c</code>/<code>ramfs.h</code>: flat read-only ramfs over a GRUB module — <code>ramfs_init(data, size)</code> reads a <code>uint32_t</code> entry count followed by an array of <code>ramfs_entry_t</code> (32-byte name + offset + size), and <code>ramfs_find(name)</code> does a linear scan with a hand-rolled <code>strcmp</code> (no libc).</li>
@@ -1035,14 +1050,14 @@ at the time.</p>
 <li><code>user/Makefile</code>, <code>user/link.ld</code>, <code>user/init.c</code>: the first userland program. Statically linked at <code>0x01000000</code> with <code>-nostdlib</code>, it calls <code>SYS_WRITE</code>/<code>SYS_YIELD</code> directly via inline <code>int $0x80</code> and prints <code>"init: hello from userland!\n"</code> in a <code>sys_yield()</code> loop.</li>
 <li><code>tools/Makefile</code>: new <code>user</code> target builds <code>user/init.c</code> via <code>user/Makefile</code>; a <code>$(RAMFS_IMG)</code> rule runs <code>make_ramfs.py</code> against the built <code>init.elf</code>, and the ISO rule now copies <code>ramfs.img</code> alongside the kernel and registers it with <code>module2</code> in <code>tools/grub.cfg</code> (for both the default and serial-debug GRUB entries).</li>
 </ul>
-<h3 id="changed-33"><a class="anchor" href="#changed-33">Changed</a></h3>
+<h3 id="changed-34"><a class="anchor" href="#changed-34">Changed</a></h3>
 <ul>
 <li><code>kernel/main.c</code>: the Phase 3b/4 embedded ring-3 test blob (<code>user_blob</code>, <code>spawn_user_test</code>) and the unused <code>test_heap()</code> helper are both removed; <code>kmain</code> now looks for a GRUB module, and if present, calls <code>ramfs_init()</code> on it and <code>exec("init")</code>. Absence of a module is non-fatal — the kernel logs it and continues without a user process.</li>
 <li><code>kernel/isr.asm</code>: <code>isr128</code> no longer writes the syscall's return value into the saved <code>eax</code> slot before <code>popa</code> — a ring-3 program now gets its own original <code>eax</code> back after <code>int 0x80</code>, not the syscall's result. (<code>SYS_GETPID</code>'s return value, for instance, is no longer observable in userland after this change; no caller currently depends on it.)</li>
 </ul>
 <h2 id="0-4-0-phase-3b-phase-4-context-switch-exception-handlers-ring-3-usermode-syscalls"><a class="anchor" href="#0-4-0-phase-3b-phase-4-context-switch-exception-handlers-ring-3-usermode-syscalls">[0.4.0] - Phase 3b + Phase 4: context switch, exception handlers, ring 3 usermode, syscalls</a></h2>
 <p>The project's own version banner stayed at <code>v0.4.0</code> across both phases in this entry — Phase 4 shipped without its own version bump (the diff below is combined rather than split into an invented intermediate version the project never actually used).</p>
-<h3 id="added-36"><a class="anchor" href="#added-36">Added</a></h3>
+<h3 id="added-37"><a class="anchor" href="#added-37">Added</a></h3>
 <ul>
 <li><code>CLAUDE.md</code>: first version of the project's verification rules (never boot QEMU automatically, no long sleeps, always report the exact command for the user to run manually).</li>
 <li><code>kernel/tss.c</code>/<code>tss.h</code>: Task State Segment (<code>tss_entry_t</code>, the full 26-field x86 TSS layout) — <code>tss_init()</code> zeroes it and sets <code>ss0</code>/<code>esp0</code> (the ring-0 stack the CPU loads on a ring 3 → ring 0 transition) plus the ring-3 segment values; <code>tss_set_stack()</code> updates <code>ss0</code>/<code>esp0</code> per-process before each context switch; a new GDT entry (<code>GDT_TSS</code>, selector <code>0x28</code>) is loaded with <code>ltr</code> in <code>gdt_init()</code>.</li>
@@ -1059,7 +1074,7 @@ at the time.</p>
 </ul>
 <p><code>isr128</code>'s return path also writes <code>syscall_handler</code>'s result into the <code>eax</code> slot of the saved <code>pusha</code> frame before <code>popa</code>, so ring 3 receives the syscall's return value in <code>eax</code> after <code>int 0x80</code> (this was undone in v0.5.0 — see that entry).</p>
 <h2 id="0-3-0-phase-3a-cooperative-scheduler"><a class="anchor" href="#0-3-0-phase-3a-cooperative-scheduler">[0.3.0] - Phase 3a: cooperative scheduler</a></h2>
-<h3 id="added-37"><a class="anchor" href="#added-37">Added</a></h3>
+<h3 id="added-38"><a class="anchor" href="#added-38">Added</a></h3>
 <ul>
 <li><code>kernel/process.c</code>/<code>process.h</code>: fixed-size process table (<code>PROCESS_MAX</code> = 16), each with its own 4 KB kernel stack (<code>process_stacks[PROCESS_MAX][PROCESS_STACK_SIZE]</code>). <code>process_spawn()</code> builds an initial stack frame via <code>build_initial_stack()</code> (pushes the bootstrap entry point plus four zeroed callee-saved slots so <code>context_switch</code>'s <code>pop</code>s land correctly on first run) and assigns a name (<code>copy_name</code>, defaulting to <code>"kernel-task"</code>), a monotonically increasing PID, and <code>PROCESS_READY</code> state. States: <code>UNUSED</code>/<code>READY</code>/<code>RUNNING</code>/<code>SLEEPING</code>/<code>ZOMBIE</code>. <code>process_sleep</code>/<code>process_wake_sleepers</code> (tick-based), <code>process_exit</code> (marks <code>ZOMBIE</code>, no reclamation yet), <code>process_dump()</code> for a PID/state/runs/ESP/name table.</li>
 <li><code>kernel/scheduler.c</code>/<code>scheduler.h</code>: cooperative round-robin scheduler on top of <code>process.c</code>. <code>scheduler_spawn()</code> wraps <code>process_spawn</code> with a <code>scheduler_task_bootstrap</code> trampoline that calls the task entry point, then <code>process_exit</code>s and <code>scheduler_yield()</code>s when it returns. <code>scheduler_run_once()</code> scans the process table starting after the last-run index and switches into the first <code>READY</code> one found; <code>scheduler_yield()</code>/<code>scheduler_sleep_current(ticks)</code> let a running task voluntarily give up the CPU. <code>scheduler_tick()</code> (called from the PIT IRQ) wakes sleeping processes whose deadline has passed.</li>
@@ -1069,7 +1084,7 @@ at the time.</p>
 <li><code>tools/docker_build.sh</code>, <code>tools/run_qemu.sh</code>: new helper scripts wrapping the Docker cross-compile image (<code>randomdude/gcc-cross-i686-elf</code>) and the QEMU invocation, replacing the manual instructions in <code>tools/setup_env.sh</code>.</li>
 <li><code>tools/Makefile</code>: cross-compiler switched from <code>x86_64-elf-gcc</code>/<code>-ld</code> to <code>i686-elf-gcc</code>/<code>-ld</code>; adds <code>kernel/context_switch.asm</code> to <code>ASM_SRCS</code> and <code>kernel/{process,scheduler}.c</code> to <code>C_SRCS</code>.</li>
 </ul>
-<h3 id="fixed-26"><a class="anchor" href="#fixed-26">Fixed</a></h3>
+<h3 id="fixed-27"><a class="anchor" href="#fixed-27">Fixed</a></h3>
 <ul>
 <li><code>kernel/memory/heap.c</code>: <code>kmalloc()</code>'s heap-expansion path now appends the newly grown region onto the existing free-block list (walking to the tail and coalescing with it if free) instead of overwriting <code>heap_start_ptr</code> with a block that only covers the last page — the v0.2.0 behavior effectively leaked every page allocated before the first expansion.</li>
 <li><code>kernel/memory/pmm.c</code>: the region marked used for the kernel image in <code>pmm_init()</code> grew from <code>0x10000</code> (64 KB) to <code>0x300000</code> (3 MB) bytes starting at <code>0x100000</code>, now that the process stacks and other statically-placed structures need more of low memory reserved.</li>
@@ -1077,7 +1092,7 @@ at the time.</p>
 <li><code>boot/linker.ld</code>: <code>.multiboot2</code> section gets <code>ALIGN(8)</code> and its header is wrapped in <code>KEEP(...)</code> so the linker can't garbage-collect it as unreferenced.</li>
 </ul>
 <h2 id="0-2-0-phase-2-pmm-vmm-kernel-heap"><a class="anchor" href="#0-2-0-phase-2-pmm-vmm-kernel-heap">[0.2.0] - Phase 2: PMM, VMM, kernel heap</a></h2>
-<h3 id="added-38"><a class="anchor" href="#added-38">Added</a></h3>
+<h3 id="added-39"><a class="anchor" href="#added-39">Added</a></h3>
 <ul>
 <li><code>kernel/memory/pmm.c</code>/<code>pmm.h</code>: bitmap-based Physical Memory Manager. Fixed bitmap at <code>0x202000</code> (right after the IDT), tracks up to 8192 pages (32 MB); <code>pmm_init(mem_upper)</code> marks everything used by default, frees high memory above 1 MB, then re-marks the kernel image (<code>0x100000</code>, 64 KB), the IDT region (<code>0x200000</code>, 12 KB) and low memory (<code>0x0F0000</code>, 64 KB) as used. <code>pmm_alloc_page</code>/<code>pmm_free_page</code>/<code>pmm_mark_used</code>/<code>pmm_mark_free</code>/<code>pmm_free_pages</code>/<code>pmm_total_pages</code>/<code>pmm_dump</code>.</li>
 <li><code>kernel/memory/vmm.c</code>/<code>vmm.h</code>: Virtual Memory Manager with a page directory at the fixed physical address <code>0x10A000</code> and page tables starting at <code>0x10B000</code>. <code>vmm_init()</code> identity-maps the first 8 MB (two page tables, <code>pt0</code>/<code>pt1</code>) and enables paging by setting <code>CR3</code> and the <code>CR0.PG</code> bit. <code>vmm_map_page</code>/<code>vmm_unmap_page</code>/<code>vmm_get_phys</code>/<code>vmm_dump</code>; page tables for not-yet-mapped directory entries are allocated on demand from a bump pointer (<code>pt_next</code>) into the reserved <code>PAGE_TABLE_START</code>-<code>PAGE_TABLE_END</code> range.</li>
@@ -1086,7 +1101,7 @@ at the time.</p>
 <li><code>tools/Makefile</code>: adds <code>kernel/memory/{pmm,vmm,heap}.c</code> to <code>C_SRCS</code> and creates <code>build/kernel/memory/</code> in <code>dirs</code>.</li>
 </ul>
 <h2 id="0-1-0-phase-1-gdt-idt-pic-pit-ps-2-keyboard"><a class="anchor" href="#0-1-0-phase-1-gdt-idt-pic-pit-ps-2-keyboard">[0.1.0] - Phase 1: GDT, IDT, PIC, PIT, PS/2 keyboard</a></h2>
-<h3 id="added-39"><a class="anchor" href="#added-39">Added</a></h3>
+<h3 id="added-40"><a class="anchor" href="#added-40">Added</a></h3>
 <ul>
 <li><code>kernel/gdt.c</code>/<code>gdt.h</code>: 5-entry GDT (null, kernel code, kernel data, user code, user data — the ring-3 entries are defined but not yet used by any code path) built with <code>gdt_set_entry()</code> and loaded via the new <code>kernel/gdt_flush.asm</code> (<code>lgdt</code> + segment register reload + far jump to reload <code>CS</code>).</li>
 <li><code>kernel/idt.c</code>/<code>idt.h</code>, <code>kernel/isr.asm</code>: 48-entry IDT placed at the fixed physical address <code>0x200000</code>, <code>idt_flush</code> (<code>lidt</code>), a generic <code>isr_handler()</code> that prints <code>*** EXCEPTION N ***</code> and halts, an <code>irq_handler()</code> dispatch table (<code>idt_register_handler</code>) that sends PIC EOI (<code>0x20</code>, plus <code>0xA0</code> for the slave) before invoking the registered callback, and hand-written <code>irq0</code>/<code>irq1</code> stubs in assembly (<code>pusha</code>/<code>call irq_handler</code>/<code>popa</code>/<code>iret</code>).</li>
@@ -1096,14 +1111,14 @@ at the time.</p>
 <li><code>kernel/main.c</code>: <code>kmain</code> now runs GDT → PIC (all 16 IRQs masked initially) → IDT → PIT (100 Hz) → keyboard init, then <code>sti</code>, and prints an <code>OK</code>/<code>FALHOU</code> status line per step (<code>print_tag</code>/<code>print_ok</code>) instead of the Phase 0 output.</li>
 <li><code>tools/Makefile</code>: <code>CFLAGS</code>/<code>ASM_SRCS</code>/<code>C_SRCS</code> extended for the five new files; the <code>debug</code>/GDB target and <code>-nostdinc</code> flag from Phase 0 were dropped in this pass.</li>
 </ul>
-<h3 id="fixed-27"><a class="anchor" href="#fixed-27">Fixed</a></h3>
+<h3 id="fixed-28"><a class="anchor" href="#fixed-28">Fixed</a></h3>
 <ul>
 <li>None — this is the first phase past the initial boot skeleton, so there's nothing to regress against yet.</li>
 </ul>
 <p>Note: a stray <code>kernel/main.c.save</code> editor backup (an accidental duplicate of <code>main.c</code> from mid-session with a couple of <code>#include</code> typos, e.g. <code>#include "timer.c"</code> instead of <code>timer.h</code>) was committed alongside this phase and stayed in the tree until it was removed in v0.20.1.</p>
 <h2 id="0-0-1-phase-0-boot-vga-driver"><a class="anchor" href="#0-0-1-phase-0-boot-vga-driver">[0.0.1] - Phase 0: boot + VGA driver</a></h2>
 <p>Initial commit. State of the tree at this tag:</p>
-<h3 id="added-40"><a class="anchor" href="#added-40">Added</a></h3>
+<h3 id="added-41"><a class="anchor" href="#added-41">Added</a></h3>
 <ul>
 <li><code>boot/boot.asm</code>: Multiboot2 header (<code>mb2_header</code>, magic <code>0xE85250D6</code>, i386 arch tag, checksum computed as a negative sum, one mandatory end tag) and <code>_start</code>, which disables interrupts, sets up a 16 KB <code>.bss</code> stack (<code>stack_bottom</code>/<code>stack_top</code>), pushes the Multiboot magic/info pointer GRUB leaves in <code>eax</code>/<code>ebx</code>, and calls <code>kmain</code>.</li>
 <li><code>boot/linker.ld</code>: links the kernel at <code>0x100000</code> (1 MB, where GRUB loads it), with <code>.multiboot2</code>, <code>.text</code>, <code>.rodata</code>, <code>.data</code>, <code>.bss</code> sections in that order and <code>.comment</code>/<code>.note*</code>/<code>.eh_frame*</code> discarded.</li>

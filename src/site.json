@@ -13,6 +13,7 @@
       "dev_branch": "nightly",
       "version_file": "kernel/version.h",
       "run_readme": "tools/release_readme.txt",
+      "guide": "docs/app-guide.md",
       "screens": {
         "tag": "v0.28.0"
       },

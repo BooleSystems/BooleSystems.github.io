@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// The "Try it" page: boots the latest release in v86 (assets/v86/). Nothing
+// The "Try it" page: boots the latest release (or its demo) in v86 (assets/v86/). Nothing
 // is downloaded until Start is pressed. Before booting, a short speed check
 // warns on a slow device and lets the visitor go ahead anyway.
 (function () {
@@ -66,6 +66,14 @@
     });
   }
 
+  // A plain release boots its blank disk, downloaded whole. A demo's disk is
+  // cut in parts that v86 fetches only when the system reads them.
+  function disk(buffer) {
+    if (!cfg.parts) return { buffer: buffer };
+    return { url: cfg.parts.url, size: cfg.parts.size, async: true,
+             use_parts: true, fixed_chunk_size: cfg.parts.chunk };
+  }
+
   // Download a gzipped file with progress, then unpack it. If something on
   // the way already unpacked it (a server adding Content-Encoding), use it as is.
   function fetchGz(url, onBytes) {
@@ -110,7 +118,7 @@
       say(S.loading.replace('{done}', mb(Math.min(got, total))).replace('{total}', mb(total)));
     }
     progress(0);
-    Promise.all([loadScript(cfg.lib), fetchGz(cfg.iso, progress), fetchGz(cfg.disk, progress)])
+    Promise.all([loadScript(cfg.lib), fetchGz(cfg.iso, progress), cfg.disk ? fetchGz(cfg.disk, progress) : null])
       .then(function (r) {
         say(S.booting);
         show(bar, false);
@@ -121,9 +129,9 @@
           bios: { url: cfg.bios },
           vga_bios: { url: cfg.vgabios },
           cdrom: { buffer: r[1] },
-          hda: { buffer: r[2] },
+          hda: disk(r[2]),
           boot_order: 0x123,
-          memory_size: 128 * 1024 * 1024,
+          memory_size: cfg.memory || 128 * 1024 * 1024,
           vga_memory_size: 16 * 1024 * 1024,
           screen: { container: vm, use_graphical_text: true },
           autostart: true

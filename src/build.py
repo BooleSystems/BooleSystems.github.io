@@ -119,6 +119,13 @@ T = {
         "try_license": "license", "try_source": "source",
         "try_mouse_free": "Click the screen to use the mouse in {name}. Esc gives the mouse back to the page.",
         "try_mouse_held": "The mouse is in {name}. Press Esc to get it back; the Esc button under the screen still sends Esc to {name}.",
+        "rc": "Release candidate",
+        "try_lead_demo": "Run {name} {tag} with DOOM right in this page, in an x86 emulator that works inside the browser. Nothing is installed.",
+        "try_demo_text": "To play: pick the DOOM tile, then Phase 1 or Phase 2 of Freedoom (a free game for the DOOM engine, shown here in a censored version). The game file is downloaded as it is read, up to {mb} more.",
+        "try_demo_note": "It all runs in your browser. Changes to the disk are thrown away when you leave the page.",
+        "try_demo_image": "Image: the demo files of release {tag}.",
+        "nav_guide": "App guide", "guide_title": "Writing a {name} app",
+        "guide_note": "From the repository, at {tag}.",
     },
     "pt": {
         "phase": "Fase %s: %s",
@@ -194,6 +201,13 @@ T = {
         "try_license": "licença", "try_source": "código",
         "try_mouse_free": "Clique na tela pra usar o mouse no {name}. O Esc devolve o mouse pra página.",
         "try_mouse_held": "O mouse está no {name}. Aperte Esc pra soltar; o botão Esc embaixo da tela continua mandando Esc pro {name}.",
+        "rc": "Versão candidata",
+        "try_lead_demo": "Rode o {name} {tag} com DOOM aqui mesmo nesta página, num emulador x86 que funciona dentro do navegador. Não precisa instalar nada.",
+        "try_demo_text": "Pra jogar: escolha o bloco DOOM e depois a Fase 1 ou a Fase 2 do Freedoom (um jogo livre pro motor do DOOM, aqui numa versão censurada). O arquivo do jogo é baixado conforme é lido, até mais {mb}.",
+        "try_demo_note": "Tudo roda no seu navegador. O que mudar no disco some quando você sai da página.",
+        "try_demo_image": "Imagem: os arquivos de demo da versão {tag}.",
+        "nav_guide": "Guia de apps", "guide_title": "Como escrever um app pro {name}",
+        "guide_note": "Texto em inglês, tirado do repositório na {tag}.",
     },
 }
 
@@ -237,8 +251,8 @@ def raw(repo, ref, path, optional=False):
 def fetch_project(p):
     repo = p["repo"]
     info = api("/repos/%s" % repo)
-    releases = [r for r in api("/repos/%s/releases?per_page=100" % repo)
-                if not r.get("draft") and not r.get("prerelease")]
+    published = [r for r in api("/repos/%s/releases?per_page=100" % repo) if not r.get("draft")]
+    releases = [r for r in published if not r.get("prerelease")]
     if not releases:
         # A project that has not shipped yet gets an overview page only. Its
         # first release brings the download, changelog and roadmap pages
@@ -276,6 +290,12 @@ def fetch_project(p):
         "has_docs": any(e["path"] == "docs" and e["type"] == "tree"
                         for e in api("/repos/%s/git/trees/%s" % (repo, tag)).get("tree", [])),
     }
+    # The newest release, a release candidate included, when it is newer than
+    # the stable one: the try-it demo and the app guide come from it.
+    newest = published[0] if published[0]["published_at"] > latest["published_at"] else latest
+    d["demo"] = newest if demo_asset(newest) else (latest if demo_asset(latest) else None)
+    d["guide_tag"] = newest["tag_name"]
+    d["guide"] = raw(repo, newest["tag_name"], p["guide"], optional=True) if p.get("guide") else None
     if p.get("dev_branch") and p.get("version_file"):
         vh = raw(repo, p["dev_branch"], p["version_file"], optional=True)
         if vh:
@@ -416,9 +436,18 @@ def run_command(readme):
     return None
 
 
+def demo_asset(release):
+    """The try-it demo of a release (BooleOS tools/make_demo.sh): a zip with
+    the demo ISO and a game disk cut in zstd parts."""
+    for a in release.get("assets", []):
+        if "-demo-" in a["name"] and a["name"].endswith(".zip"):
+            return a
+    return None
+
+
 def zip_asset(release):
     for a in release.get("assets", []):
-        if a["name"].endswith(".zip") and "docs" not in a["name"]:
+        if a["name"].endswith(".zip") and "docs" not in a["name"] and "-demo-" not in a["name"]:
             return a
     return (release.get("assets") or [None])[0]
 
@@ -524,6 +553,8 @@ def project_nav(lang, p, current):
         items.append(("roadmap/", t["roadmap"]))
     if try_tag(p):
         items.append(("try/", t["try"]))
+    if p.get("_has_guide"):
+        items.append(("app-guide/", t["nav_guide"]))
     if not p.get("_released"):
         return ""
     links = "".join('<a href="%s%s"%s>%s</a>' % (base, sub, ' aria-current="page"' if sub == current else "", esc(label))
@@ -1009,54 +1040,99 @@ def update_screens(p, d):
 # browser can't fetch them from the release itself.
 
 V86_VERSION = "0.5.494"
-TRY_FILES = ("image.iso.gz", "disk.img.gz")
+PART_SIZE = 1 << 20
+DEMO_PART = re.compile(r"^parts/(freedoom-disk-(\d+)-(\d+)\.img\.zst)$")
 
 
 def try_dir(p):
     return os.path.join(ROOT, "assets", "try", p["slug"])
 
 
+def demo_parts(p, tag):
+    """The disk parts of a demo, or [] for a plain release image. The folder
+    carries the tag: v86 builds the part names from the URL, so the usual
+    ?v= cannot be used to get past a cache."""
+    d = os.path.join(try_dir(p), tag)
+    if not os.path.isdir(d):
+        return []
+    return sorted(n for n in os.listdir(d) if n.endswith(".img.zst"))
+
+
 def try_tag(p):
     f = os.path.join(try_dir(p), "TAG")
-    if p.get("try") and os.path.exists(f) and all(os.path.exists(os.path.join(try_dir(p), n)) for n in TRY_FILES):
-        with open(f) as fh:
-            return fh.read().strip()
+    if not (p.get("try") and os.path.exists(f) and os.path.exists(os.path.join(try_dir(p), "image.iso.gz"))):
+        return None
+    with open(f) as fh:
+        tag = fh.read().strip()
+    if demo_parts(p, tag) or os.path.exists(os.path.join(try_dir(p), "disk.img.gz")):
+        return tag
     return None
 
 
+def try_release(d):
+    return d.get("demo") or d["latest"]
+
+
 def need_try(p, d):
-    return bool(p.get("try")) and bool(d["latest"]) and try_tag(p) != d["tag"]
+    return bool(p.get("try")) and bool(d["latest"]) and try_tag(p) != try_release(d)["tag_name"]
+
+
+def gzip_to(src, dst):
+    # mtime=0 and no file name in the header: the same release always gives
+    # the same bytes, so a rebuild never makes a new commit.
+    with open(src, "rb") as fin, open(dst, "wb") as raw_out:
+        with gzip.GzipFile(filename="", fileobj=raw_out, mode="wb", compresslevel=9, mtime=0) as gz:
+            shutil.copyfileobj(fin, gz)
 
 
 def update_try(p, d):
     if not need_try(p, d):
         return
+    rel = try_release(d)
+    tag = rel["tag_name"]
+    if not re.fullmatch(r"v[0-9A-Za-z.-]+", tag):
+        raise RuntimeError("unexpected release tag %r" % tag)
     work = tempfile.mkdtemp(prefix="bos-try-")
     try:
-        iso, disk = release_images(d["latest"], work)
-        if not iso or not disk:
-            print("try: the %s zip has no ISO and disk image, keeping the old image" % d["tag"], file=sys.stderr)
-            return
         new = os.path.join(work, "try")
         os.makedirs(new)
-        for src, name in ((iso, "image.iso.gz"), (disk, "disk.img.gz")):
-            # mtime=0 and no file name in the header: the same release always
-            # gives the same bytes, so a rebuild never makes a new commit.
-            with open(src, "rb") as fin, open(os.path.join(new, name), "wb") as raw_out:
-                with gzip.GzipFile(filename="", fileobj=raw_out, mode="wb", compresslevel=9, mtime=0) as gz:
-                    shutil.copyfileobj(fin, gz)
+        if d.get("demo"):
+            data = http_get(demo_asset(rel)["browser_download_url"], binary=True)
+            z = zipfile.ZipFile(io.BytesIO(data))
+            iso = os.path.join(work, "demo.iso")
+            with open(iso, "wb") as f:
+                f.write(z.read("booleos-demo.iso"))
+            os.makedirs(os.path.join(new, tag))
+            count = 0
+            for n in z.namelist():
+                m = DEMO_PART.match(n)
+                if m:
+                    with open(os.path.join(new, tag, m.group(1)), "wb") as f:
+                        f.write(z.read(n))
+                    count += 1
+            if not count:
+                raise RuntimeError("the %s demo zip has no disk parts" % tag)
+        else:
+            iso, disk = release_images(rel, work)
+            if not iso or not disk:
+                print("try: the %s zip has no ISO and disk image, keeping the old image" % tag, file=sys.stderr)
+                return
+            gzip_to(disk, os.path.join(new, "disk.img.gz"))
+        gzip_to(iso, os.path.join(new, "image.iso.gz"))
+        with open(os.path.join(new, "TAG"), "w") as f:
+            f.write(tag + "\n")
+        # The whole folder is replaced, so an old release's files do not stay.
         outdir = try_dir(p)
-        os.makedirs(outdir, exist_ok=True)
-        for name in TRY_FILES:
-            shutil.copyfile(os.path.join(new, name), os.path.join(outdir, name))
-        with open(os.path.join(outdir, "TAG"), "w") as f:
-            f.write(d["tag"] + "\n")
+        shutil.rmtree(outdir, ignore_errors=True)
+        shutil.copytree(new, outdir)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
 
 def try_bytes(p):
-    return sum(os.path.getsize(os.path.join(try_dir(p), n)) for n in TRY_FILES)
+    """What Start downloads before booting. Disk parts come later, on demand."""
+    names = ["image.iso.gz"] + ([] if demo_parts(p, try_tag(p)) else ["disk.img.gz"])
+    return sum(os.path.getsize(os.path.join(try_dir(p), n)) for n in names)
 
 
 def try_section(p, d, lang):
@@ -1079,6 +1155,7 @@ def project_try(lang, p, d):
     tag = try_tag(p)
     name = p["name"]
     slug = p["slug"]
+    parts = demo_parts(p, tag)
     keys = [("esc", "Esc"), ("left", "\u2190"), ("up", "\u2191"), ("down", "\u2193"), ("right", "\u2192"), ("enter", "Enter")]
     key_html = "".join('<button type="button" class="key" data-key="%s">%s</button>' % (k, esc(label)) for k, label in keys)
     config = {
@@ -1087,13 +1164,25 @@ def project_try(lang, p, d):
         "bios": "/assets/v86/seabios.bin?v=" + asset_version("assets/v86/seabios.bin"),
         "vgabios": "/assets/v86/vgabios.bin?v=" + asset_version("assets/v86/vgabios.bin"),
         "iso": "/assets/try/%s/image.iso.gz?v=%s" % (slug, tag),
-        "disk": "/assets/try/%s/disk.img.gz?v=%s" % (slug, tag),
+        "disk": None if parts else "/assets/try/%s/disk.img.gz?v=%s" % (slug, tag),
         "bytes": try_bytes(p),
         "ready": p["try"].get("ready") if isinstance(p["try"], dict) else None,
         "text": {k[4:]: t[k].format(name=name) for k in
                  ("try_checking", "try_slow", "try_booting", "try_running", "try_off", "try_nosupport",
                   "try_mouse_free", "try_mouse_held")},
     }
+    intro = md(read_content(slug + "-try", lang))
+    lead, note, image_key, badge = t["try_lead"], t["try_note"], "try_image", version_badge(p, d, lang)
+    if parts:
+        config["parts"] = {"url": "/assets/try/%s/%s/freedoom-disk.img.zst" % (slug, tag),
+                           "size": len(parts) * PART_SIZE, "chunk": PART_SIZE}
+        config["memory"] = 256 << 20
+        extra = sum(os.path.getsize(os.path.join(try_dir(p), tag, n)) for n in parts)
+        lead = t["try_lead_demo"].format(name=name, tag=tag)
+        intro += "<p>%s</p>" % esc(t["try_demo_text"].format(mb=t["size_mb"].format(extra / 1e6)))
+        note, image_key = t["try_demo_note"], "try_demo_image"
+        if "-rc" in tag:
+            badge = '<span class="version next"><span class="vlabel">%s</span> %s</span>' % (esc(t["rc"]), esc(tag))
     # Keep "{done}", "{total}" and "{msg}" for the script to fill in.
     config["text"]["loading"] = t["try_loading"]
     config["text"]["error"] = t["try_error"]
@@ -1102,7 +1191,7 @@ def project_try(lang, p, d):
         v86='<a href="https://github.com/copy/v86">v86</a> %s' % V86_VERSION,
         license='<a href="/assets/v86/LICENSE">%s</a>' % esc(t["try_license"]),
         source='<a href="https://www.seabios.org">%s</a>' % esc(t["try_source"]))
-    image = esc(t["try_image"].format(tag=tag))
+    image = esc(t[image_key].format(tag=tag))
     image = image.replace(esc(tag), '<a href="https://github.com/%s/releases/tag/%s">%s</a>' % (esc(p["repo"]), esc(tag), esc(tag)), 1)
     body = """<section class="hero small-hero"><h1>%(title)s</h1>%(badge)s<p class="tagline">%(lead)s</p></section>
 <section class="try" id="try">
@@ -1125,16 +1214,30 @@ def project_try(lang, p, d):
 </section>
 <script type="application/json" id="try-config">%(cfg)s</script>
 <script src="/assets/try.js?v=%(js_v)s" defer></script>""" % {
-        "title": esc(t["try_title"].format(name=name)), "badge": version_badge(p, d, lang),
-        "lead": esc(t["try_lead"]), "intro": md(read_content(slug + "-try", lang)),
+        "title": esc(t["try_title"].format(name=name)), "badge": badge,
+        "lead": esc(lead), "intro": intro,
         "start": esc(t["try_start"].format(name=name)),
         "about": esc(t["try_about"].format(mb=t["size_mb"].format(try_bytes(p) / 1e6))),
         "anyway": esc(t["try_anyway"]), "cancel": esc(t["try_cancel"]), "keys": key_html,
         "type_label": esc(t["try_type_label"].format(name=name)), "send": esc(t["try_send"]),
-        "full": esc(t["try_full"]), "stop": esc(t["try_stop"]), "note": esc(t["try_note"]),
+        "full": esc(t["try_full"]), "stop": esc(t["try_stop"]), "note": esc(note),
         "image": image, "credit": credit, "cfg": cfg_json, "js_v": asset_version("assets/try.js")}
-    return page(lang, "/%s/try/" % slug, t["try_title"].format(name=name), t["try_lead"],
+    return page(lang, "/%s/try/" % slug, t["try_title"].format(name=name), lead,
                 project_nav(lang, p, "try/") + body, slug)
+
+
+def project_guide(lang, p, d):
+    t = T[lang]
+    tag = d["guide_tag"]
+    title = t["guide_title"].format(name=p["name"])
+    folder = os.path.dirname(p["guide"])
+    # Relative links in the file point next to it in the repository.
+    text = re.sub(r"\]\((?!https?:|mailto:|#)", "](%s/" % folder, d["guide"])
+    text = re.sub(r"^# .*\n", "", text, count=1)
+    body = """<section class="hero small-hero"><h1>%s</h1><p class="muted small">%s</p></section>
+<section class="doc">%s</section>""" % (
+        esc(title), esc(t["guide_note"].format(tag=tag)), add_heading_ids(md(text, p["repo"], tag)))
+    return page(lang, "/%s/app-guide/" % p["slug"], title, title, project_nav(lang, p, "app-guide/") + body, p["slug"])
 
 
 # --------------------------------------------------------------------------
@@ -1159,6 +1262,7 @@ def main():
         p["_released"] = bool(data[p["slug"]]["tag"])
         p["_has_changelog"] = bool(data[p["slug"]]["changelog"])
         p["_has_roadmap"] = bool(data[p["slug"]]["roadmap"])
+        p["_has_guide"] = bool(data[p["slug"]].get("guide"))
 
     if "--need-screens" in sys.argv:
         need = any(need_screens(p, data[p["slug"]]) for p in projects)
@@ -1189,6 +1293,8 @@ def main():
                 out[base + "roadmap/index.html"] = project_doc(lang, p, d, "roadmap")
             if try_tag(p):
                 out[base + "try/index.html"] = project_try(lang, p, d)
+            if p["_has_guide"]:
+                out[base + "app-guide/index.html"] = project_guide(lang, p, d)
 
     for path, text in out.items():
         write(path, text)

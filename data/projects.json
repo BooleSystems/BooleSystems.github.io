@@ -8,7 +8,7 @@
     "dev": {
       "desc": "ABI 1.0 release candidate",
       "phase": "35",
-      "version": "1.0.0-rc.6"
+      "version": "1.0.0-nightly"
     },
     "published_at": "2026-12-23T15:38:01Z",
     "tag": "v0.34.5"

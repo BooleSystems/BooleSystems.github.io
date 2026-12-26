@@ -25,24 +25,24 @@
   <a class="lang" href="/pt/booleos/app-guide/" hreflang="pt" lang="pt" title="Português">PT</a>
 </header>
 <main>
-<nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/booleos/">Overview</a><a href="/booleos/download/">Download</a><a href="/booleos/changelog/">Changelog</a><a href="/booleos/roadmap/">Roadmap</a><a href="/booleos/try/">Try it</a><a href="/booleos/app-guide/" aria-current="page">App guide</a></div></nav><section class="hero small-hero"><h1>Writing a BooleOS app</h1><p class="muted small">From the repository, at v1.0.0-rc.5.</p></section>
+<nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/booleos/">Overview</a><a href="/booleos/download/">Download</a><a href="/booleos/changelog/">Changelog</a><a href="/booleos/roadmap/">Roadmap</a><a href="/booleos/try/">Try it</a><a href="/booleos/app-guide/" aria-current="page">App guide</a></div></nav><section class="hero small-hero"><h1>Writing a BooleOS app</h1><p class="muted small">From the repository, at v1.0.0-rc.6.</p></section>
 <section class="doc"><p>This guide is for someone who wants to write a program for BooleOS 1.x and
 have it keep working. It walks through the setup, a first program, what a
 program may use, how to ship it, and what BooleOS promises in return. The
-reference for each library function is <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.5/docs/sdk.md">sdk.md</a>, and for each system
-call <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.5/docs/syscalls.md">syscalls.md</a>.</p>
+reference for each library function is <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.6/docs/sdk.md">sdk.md</a>, and for each system
+call <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.6/docs/syscalls.md">syscalls.md</a>.</p>
 <h2 id="the-promise"><a class="anchor" href="#the-promise">The promise</a></h2>
 <p>The interface between programs and the kernel was reviewed and set to ABI
-1.0 (<a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.5/docs/abi-review-1.0.md">abi-review-1.0.md</a>). <strong>During the release
+1.0 (<a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.6/docs/abi-review-1.0.md">abi-review-1.0.md</a>). <strong>During the release
 candidates (<code>v1.0.0-rc.N</code>) it is a candidate:</strong> if testing them shows a
 problem, it may still change, and a program built against a release candidate
 may need to be rebuilt. It is frozen for good at <code>v1.0.0</code>. From then on:</p>
 <ul>
 <li><strong>A program built for BooleOS 1.x (from <code>v1.0.0</code>) runs, unchanged, on
   every later 1.x release</strong> of the same architecture (32-bit x86 today). Only a 2.0 may
-  break that (<a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.5/docs/compatibility.md">compatibility.md</a>, section 1).</li>
+  break that (<a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.6/docs/compatibility.md">compatibility.md</a>, section 1).</li>
 <li>The promise covers what is written down: the system calls as
-  <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.5/docs/syscalls.md">syscalls.md</a> describes them (numbers, arguments, results,
+  <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.6/docs/syscalls.md">syscalls.md</a> describes them (numbers, arguments, results,
   error codes, structure layouts), the program format the loader accepts,
   and the behavior a program can see that a <code>docs/*.md</code> file describes.
   Anything not written down is not promised.</li>
@@ -58,7 +58,7 @@ may need to be rebuilt. It is frozen for good at <code>v1.0.0</code>. From then 
 </ul>
 <h2 id="set-up"><a class="anchor" href="#set-up">Set up</a></h2>
 <p>You need the BooleOS repository, the <code>i686-elf-gcc</code> cross-compiler, QEMU and
-<code>mtools</code>. <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.5/docs/setup.md">setup.md</a> installs them on Linux and Windows (WSL). Then
+<code>mtools</code>. <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.6/docs/setup.md">setup.md</a> installs them on Linux and Windows (WSL). Then
 build the system once:</p>
 <pre><code>cd tools
 make
@@ -86,7 +86,7 @@ program ends, and Ctrl+C ends it early unless the program reads the keyboard
 itself. Close QEMU before injecting again.</p>
 <p>Programs are <code>.bapp</code> files (an ELF executable inside). The entry point is
 <code>_start</code>, and a program ends with <code>nos_exit()</code> or <code>exit()</code>: <code>_start</code> has
-nowhere to return to. "Starting a program" in <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.5/docs/sdk.md">sdk.md</a> lists the
+nowhere to return to. "Starting a program" in <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.6/docs/sdk.md">sdk.md</a> lists the
 exact start state.</p>
 <h2 id="name-version-and-needs"><a class="anchor" href="#name-version-and-needs">Name, version and needs</a></h2>
 <p>One line in any source file names the program and says what it needs:</p>
@@ -98,7 +98,7 @@ clear line on a machine that lacks them, instead of letting it fail halfway.</p>
 <h2 id="what-a-program-may-use"><a class="anchor" href="#what-a-program-may-use">What a program may use</a></h2>
 <p>A program reaches the kernel only through libnos (<code>booleos.h</code>) and the small
 C library on top of it (<code>&lt;stdio.h&gt;</code>, <code>&lt;stdlib.h&gt;</code>, <code>&lt;string.h&gt;</code> and a few
-more, listed in <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.5/docs/sdk.md">sdk.md</a>, "The C library"). There is no assembly in
+more, listed in <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.6/docs/sdk.md">sdk.md</a>, "The C library"). There is no assembly in
 a program and no raw system call: that is what lets the same source build
 for the ports that come after 1.0.</p>
 <p>For each job, the calls to use:</p>
@@ -116,11 +116,11 @@ for the ports that come after 1.0.</p>
 </tr>
 <tr>
 <td>read keys and the mouse as events</td>
-<td><code>nos_input_event</code> (<a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.5/docs/input.md">input.md</a>)</td>
+<td><code>nos_input_event</code> (<a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.6/docs/input.md">input.md</a>)</td>
 </tr>
 <tr>
 <td>draw</td>
-<td><code>nos_fb_info</code>, <code>nos_fb_take</code>, <code>nos_fb_blit</code> (<a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.5/docs/graphics.md">graphics.md</a>)</td>
+<td><code>nos_fb_info</code>, <code>nos_fb_take</code>, <code>nos_fb_blit</code> (<a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.6/docs/graphics.md">graphics.md</a>)</td>
 </tr>
 <tr>
 <td>files</td>
@@ -170,7 +170,7 @@ for the ports that come after 1.0.</p>
 <h2 id="write-it-so-it-ports"><a class="anchor" href="#write-it-so-it-ports">Write it so it ports</a></h2>
 <p>The promise is per architecture. A program built for 32-bit x86 keeps
 running there, and its source builds for a later port if it follows a few
-rules (<a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.5/docs/compatibility.md">compatibility.md</a>, section 3):</p>
+rules (<a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.6/docs/compatibility.md">compatibility.md</a>, section 3):</p>
 <ul>
 <li>no assembly and no <code>int 0x80</code> of your own;</li>
 <li>fixed-width types (<code>uint32_t</code>, <code>uint64_t</code>) in anything written to a file
@@ -186,10 +186,10 @@ can carry the builds of later ports too, make an app directory:</p>
 </code></pre>
 <p>writes <code>out/NOTES.APP/</code> (the name is up to 8 characters) with <code>I686.BAPP</code> and a <code>MANIFEST</code> (name, version,
 architectures, ABI). <code>run notes.app</code> loads the build for the machine it runs
-on. The layout is in <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.5/docs/compatibility.md">compatibility.md</a>, "Apps with more
+on. The layout is in <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.6/docs/compatibility.md">compatibility.md</a>, "Apps with more
 than one architecture".</p>
 <p>To show it in Raster, the graphical launcher, add a line to <code>/apps.txt</code> on
-the disk: <code>notes.app|Notes|my notes</code>. <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.5/docs/graphics.md">graphics.md</a>, section
+the disk: <code>notes.app|Notes|my notes</code>. <a href="https://github.com/BooleSystems/BooleOS/blob/v1.0.0-rc.6/docs/graphics.md">graphics.md</a>, section
 Raster, has the format.</p>
 <h2 id="before-you-publish"><a class="anchor" href="#before-you-publish">Before you publish</a></h2>
 <ul>

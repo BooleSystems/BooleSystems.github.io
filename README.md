@@ -11,7 +11,7 @@ Versions, downloads, the changelog, the roadmap, the run command and the screens
 | On the site | Comes from |
 |---|---|
 | Version badge, downloads, release list | GitHub Releases API (latest published release) |
-| Changelog page | `CHANGELOG.md` at the latest release tag |
+| Changelog page | `CHANGELOG.md` at the latest release tag, each entry translated from `translations/CHANGELOG.<lang>.md` |
 | Roadmap page, "what it can do", progress bar | the phase table in `ROADMAP.md` at the latest release tag |
 | "Run it" command | `tools/release_readme.txt` at the latest release tag |
 | "In development" line | `kernel/version.h` on the `nightly` branch |

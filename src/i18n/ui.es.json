@@ -32,6 +32,7 @@
   "all_releases": "Ver todas las versiones",
   "full_changelog": "Registro de cambios completo",
   "full_roadmap": "Hoja de ruta completa",
+  "partial_note": "Algunas versiones todavía no están traducidas y aparecen en inglés.",
   "repo_text_note": "Esta lista viene directamente del repositorio, que está escrito en inglés.",
   "date": "Fecha",
   "version": "Versión",

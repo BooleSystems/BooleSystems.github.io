@@ -41,6 +41,7 @@
       "slug": "balun",
       "name": "Balun",
       "repo": "BooleSystems/balun",
+      "dev_branch": "nightly",
       "tagline": {
         "en": "Runs BooleOS programs on Linux and Windows by translating their system calls.",
         "pt": "Roda programas do BooleOS no Linux e no Windows traduzindo as chamadas de sistema deles."

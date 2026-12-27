@@ -33,6 +33,7 @@
   "all_releases": "查看所有版本",
   "full_changelog": "完整更新日志",
   "full_roadmap": "完整路线图",
+  "partial_note": "部分版本尚未翻译，以英文显示。",
   "repo_text_note": "此列表直接取自仓库，仓库内容用英文编写。",
   "date": "日期",
   "version": "版本",

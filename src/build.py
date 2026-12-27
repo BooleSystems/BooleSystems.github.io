@@ -71,6 +71,7 @@ T = {
         "dev_closed": "{version}{desc} is done on the <code>{branch}</code> branch and is going through the release tests. Until it passes, the stable release is the one to download.",
         "all_releases": "See all releases",
         "full_changelog": "Full changelog", "full_roadmap": "Full roadmap",
+        "partial_note": "",
         "repo_text_note": "",
         "date": "Date", "version": "Version", "files": "Files",
         "planned": "Planned", "status_done": "Done",
@@ -153,6 +154,7 @@ T = {
         "dev_closed": "A {version}{desc} está pronta na branch <code>{branch}</code> e passando pelos testes de release. Até passar, a versão pra baixar é a estável.",
         "all_releases": "Ver todas as versões",
         "full_changelog": "Changelog completo", "full_roadmap": "Roadmap completo",
+        "partial_note": "Algumas versões ainda não foram traduzidas e aparecem em inglês.",
         "repo_text_note": "Esta lista vem direto do repositório, que é escrito em inglês.",
         "date": "Data", "version": "Versão", "files": "Arquivos",
         "planned": "Planejada", "status_done": "Pronta",
@@ -402,12 +404,57 @@ def translate_sections(p, lang, readme, refs):
     return None
 
 
+# translations/CHANGELOG.<lang>.md carries one hash per entry, not one for the
+# file: the changelog page shows the file at a release tag, and every release
+# adds an entry to it.
+ENTRY_STAMP = re.compile(r"(?m)^<!-- entry-sha256: ([0-9a-f]{16}) -->\n")
+# Added to a heading when a maintenance release is copied into another branch.
+RELEASE_MARK = re.compile(r"[ \t]*\[release-[0-9.]+\]")
+
+
+def entry_key(section):
+    """The hash that names a changelog entry, its release mark left out."""
+    head, _, body = section.partition("\n")
+    return source_hash((RELEASE_MARK.sub("", head) + "\n" + body).strip())
+
+
+def translate_changelog(p, lang, english, refs):
+    """(text, path, ref, complete) of the changelog in one language, or None.
+    Each translated entry is matched to the English entry it was made from, at
+    any of the refs, so a tag can use a translation committed after it. An
+    entry without one stays in English."""
+    path = "translations/CHANGELOG.%s.md" % SUFFIX[lang]
+    found, source = {}, None
+    for ref in refs:
+        parts = ENTRY_STAMP.split(raw(p["repo"], ref, path, optional=True) or "")
+        for key, body in zip(parts[1::2], parts[2::2]):
+            found.setdefault(key, (body.strip(), ref))
+    out, complete = [], True
+    for entry in re.split(r"(?m)^(?=## )", english):
+        translated = found.get(entry_key(entry))
+        head, _, body = entry.partition("\n")
+        if translated is None:
+            # An empty "## [Unreleased]" has nothing to translate.
+            complete = complete and not body.strip()
+            out.append(entry.strip())
+            continue
+        source = source or translated[1]
+        thead, _, tbody = translated[0].partition("\n")
+        mark = RELEASE_MARK.search(head)
+        out.append(RELEASE_MARK.sub("", thead) + (mark.group(0) if mark else "") + "\n" + tbody)
+    if source is None:
+        return None
+    return "\n\n".join(out) + "\n", path, source, complete
+
+
 def fetch_translations(p, d, refs):
-    d["roadmap_tr"], d["sections_tr"] = {}, {}
+    d["roadmap_tr"], d["sections_tr"], d["changelog_tr"] = {}, {}, {}
     readme = None
     if p.get("readme_sections"):
         readme = raw(p["repo"], d["branch"], "README.md", optional=True)
     for lang in LANGS[1:]:
+        if d["changelog"]:
+            d["changelog_tr"][lang] = translate_changelog(p, lang, d["changelog"], refs)
         if d["roadmap"]:
             d["roadmap_tr"][lang] = find_translation(p["repo"], "ROADMAP.md", lang, d["roadmap"], refs)
         if readme:
@@ -1024,9 +1071,11 @@ def project_doc(lang, p, d, kind):
     text = d[kind]
     fname, ref = {"changelog": "CHANGELOG.md", "roadmap": "ROADMAP.md"}[kind], d["tag"]
     shown = text
-    translated = d["roadmap_tr"].get(lang) if kind == "roadmap" else None
+    translated = d["%s_tr" % kind].get(lang)
+    complete = True
     if translated:
-        shown, fname, ref = translated
+        shown, fname, ref = translated[:3]
+        complete = kind == "roadmap" or translated[3]
     rendered = add_heading_ids(md(shown, p["repo"], ref))
     # Drop the file's own H1; the page has one.
     rendered = re.sub(r"^<h1>.*?</h1>\s*", "", rendered, count=1)
@@ -1046,6 +1095,8 @@ def project_doc(lang, p, d, kind):
     note = ""
     if not translated and t["repo_text_note"]:
         note = '<p class="muted small">%s</p>' % esc(t["repo_text_note"])
+    elif not complete:
+        note = '<p class="muted small">%s</p>' % esc(t["partial_note"])
     src = '<p class="muted small">%s</p>' % esc(t["see_full_md"].format(file=fname, ref=ref))
     body = '<section class="hero small-hero"><h1>%s %s</h1>%s</section>%s<section class="doc">%s%s%s</section>%s' % (
         esc(p["name"]), esc(t[kind]), version_badge(p, d, lang), extra, note, src, rendered,

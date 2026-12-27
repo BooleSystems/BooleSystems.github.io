@@ -1,0 +1,3 @@
+- **`nightly`**：所有日常工作。任何内容都可以推送到这里。
+- **`current`**：`nightly` 的提交只有在通过 `make test`（无界面的 QEMU 用例，覆盖启动、磁盘、网络、Safe Mode、selftest 和内存泄漏）并且 CI 运行成功后，才能进入这里。
+- **`stable`**：只放发布版本。在给版本打标签之前，`make test-stable` 会构建发布用的 zip 并测试这个 zip：BIOS 和 UEFI 启动、连续 300 次启动、Safe Mode、GRUB 中的上一个版本条目，以及对发布检查清单本身的检查。

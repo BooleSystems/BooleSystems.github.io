@@ -1,0 +1,5 @@
+Balun ejecuta en Linux y Windows programas compilados para BooleOS, con macOS y Android previstos para más adelante. Carga el programa de BooleOS en un proceso normal del anfitrión y responde él mismo a sus llamadas al sistema, con los archivos, las tuberías y la terminal del anfitrión, así que el programa se ejecuta en una terminal sin arrancar BooleOS en una máquina virtual. Los programas que dibujan, como el escritorio Raster, reciben una ventana.
+
+Empezó en diciembre de 2026 como herramienta de pruebas para BooleOS. Sus pruebas compilan los programas de usuario de BooleOS y los ejecutan con Balun en cada push y una vez al día, de modo que un cambio en cualquiera de los dos lados que rompa el otro se nota pronto. El código está dividido en dos: el lado de BooleOS, que es igual en todas partes, y una capa de anfitrión para cada sistema en el que se ejecuta, por ahora Linux y Windows.
+
+Igual que BooleOS, lo escribe Claude Code. El nombre viene de la electrónica: un balun es el pequeño transformador que conecta una línea balanceada con una no balanceada, dos lados que llevan la misma señal de formas distintas.

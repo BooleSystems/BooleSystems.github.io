@@ -1,0 +1,22 @@
+{
+  "A bare-metal x86 operating system written from scratch in C99 and assembly.": "एक bare-metal x86 ऑपरेटिंग सिस्टम, जो C99 और असेंबली में शुरू से लिखा गया है।",
+  "Kernel and programs under GPL-3.0-or-later with a system call exception, the libraries programs link against (user/lib) and the SDK template under MIT. Details:": "कर्नेल और प्रोग्राम सिस्टम कॉल अपवाद के साथ GPL-3.0-or-later के तहत हैं; जिन लाइब्रेरी से प्रोग्राम लिंक होते हैं (user/lib) वे और SDK टेम्पलेट MIT के तहत हैं। विवरण:",
+  "Runs BooleOS programs on Linux and Windows by translating their system calls.": "BooleOS के प्रोग्रामों को उनकी सिस्टम कॉल का अनुवाद करके Linux और Windows पर चलाता है।",
+  "GPL-3.0-or-later. Details:": "GPL-3.0-or-later. विवरण:",
+  "Windows": "Windows",
+  "The zip holds balun.exe and balun-gui.exe for 64-bit Windows. Keep both in the same folder: balun-gui.exe opens the window for programs that draw, such as Raster. Scoop installs it and keeps it up to date:": "zip में 64-bit Windows के लिए balun.exe और balun-gui.exe हैं। दोनों को एक ही फ़ोल्डर में रखें: Raster जैसे ग्राफ़िक्स दिखाने वाले प्रोग्रामों के लिए विंडो balun-gui.exe खोलता है। Scoop इसे इंस्टॉल करता है और अपडेट रखता है:",
+  "Linux": "Linux",
+  "Debian / Ubuntu": "Debian / Ubuntu",
+  "Debian 12 or later, Ubuntu 24.04 or later. apt also installs SDL2 for the window.": "Debian 12 या बाद का, Ubuntu 24.04 या बाद का। apt विंडो के लिए SDL2 भी इंस्टॉल करता है।",
+  "Fedora": "Fedora",
+  "dnf also installs SDL2 for the window.": "dnf विंडो के लिए SDL2 भी इंस्टॉल करता है।",
+  "openSUSE": "openSUSE",
+  "The same RPM as Fedora. It is not signed, so zypper needs --allow-unsigned-rpm.": "Fedora वाला ही RPM। यह साइन किया हुआ नहीं है, इसलिए zypper को --allow-unsigned-rpm चाहिए।",
+  "Arch Linux": "Arch Linux",
+  "A new version means downloading the new file and running the same command.": "नए वर्शन के लिए नई फ़ाइल डाउनलोड करके यही कमांड चलानी होती है।",
+  "Other distros": "दूसरे डिस्ट्रो",
+  "The two programs on their own. balun is static; balun-gui needs SDL2 from your distro. Both have to sit in the same folder with these names:": "सिर्फ़ दोनों प्रोग्राम। balun स्टैटिक है; balun-gui को आपके डिस्ट्रो का SDL2 चाहिए। दोनों को इन्हीं नामों से एक ही फ़ोल्डर में रखना ज़रूरी है:",
+  "macOS": "macOS",
+  "Android": "Android",
+  "The BooleOS programs it runs come from a BooleOS build; the README explains how to make them.": "यह जो BooleOS प्रोग्राम चलाता है, वे BooleOS के बिल्ड से आते हैं; उन्हें बनाने का तरीका README में है।"
+}

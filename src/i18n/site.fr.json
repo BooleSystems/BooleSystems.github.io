@@ -1,0 +1,22 @@
+{
+  "A bare-metal x86 operating system written from scratch in C99 and assembly.": "Un système d'exploitation x86 bare metal écrit de zéro en C99 et en assembleur.",
+  "Kernel and programs under GPL-3.0-or-later with a system call exception, the libraries programs link against (user/lib) and the SDK template under MIT. Details:": "Noyau et programmes sous GPL-3.0-or-later avec une exception pour les appels système, bibliothèques auxquelles les programmes sont liés (user/lib) et modèle du SDK sous MIT. Détails :",
+  "Runs BooleOS programs on Linux and Windows by translating their system calls.": "Exécute des programmes BooleOS sous Linux et Windows en traduisant leurs appels système.",
+  "GPL-3.0-or-later. Details:": "GPL-3.0-or-later. Détails :",
+  "Windows": "Windows",
+  "The zip holds balun.exe and balun-gui.exe for 64-bit Windows. Keep both in the same folder: balun-gui.exe opens the window for programs that draw, such as Raster. Scoop installs it and keeps it up to date:": "Le zip contient balun.exe et balun-gui.exe pour Windows 64 bits. Gardez les deux dans le même dossier : balun-gui.exe ouvre la fenêtre des programmes qui dessinent, comme Raster. Scoop l'installe et le tient à jour :",
+  "Linux": "Linux",
+  "Debian / Ubuntu": "Debian / Ubuntu",
+  "Debian 12 or later, Ubuntu 24.04 or later. apt also installs SDL2 for the window.": "Debian 12 ou plus récent, Ubuntu 24.04 ou plus récent. apt installe aussi SDL2 pour la fenêtre.",
+  "Fedora": "Fedora",
+  "dnf also installs SDL2 for the window.": "dnf installe aussi SDL2 pour la fenêtre.",
+  "openSUSE": "openSUSE",
+  "The same RPM as Fedora. It is not signed, so zypper needs --allow-unsigned-rpm.": "Le même RPM que pour Fedora. Il n'est pas signé, zypper a donc besoin de --allow-unsigned-rpm.",
+  "Arch Linux": "Arch Linux",
+  "A new version means downloading the new file and running the same command.": "Pour passer à une nouvelle version, téléchargez le nouveau fichier et lancez la même commande.",
+  "Other distros": "Autres distributions",
+  "The two programs on their own. balun is static; balun-gui needs SDL2 from your distro. Both have to sit in the same folder with these names:": "Les deux programmes seuls. balun est statique ; balun-gui a besoin du SDL2 de votre distribution. Les deux doivent se trouver dans le même dossier avec ces noms :",
+  "macOS": "macOS",
+  "Android": "Android",
+  "The BooleOS programs it runs come from a BooleOS build; the README explains how to make them.": "Les programmes BooleOS qu'il exécute viennent d'une compilation de BooleOS ; le README explique comment les produire."
+}

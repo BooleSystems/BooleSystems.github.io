@@ -1,0 +1,5 @@
+Balun exécute sous Linux et Windows des programmes compilés pour BooleOS ; macOS et Android sont prévus pour plus tard. Il charge le programme BooleOS dans un processus ordinaire de l'hôte et répond lui-même à ses appels système, avec les fichiers, les tubes et le terminal de l'hôte. Le programme tourne donc dans un terminal sans démarrer BooleOS dans une machine virtuelle. Les programmes qui dessinent, comme le bureau Raster, ont une fenêtre.
+
+Il est né en décembre 2026 comme outil de test pour BooleOS. Ses tests compilent les programmes utilisateur de BooleOS et les exécutent sous Balun à chaque push et une fois par jour, de sorte qu'un changement d'un côté qui casse l'autre se voit vite. Le code est divisé en deux : le côté BooleOS, identique partout, et une couche hôte pour chaque système sur lequel il tourne, Linux et Windows pour l'instant.
+
+Comme BooleOS, il est écrit par Claude Code. Le nom vient de l'électronique : un balun est le petit transformateur qui relie une ligne symétrique à une ligne asymétrique, deux côtés qui transportent le même signal de façons différentes.

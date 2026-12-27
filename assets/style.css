@@ -39,11 +39,23 @@ code { background: rgba(110,118,129,.18); border-radius: 4px; padding: 1px 5px; 
 .tabs a { color: var(--muted); padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
 .tabs a:hover { color: var(--bright); background: rgba(139,148,158,.1); text-decoration: none; }
 .tabs a[aria-current="true"] { color: var(--bright); background: rgba(88,166,255,.12); }
-.lang {
-  grid-area: lang; font-family: var(--mono); font-size: .78rem; font-weight: 700; color: var(--muted);
+.lang { grid-area: lang; position: relative; font-family: var(--mono); font-size: .78rem; font-weight: 700; }
+.lang > summary {
+  list-style: none; cursor: pointer; color: var(--muted); user-select: none;
   border: 1px solid rgba(139,148,158,.3); border-radius: 6px; padding: 3px 8px; line-height: 1.4;
 }
-.lang:hover { color: var(--bright); border-color: var(--blue); text-decoration: none; }
+.lang > summary::-webkit-details-marker { display: none; }
+.lang > summary::after { content: " \25BE"; }
+.lang > summary:hover, .lang[open] > summary { color: var(--bright); border-color: var(--blue); }
+.lang ul {
+  position: absolute; right: 0; top: calc(100% + 6px); margin: 0; padding: 4px; list-style: none;
+  min-width: 10em; background: #161b22; border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+}
+.lang li { margin: 0; }
+.lang a { display: block; padding: 7px 10px; border-radius: 6px; color: var(--muted); font-family: var(--sans); font-size: .9rem; font-weight: 400; white-space: nowrap; }
+.lang a:hover { color: var(--bright); background: rgba(139,148,158,.1); text-decoration: none; }
+.lang a[aria-current="true"] { color: var(--bright); background: rgba(88,166,255,.12); }
 /* The header has the same single row on every page and every width. */
 @media (max-width: 520px) {
   .top { gap: 0 10px; padding: 10px 14px; }

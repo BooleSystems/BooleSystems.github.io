@@ -1,0 +1,3 @@
+- **`nightly`** : tout le travail quotidien. On peut y pousser n'importe quoi.
+- **`current`** : un commit de `nightly` n'arrive ici qu'une fois que `make test` a réussi dessus (des cas QEMU sans affichage pour le démarrage, le disque, le réseau, Safe Mode, le selftest et les fuites de mémoire) et que son exécution de CI est au vert.
+- **`stable`** : les versions publiées uniquement. Avant de poser le tag d'une version, `make test-stable` construit le zip de publication et teste ce zip : démarrage BIOS et UEFI, 300 démarrages d'affilée, Safe Mode, l'entrée de la version précédente dans GRUB, et une vérification de la checklist de publication elle-même.

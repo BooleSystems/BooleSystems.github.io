@@ -20,6 +20,7 @@ GitHub outage never publishes a half-empty site.
 
 import datetime
 import gzip
+import hashlib
 import html
 import io
 import json
@@ -38,7 +39,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 API = "https://api.github.com"
 RAW = "https://raw.githubusercontent.com"
-LANGS = ("en", "pt")
+LANGS = ("en", "pt", "es", "zh", "hi", "fr")
+HTML_LANG = {"en": "en", "pt": "pt-BR", "es": "es", "zh": "zh-CN", "hi": "hi", "fr": "fr"}
+# Translated repository files are translations/<NAME>.<suffix>.md.
+SUFFIX = {"pt": "pt-BR", "es": "es", "zh": "zh-CN", "hi": "hi", "fr": "fr"}
+I18N = os.path.join(SRC, "i18n")
 
 # --------------------------------------------------------------------------
 # Text
@@ -47,7 +52,7 @@ LANGS = ("en", "pt")
 T = {
     "en": {
         "phase": "Phase %s: %s",
-        "lang_name": "English", "other": "pt", "other_label": "Português",
+        "lang_name": "English", "lang_menu": "Language",
         "org_tagline": "Open-source software written entirely by AI.",
         "how": "How we work", "projects": "Projects", "links": "Links",
         "only_public": "More projects will show up here as they go public.",
@@ -129,7 +134,7 @@ T = {
     },
     "pt": {
         "phase": "Fase %s: %s",
-        "lang_name": "Português", "other": "en", "other_label": "English",
+        "lang_name": "Português", "lang_menu": "Idioma",
         "org_tagline": "Software de código aberto escrito inteiramente por IA.",
         "how": "Como a gente trabalha", "projects": "Projetos", "links": "Links",
         "only_public": "Outros projetos aparecem aqui quando ficarem públicos.",
@@ -211,6 +216,43 @@ T = {
     },
 }
 
+def load_json(name):
+    with open(os.path.join(I18N, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+# English and Portuguese are in the T table above; every other language has the
+# same keys in src/i18n/ui.<lang>.json. The build stops on a missing key.
+for _l in LANGS:
+    if _l not in T:
+        T[_l] = load_json("ui.%s.json" % _l)
+        missing = set(T["en"]) ^ set(T[_l])
+        missing |= set(T["en"]["shots"]) ^ set(T[_l].get("shots", {}))
+        if missing or len(T[_l]["months"]) != 12:
+            raise SystemExit("src/i18n/ui.%s.json: keys differ from en: %s" % (_l, sorted(missing)))
+
+# Text in site.json carries en and pt; the other languages are looked up by the
+# English string in src/i18n/site.<lang>.json.
+SITE_TR = {l: load_json("site.%s.json" % l) for l in LANGS if l not in ("en", "pt")}
+
+# Phase descriptions from the roadmap table, by their English text. One that is
+# not listed is shown in English.
+PHASES = {l: load_json("phases.%s.json" % l) for l in LANGS if l != "en"}
+
+
+def loc(texts, lang):
+    """A {"en": ..., "pt": ...} entry of site.json in the given language."""
+    if lang in texts:
+        return texts[lang]
+    if texts["en"] not in SITE_TR[lang]:
+        raise SystemExit("src/i18n/site.%s.json lacks: %r" % (lang, texts["en"]))
+    return SITE_TR[lang][texts["en"]]
+
+
+def phase_desc(desc, lang):
+    return PHASES.get(lang, {}).get(desc, desc)
+
+
 # The 0.28.0+ set (Raster at boot) and the older text-mode set use different
 # names where the picture means something different, so a caption never
 # describes a shot from another set.
@@ -273,6 +315,7 @@ def fetch_project(p):
             if m:
                 d["repo_version"] = m.group(1)
         d["readme_sections"] = fetch_readme_sections(p, branch)
+        fetch_translations(p, d, [branch])
         return d
     latest = api("/repos/%s/releases/latest" % repo)
     tag = latest["tag_name"]
@@ -300,7 +343,75 @@ def fetch_project(p):
         vh = raw(repo, p["dev_branch"], p["version_file"], optional=True)
         if vh:
             d["dev"] = parse_version_h(vh)
+    refs = [r for r in (tag, p.get("dev_branch"), info.get("default_branch")) if r]
+    fetch_translations(p, d, list(dict.fromkeys(refs)))
     return d
+
+
+# A translated file starts with the hash of the English text it was made from,
+# so the site never shows a translation next to a different version.
+STAMP = re.compile(r"\A<!-- translation-source-sha256: ([0-9a-f]{16}) -->\n")
+
+
+def source_hash(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def stamped(text, english):
+    """The body of a translation if it matches the English text, else None."""
+    m = STAMP.match(text or "")
+    if m and m.group(1) == source_hash(english):
+        return text[m.end():]
+    return None
+
+
+def find_translation(repo, name, lang, english, refs):
+    """(body, path, ref) of translations/<NAME>.<lang>.md, looked for at each
+    ref in turn, or None."""
+    path = "translations/%s.%s.md" % (name[:-3], SUFFIX[lang])
+    for ref in refs:
+        body = stamped(raw(repo, ref, path, optional=True), english)
+        if body is not None:
+            return body, path, ref
+    return None
+
+
+def h2_sections(text):
+    """The '## ' sections of a Markdown file, in order, as (heading, body)."""
+    parts = re.split(r"^##[ \t]+(.+?)[ \t]*$", text, flags=re.M)
+    return [(parts[i], parts[i + 1].strip()) for i in range(1, len(parts), 2)]
+
+
+def translate_sections(p, lang, readme, refs):
+    """The "readme_sections" of a README in one language: from the repository's
+    translated README, or else from src/i18n/<slug>/sections.<lang>.md, which
+    covers releases published before the repository had translations."""
+    english = [h for h, _ in h2_sections(readme)]
+    wanted = [n for n in p["readme_sections"] if n in english]
+    found = find_translation(p["repo"], "README.md", lang, readme, refs)
+    if found:
+        secs = h2_sections(found[0])
+        if len(secs) == len(english):
+            return [secs[english.index(n)] for n in wanted]
+    path = os.path.join(I18N, p["slug"], "sections.%s.md" % SUFFIX[lang])
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            body = stamped(f.read(), readme)
+        if body is not None and len(h2_sections(body)) == len(wanted):
+            return h2_sections(body)
+    return None
+
+
+def fetch_translations(p, d, refs):
+    d["roadmap_tr"], d["sections_tr"] = {}, {}
+    readme = None
+    if p.get("readme_sections"):
+        readme = raw(p["repo"], d["branch"], "README.md", optional=True)
+    for lang in LANGS[1:]:
+        if d["roadmap"]:
+            d["roadmap_tr"][lang] = find_translation(p["repo"], "ROADMAP.md", lang, d["roadmap"], refs)
+        if readme:
+            d["sections_tr"][lang] = translate_sections(p, lang, readme, refs)
 
 
 def fetch_readme_sections(p, ref):
@@ -320,9 +431,12 @@ def readme_state(p, d, lang):
     t = T[lang]
     if not d.get("readme_sections"):
         return ""
+    translated = d.get("sections_tr", {}).get(lang)
     parts = "".join("<h3>%s</h3>%s" % (esc(name), md(sec, p["repo"], d["branch"]))
-                    for name, sec in d["readme_sections"])
-    snote = ('<p class="muted small">%s</p>' % esc(t["state_note"])) if t["state_note"] else ""
+                    for name, sec in translated or d["readme_sections"])
+    snote = ""
+    if not translated and t["state_note"]:
+        snote = '<p class="muted small">%s</p>' % esc(t["state_note"])
     return '<section><h2>%s</h2>%s%s</section>' % (esc(t["state_now"]), snote, parts)
 
 
@@ -455,6 +569,8 @@ def zip_asset(release):
 def read_content(name, lang):
     path = os.path.join(SRC, "content", "%s.%s.md" % (name, lang))
     if not os.path.exists(path):
+        if os.path.exists(os.path.join(SRC, "content", "%s.en.md" % name)):
+            raise SystemExit("missing translation: src/content/%s.%s.md" % (name, lang))
         return ""
     with open(path, encoding="utf-8") as f:
         return f.read()
@@ -465,7 +581,7 @@ def read_content(name, lang):
 # --------------------------------------------------------------------------
 
 def prefix(lang):
-    return "/pt" if lang == "pt" else ""
+    return "" if lang == "en" else "/" + lang
 
 
 PROJECTS = []
@@ -486,7 +602,6 @@ def global_nav(lang, current):
 def asset_version(rel):
     """Short content hash for an asset URL, so a phone that cached the old
     file loads the new one as soon as it changes."""
-    import hashlib
     with open(os.path.join(ROOT, rel), "rb") as f:
         return hashlib.sha256(f.read()).hexdigest()[:10]
 
@@ -495,11 +610,12 @@ def page(lang, path, title, desc, body, current=None):
     """path is the language-neutral path, e.g. '/booleos/changelog/'.
     current is the slug of the project the page belongs to, if any."""
     t = T[lang]
-    other = t["other"]
-    alt_href = prefix(other) + path
+    menu = "".join('<li><a href="%s%s" hreflang="%s" lang="%s"%s>%s</a></li>'
+                   % (prefix(l), path, HTML_LANG[l], HTML_LANG[l],
+                      ' aria-current="true"' if l == lang else "", esc(T[l]["lang_name"])) for l in LANGS)
     canon = "https://boolesystems.github.io" + prefix(lang) + path
     alt_links = "".join('<link rel="alternate" hreflang="%s" href="https://boolesystems.github.io%s%s">'
-                        % (l, prefix(l), path) for l in LANGS)
+                        % (HTML_LANG[l], prefix(l), path) for l in LANGS)
     navhtml = global_nav(lang, current)
     return """<!doctype html>
 <html lang="%(lang)s">
@@ -525,7 +641,7 @@ def page(lang, path, title, desc, body, current=None):
 <header class="top">
   <a class="brand" href="%(home)s/"><span class="brand-mark">B</span>BooleSystems</a>
   <nav class="tabs">%(nav)s</nav>
-  <a class="lang" href="%(alt_href)s" hreflang="%(other)s" lang="%(other)s" title="%(other_label)s">%(other_code)s</a>
+  <details class="lang"><summary title="%(menu_label)s" aria-label="%(menu_label)s">%(code)s</summary><ul>%(menu)s</ul></details>
 </header>
 <main>
 %(body)s
@@ -536,9 +652,9 @@ def page(lang, path, title, desc, body, current=None):
 <script src="/assets/site.js?v=%(js_v)s" defer></script>
 </body>
 </html>
-""" % {"lang": "pt-BR" if lang == "pt" else "en", "title": esc(title), "desc": esc(desc),
+""" % {"lang": HTML_LANG[lang], "title": esc(title), "desc": esc(desc),
        "canon": canon, "alt": alt_links, "home": prefix(lang), "nav": navhtml,
-       "alt_href": alt_href, "other": other, "other_code": other.upper(), "other_label": t["other_label"], "body": body,
+       "menu": menu, "menu_label": esc(t["lang_menu"]), "code": lang.upper(), "body": body,
        "css_v": asset_version("assets/style.css"), "js_v": asset_version("assets/site.js")}
 
 
@@ -585,7 +701,7 @@ def dev_line(p, d, lang):
     if not dev or not dev["version"]:
         return ""
     v = dev["version"]
-    desc = (" (%s)" % esc(t["phase"] % (dev["phase"], dev["desc"]))) if dev["desc"] else ""
+    desc = (" (%s)" % esc(t["phase"] % (dev["phase"], phase_desc(dev["desc"], lang)))) if dev["desc"] else ""
     if v.endswith("-nightly"):
         key = "dev_note"
     elif vtuple(v) > vtuple(d["tag"]):
@@ -616,7 +732,7 @@ def org_index(lang, site, data):
   <p>%s</p>
   %s
   <ul class="tags">%s</ul>
-</a>""" % (prefix(lang), p["slug"], esc(p["name"]), version_badge(p, d, lang), esc(p["tagline"][lang]), progress, tags))
+</a>""" % (prefix(lang), p["slug"], esc(p["name"]), version_badge(p, d, lang), esc(loc(p["tagline"], lang)), progress, tags))
     body = """<section class="hero">
   <h1>BooleSystems</h1>
   <p class="tagline">%s</p>
@@ -701,7 +817,7 @@ def platform_box(p, d, lang):
     rel = d["latest"]
     row, notes, menus = [], [], []
     for i, pl in enumerate(p["platforms"]):
-        label = pl["label"][lang]
+        label = loc(pl["label"], lang)
         if pl.get("soon"):
             row.append('<span class="button off" aria-disabled="true">%s <span>%s</span></span>' % (
                 esc(label), esc(t["soon"])))
@@ -712,8 +828,8 @@ def platform_box(p, d, lang):
                 if not found:
                     continue
                 items.append('<div class="dl-item"><h4>%s</h4>%s<p class="small">%s</p>%s</div>' % (
-                    esc(o["label"][lang]), "".join(asset_button(a, cls="button small-button") for a in found),
-                    esc(o["note"][lang]), install_cmd(o["command"], found) if o.get("command") else ""))
+                    esc(loc(o["label"], lang)), "".join(asset_button(a, cls="button small-button") for a in found),
+                    esc(loc(o["note"], lang)), install_cmd(o["command"], found) if o.get("command") else ""))
             if not items:
                 continue
             mid = "dl-%s-%s-%d" % (p["slug"], lang, i)
@@ -727,8 +843,8 @@ def platform_box(p, d, lang):
                 continue
             row.append(asset_button(found[0], label))
             notes.append('<p class="small"><strong>%s:</strong> %s</p>%s' % (
-                esc(label), esc(pl["note"][lang]), install_cmd(pl["command"], found) if pl.get("command") else ""))
-    extra = (p.get("download_note") or {}).get(lang)
+                esc(label), esc(loc(pl["note"], lang)), install_cmd(pl["command"], found) if pl.get("command") else ""))
+    extra = loc(p["download_note"], lang) if p.get("download_note") else ""
     return """<div class="download">
   <p><strong>%s:</strong> <a href="%s">%s</a> (%s)</p>
   <div class="dl-row">%s</div>
@@ -762,14 +878,14 @@ def download_box(p, d, lang, compact=False):
   %s
 </div>""" % (esc(t["latest"]), esc(rel["html_url"]), esc(rel.get("name") or rel["tag_name"]),
              fmt_date(rel["published_at"], lang), btn,
-             esc((p.get("download_note") or {}).get(lang) or t["zip_has"]), run)
+             esc(loc(p["download_note"], lang) if p.get("download_note") else t["zip_has"]), run)
 
 
 def license_line(p, d, lang):
     t = T[lang]
     repo_url = "https://github.com/" + p["repo"]
     if p.get("license"):
-        return '%s <a href="%s/blob/%s/LICENSE">LICENSE</a>' % (esc(p["license"][lang]), repo_url, esc(d["tag"] or "HEAD"))
+        return '%s <a href="%s/blob/%s/LICENSE">LICENSE</a>' % (esc(loc(p["license"], lang)), repo_url, esc(d["tag"] or "HEAD"))
     if d.get("license") and d["license"] != "NOASSERTION":
         return '%s <a href="%s/blob/HEAD/LICENSE">%s</a>' % (esc(t["license_is"]), repo_url, esc(d["license"]))
     return esc(t["no_license"])
@@ -806,12 +922,12 @@ def project_index_unreleased(lang, p, d):
   </div>
   <p class="muted small">%s</p>
 </section>""" % (
-        esc(p["name"]), esc(p["tagline"][lang]), version_badge(p, d, lang),
+        esc(p["name"]), esc(loc(p["tagline"], lang)), version_badge(p, d, lang),
         esc(t["overview"]), md(read_content(p["slug"], lang)), esc(note),
         state,
         ("<section><h2>%s</h2>%s</section>" % (esc(t["process"]), md(process))) if process else "",
         esc(t["links"]), repo_url, esc(t["source"]), esc(p["repo"]), build_card, license_line(p, d, lang))
-    return page(lang, "/%s/" % p["slug"], p["name"], p["tagline"][lang], body, p["slug"])
+    return page(lang, "/%s/" % p["slug"], p["name"], loc(p["tagline"], lang), body, p["slug"])
 
 
 def project_index(lang, p, d):
@@ -822,15 +938,16 @@ def project_index(lang, p, d):
     done_rows = [r for r in rows if r[2]]
     feats = ""
     if done_rows:
-        items = "".join('<li><span class="num">%d</span><span>%s</span></li>' % (n, inline_md(desc))
+        items = "".join('<li><span class="num">%d</span><span>%s</span></li>' % (n, inline_md(phase_desc(desc, lang)))
                         for n, desc, _ in done_rows)
         nxt = [r for r in rows if not r[2]]
         nxt_html = ""
         if nxt:
             nxt_html = '<p class="muted">%s: %s. <a href="%s/%s/roadmap/">%s &rarr;</a></p>' % (
-                esc(t["roadmap"]), ", ".join("%d. %s" % (n, inline_md(desc)) for n, desc, _ in nxt[:3]),
+                esc(t["roadmap"]), ", ".join("%d. %s" % (n, inline_md(phase_desc(desc, lang))) for n, desc, _ in nxt[:3]),
                 prefix(lang), p["slug"], esc(t["full_roadmap"]))
-        note = ('<p class="muted small">%s</p>' % esc(t["repo_text_note"])) if t["repo_text_note"] else ""
+        english = lang != "en" and any(desc not in PHASES[lang] for _, desc, _ in done_rows)
+        note = ('<p class="muted small">%s</p>' % esc(t["repo_text_note"])) if english else ""
         feats = '<section><h2>%s</h2>%s<ol class="phases">%s</ol>%s</section>' % (esc(t["done"]), note, items, nxt_html)
     repo_url = "https://github.com/" + p["repo"]
     process = read_content(p["slug"] + "-process", lang)
@@ -872,7 +989,7 @@ def project_index(lang, p, d):
   </div>
   <p class="muted small">%s</p>
 </section>""" % (
-        esc(p["name"]), esc(p["tagline"][lang]), version_badge(p, d, lang), dev_line(p, d, lang),
+        esc(p["name"]), esc(loc(p["tagline"], lang)), version_badge(p, d, lang), dev_line(p, d, lang),
         esc(t["overview"]), md(read_content(p["slug"], lang)),
         shots_html(p, d, lang), try_section(p, d, lang),
         esc(t["download"]), download_box(p, d, lang), prefix(lang), p["slug"], esc(t["all_releases"]),
@@ -880,7 +997,7 @@ def project_index(lang, p, d):
         ("<section><h2>%s</h2>%s</section>" % (esc(t["process"]), md(process))) if process else "",
         esc(t["links"]), repo_url, esc(t["source"]), esc(p["repo"]), "\n    ".join(cards),
         license_line(p, d, lang))
-    return page(lang, "/%s/" % p["slug"], p["name"], p["tagline"][lang], project_nav(lang, p, "") + body, p["slug"])
+    return page(lang, "/%s/" % p["slug"], p["name"], loc(p["tagline"], lang), project_nav(lang, p, "") + body, p["slug"])
 
 
 def project_download(lang, p, d):
@@ -899,14 +1016,18 @@ def project_download(lang, p, d):
 </section>""" % (esc(p["name"]), esc(t["download"]), version_badge(p, d, lang), download_box(p, d, lang),
                  esc(t["releases"]), esc(t["version"]), esc(t["date"]), esc(t["files"]), "".join(rows))
     return page(lang, "/%s/download/" % p["slug"], "%s %s" % (p["name"], t["download"]),
-                p["tagline"][lang], project_nav(lang, p, "download/") + body, p["slug"])
+                loc(p["tagline"], lang), project_nav(lang, p, "download/") + body, p["slug"])
 
 
 def project_doc(lang, p, d, kind):
     t = T[lang]
     text = d[kind]
-    fname = {"changelog": "CHANGELOG.md", "roadmap": "ROADMAP.md"}[kind]
-    rendered = add_heading_ids(md(text, p["repo"], d["tag"]))
+    fname, ref = {"changelog": "CHANGELOG.md", "roadmap": "ROADMAP.md"}[kind], d["tag"]
+    shown = text
+    translated = d["roadmap_tr"].get(lang) if kind == "roadmap" else None
+    if translated:
+        shown, fname, ref = translated
+    rendered = add_heading_ids(md(shown, p["repo"], ref))
     # Drop the file's own H1; the page has one.
     rendered = re.sub(r"^<h1>.*?</h1>\s*", "", rendered, count=1)
     extra = ""
@@ -915,20 +1036,22 @@ def project_doc(lang, p, d, kind):
         if rows:
             done = sum(1 for r in rows if r[2])
             items = "".join('<li class="%s"><span class="num">%d</span><span>%s</span><span class="st">%s</span></li>'
-                            % ("ok" if ok else "todo", n, inline_md(desc), esc(t["status_done"] if ok else t["planned"]))
+                            % ("ok" if ok else "todo", n, inline_md(phase_desc(desc, lang)), esc(t["status_done"] if ok else t["planned"]))
                             for n, desc, ok in rows)
             extra = """<section><div class="bar"><span style="width:%.1f%%"></span></div>
 <p class="muted small">%s</p>%s<ol class="phases roadmap">%s</ol></section>
 <details class="full"><summary>%s</summary>""" % (
                 100.0 * done / len(rows), esc(t["phases_done"].format(done=done, total=len(rows))),
                 dev_line(p, d, lang), items, esc(t["full_roadmap"]))
-    note = ('<p class="muted small">%s</p>' % esc(t["repo_text_note"])) if t["repo_text_note"] else ""
-    src = '<p class="muted small">%s</p>' % esc(t["see_full_md"].format(file=fname, ref=d["tag"]))
+    note = ""
+    if not translated and t["repo_text_note"]:
+        note = '<p class="muted small">%s</p>' % esc(t["repo_text_note"])
+    src = '<p class="muted small">%s</p>' % esc(t["see_full_md"].format(file=fname, ref=ref))
     body = '<section class="hero small-hero"><h1>%s %s</h1>%s</section>%s<section class="doc">%s%s%s</section>%s' % (
         esc(p["name"]), esc(t[kind]), version_badge(p, d, lang), extra, note, src, rendered,
         "</details>" if extra else "")
     return page(lang, "/%s/%s/" % (p["slug"], kind), "%s %s" % (p["name"], t[kind]),
-                p["tagline"][lang], project_nav(lang, p, kind + "/") + body, p["slug"])
+                loc(p["tagline"], lang), project_nav(lang, p, kind + "/") + body, p["slug"])
 
 
 # --------------------------------------------------------------------------

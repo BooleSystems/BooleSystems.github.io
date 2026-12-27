@@ -1,0 +1,22 @@
+{
+  "A bare-metal x86 operating system written from scratch in C99 and assembly.": "用 C99 和汇编从零编写的裸机 x86 操作系统。",
+  "Kernel and programs under GPL-3.0-or-later with a system call exception, the libraries programs link against (user/lib) and the SDK template under MIT. Details:": "内核和程序采用 GPL-3.0-or-later，并附带系统调用例外条款；程序链接的库（user/lib）和 SDK 模板采用 MIT。详情：",
+  "Runs BooleOS programs on Linux and Windows by translating their system calls.": "通过转换系统调用，在 Linux 和 Windows 上运行 BooleOS 程序。",
+  "GPL-3.0-or-later. Details:": "GPL-3.0-or-later。详情：",
+  "Windows": "Windows",
+  "The zip holds balun.exe and balun-gui.exe for 64-bit Windows. Keep both in the same folder: balun-gui.exe opens the window for programs that draw, such as Raster. Scoop installs it and keeps it up to date:": "zip 中有适用于 64 位 Windows 的 balun.exe 和 balun-gui.exe。请把两者放在同一个文件夹中：balun-gui.exe 负责为 Raster 这类需要绘图的程序打开窗口。Scoop 可以安装它并保持更新：",
+  "Linux": "Linux",
+  "Debian / Ubuntu": "Debian / Ubuntu",
+  "Debian 12 or later, Ubuntu 24.04 or later. apt also installs SDL2 for the window.": "Debian 12 或更高版本，Ubuntu 24.04 或更高版本。apt 还会安装窗口所需的 SDL2。",
+  "Fedora": "Fedora",
+  "dnf also installs SDL2 for the window.": "dnf 还会安装窗口所需的 SDL2。",
+  "openSUSE": "openSUSE",
+  "The same RPM as Fedora. It is not signed, so zypper needs --allow-unsigned-rpm.": "与 Fedora 使用同一个 RPM。它没有签名，所以 zypper 需要加上 --allow-unsigned-rpm。",
+  "Arch Linux": "Arch Linux",
+  "A new version means downloading the new file and running the same command.": "有新版本时，下载新文件并运行同样的命令即可。",
+  "Other distros": "其他发行版",
+  "The two programs on their own. balun is static; balun-gui needs SDL2 from your distro. Both have to sit in the same folder with these names:": "单独的两个程序。balun 是静态链接的；balun-gui 需要你的发行版提供的 SDL2。两者必须放在同一个文件夹中，并使用以下文件名：",
+  "macOS": "macOS",
+  "Android": "Android",
+  "The BooleOS programs it runs come from a BooleOS build; the README explains how to make them.": "它运行的 BooleOS 程序来自 BooleOS 的构建结果；README 说明了如何生成这些程序。"
+}

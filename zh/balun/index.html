@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balun</title>
+<meta name="description" content="通过转换系统调用，在 Linux 和 Windows 上运行 BooleOS 程序。">
+<link rel="canonical" href="https://boolesystems.github.io/zh/balun/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/balun/"><link rel="alternate" hreflang="pt-BR" href="https://boolesystems.github.io/pt/balun/"><link rel="alternate" hreflang="es" href="https://boolesystems.github.io/es/balun/"><link rel="alternate" hreflang="zh-CN" href="https://boolesystems.github.io/zh/balun/"><link rel="alternate" hreflang="hi" href="https://boolesystems.github.io/hi/balun/"><link rel="alternate" hreflang="fr" href="https://boolesystems.github.io/fr/balun/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Balun">
+<meta property="og:description" content="通过转换系统调用，在 Linux 和 Windows 上运行 BooleOS 程序。">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="https://boolesystems.github.io/zh/balun/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f4d6c5a2b7">
+<noscript><style>.dl-menu[hidden] { display: block; } .dl-open { display: none; }</style></noscript>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/zh/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav class="tabs"><a href="/zh/booleos/">BooleOS</a><a href="/zh/balun/" aria-current="true">Balun</a></nav>
+  <details class="lang"><summary title="语言" aria-label="语言">ZH</summary><ul><li><a href="/balun/" hreflang="en" lang="en">English</a></li><li><a href="/pt/balun/" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="/es/balun/" hreflang="es" lang="es">Español</a></li><li><a href="/zh/balun/" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li><li><a href="/hi/balun/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="/fr/balun/" hreflang="fr" lang="fr">Français</a></li></ul></details>
+</header>
+<main>
+<nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/zh/balun/" aria-current="page">概览</a><a href="/zh/balun/download/">下载</a><a href="/zh/balun/changelog/">更新日志</a></div></nav><section class="hero">
+  <h1>Balun</h1>
+  <p class="tagline">通过转换系统调用，在 Linux 和 Windows 上运行 BooleOS 程序。</p>
+  <span class="version" data-repo="BooleSystems/balun" data-tag="v0.6.0"><span class="vlabel">稳定版</span> v0.6.0 <span class="vdate">2026 年 12 月 14 日</span></span>
+  
+</section>
+<section>
+  <h2>概览</h2>
+  <p>Balun 可以在 Linux 和 Windows 上运行为 BooleOS 构建的程序，以后还计划支持 macOS 和 Android。它把 BooleOS 程序加载到宿主系统的一个普通进程中，并自己响应程序的系统调用，使用的是宿主系统的文件、管道和终端，因此程序可以直接在终端中运行，不必在虚拟机中启动 BooleOS。需要绘图的程序（例如 Raster 桌面）会有一个窗口。</p>
+<p>它始于 2026 年 12 月，最初是 BooleOS 的测试工具。它的测试会在每次推送时以及每天一次构建 BooleOS 的用户程序，并在 Balun 下运行，所以任何一方的改动如果破坏了另一方，很快就能发现。代码分为两部分：BooleOS 部分，在所有系统上都相同；以及宿主层，每个运行 Balun 的系统各有一个，目前有 Linux 和 Windows。</p>
+<p>和 BooleOS 一样，它由 Claude Code 编写。名字来自电子学：balun（巴伦，即平衡不平衡转换器）是连接平衡线路与不平衡线路的小型变压器，线路两侧以不同方式传输同一个信号。</p>
+</section>
+<section><h2>截图</h2><div class="shots one"><figure><a href="/assets/screens/balun/balun_raster.png"><img src="/assets/screens/balun/balun_raster.png" alt="BooleOS 0.32.0 的 Raster 显示在 Linux 窗口中，由 Balun 0.5.2 运行" width="720" height="400" loading="lazy"></a><figcaption>BooleOS 0.32.0 的 Raster 显示在 Linux 窗口中，由 Balun 0.5.2 运行</figcaption></figure></div></section>
+
+<section id="download">
+  <h2>下载</h2>
+  <div class="download">
+  <p><strong>最新版本:</strong> <a href="https://github.com/BooleSystems/balun/releases/tag/v0.6.0">Balun 0.6.0</a> (2026 年 12 月 14 日)</p>
+  <div class="dl-row"><a class="button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun-0.6.0-windows.zip">Windows <span>1.6 MB</span></a><button type="button" class="button dl-open" aria-expanded="false" aria-controls="dl-balun-zh-1">Linux <span>&#9662;</span></button><span class="button off" aria-disabled="true">macOS <span>即将推出</span></span><span class="button off" aria-disabled="true">Android <span>即将推出</span></span></div>
+  <div class="dl-menu" id="dl-balun-zh-1" hidden><p class="small muted">选择你的发行版：</p><div class="dl-item"><h4>Debian / Ubuntu</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun_0.6.0-1_amd64.deb">balun_0.6.0-1_amd64.deb <span>0.5 MB</span></a><p class="small">Debian 12 或更高版本，Ubuntu 24.04 或更高版本。apt 还会安装窗口所需的 SDL2。</p><pre class="cmd"><code>sudo apt install ./balun_0.6.0-1_amd64.deb</code></pre></div><div class="dl-item"><h4>Fedora</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun-0.6.0-1.fc45.x86_64.rpm">balun-0.6.0-1.fc45.x86_64.rpm <span>0.6 MB</span></a><p class="small">dnf 还会安装窗口所需的 SDL2。</p><pre class="cmd"><code>sudo dnf install ./balun-0.6.0-1.fc45.x86_64.rpm</code></pre></div><div class="dl-item"><h4>openSUSE</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun-0.6.0-1.fc45.x86_64.rpm">balun-0.6.0-1.fc45.x86_64.rpm <span>0.6 MB</span></a><p class="small">与 Fedora 使用同一个 RPM。它没有签名，所以 zypper 需要加上 --allow-unsigned-rpm。</p><pre class="cmd"><code>sudo zypper install --allow-unsigned-rpm ./balun-0.6.0-1.fc45.x86_64.rpm</code></pre></div><div class="dl-item"><h4>Arch Linux</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun-0.6.0-1-x86_64.pkg.tar.zst">balun-0.6.0-1-x86_64.pkg.tar.zst <span>0.8 MB</span></a><p class="small">有新版本时，下载新文件并运行同样的命令即可。</p><pre class="cmd"><code>sudo pacman -U balun-0.6.0-1-x86_64.pkg.tar.zst</code></pre></div><div class="dl-item"><h4>其他发行版</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun-0.6.0-linux-i686">balun-0.6.0-linux-i686 <span>0.8 MB</span></a><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun-gui-0.6.0-linux-x86_64">balun-gui-0.6.0-linux-x86_64 <span>23 KB</span></a><p class="small">单独的两个程序。balun 是静态链接的；balun-gui 需要你的发行版提供的 SDL2。两者必须放在同一个文件夹中，并使用以下文件名：</p><pre class="cmd"><code>mv balun-0.6.0-linux-i686 balun
+mv balun-gui-0.6.0-linux-x86_64 balun-gui
+chmod +x balun balun-gui</code></pre></div></div>
+  <p class="small"><strong>Windows:</strong> zip 中有适用于 64 位 Windows 的 balun.exe 和 balun-gui.exe。请把两者放在同一个文件夹中：balun-gui.exe 负责为 Raster 这类需要绘图的程序打开窗口。Scoop 可以安装它并保持更新：</p><pre class="cmd"><code>scoop bucket add balun https://github.com/BooleSystems/balun
+scoop install balun/balun</code></pre>
+  <p class="muted small">它运行的 BooleOS 程序来自 BooleOS 的构建结果；README 说明了如何生成这些程序。</p>
+</div>
+  <p><a href="/zh/balun/download/">查看所有版本 &rarr;</a></p>
+</section>
+
+<section><h2>当前状态</h2><h3>状态</h3><p>Balun 0.6.0 实现了 BooleOS 0.34 ABI 的所有系统调用，并在 Linux 和 Windows 上针对 BooleOS 0.34.0 进行了测试。文本模式的程序可以工作：<code>hello</code>、<code>init</code>、<code>cat</code>、<code>forktest</code> 和 shell（<code>ls</code>、<code>cd</code>、<code>mkdir</code>、<code>cat</code>、<code>run</code>、<code>ps</code>、<code>lspci</code>、管道、后台程序）。BooleOS 的桌面 Raster 也可以工作，它显示在窗口中，支持键盘和鼠标。BooleOS 的 selftest 所运行的 50 项检查全部通过，BooleOS 保存在 <code>tools/compat</code> 中的二进制兼容性程序（为 0.27 至 0.34 构建的程序）也全部通过。除第一个程序外，其他程序崩溃时只会结束该程序，与 BooleOS 0.30 相同。程序启动时带有 <code>argc</code>、<code>argv</code> 和空的 <code>envp</code>，寄存器是干净的，浮点状态也是全新的；<code>seek</code> 可以移动文件的读写位置，与 BooleOS 0.31 相同。安装程序的磁盘调用（0.32）会把 Balun 的磁盘看作一个 32 MB 的 FAT16 ATA 磁盘，其卷始终处于挂载状态，所以原始扇区访问和格式化会被拒绝，就像 BooleOS 拒绝对已挂载的磁盘执行这些操作一样，<code>install</code> 也会说明这一点；Balun 从不写入原始扇区。</p>
+<table>
+<thead>
+<tr>
+<th>Balun</th>
+<th>BooleOS ABI</th>
+<th>测试所用版本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1.0</td>
+<td>0.28</td>
+<td>BooleOS 0.28.0-nightly</td>
+</tr>
+<tr>
+<td>0.1.1</td>
+<td>0.28</td>
+<td>BooleOS 0.28.0（稳定版）</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>0.29</td>
+<td>BooleOS 0.29.0（稳定版）</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>0.31</td>
+<td>BooleOS 0.31.0（稳定版），Linux 和 Windows</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>0.32</td>
+<td>BooleOS 0.32.0（稳定版），Linux 和 Windows</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>0.32</td>
+<td>BooleOS 0.32.0（稳定版），Linux 和 Windows</td>
+</tr>
+<tr>
+<td>0.5.1</td>
+<td>0.32</td>
+<td>BooleOS 0.32.0（稳定版），Linux 和 Windows</td>
+</tr>
+<tr>
+<td>0.5.2</td>
+<td>0.32</td>
+<td>BooleOS 0.33.0，Linux 和 Windows</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td>0.34</td>
+<td>BooleOS 0.34.0（稳定版），Linux 和 Windows</td>
+</tr>
+</tbody>
+</table>
+<p>每个 Balun 版本都以最新的 BooleOS 版本（BooleOS 的 <code>stable</code> 分支）为目标。每当 BooleOS 有新的稳定版，Balun 的 CI 都会针对它运行；只有当该 BooleOS 版本带来 Balun 必须支持的内容（新的 ABI、新增或改变的系统调用）时，才会发布新的 Balun 版本。对 BooleOS 的 <code>nightly</code> 只做观察，用来提前了解下一个版本会改变什么。具体步骤见 <a href="https://github.com/BooleSystems/balun/blob/v0.6.0/CONTRIBUTING.md">CONTRIBUTING.md</a>。</p>
+<p>自 0.28 以来构建的每个 BooleOS 程序都带有 ABI 注记。<code>balun --info PROGRAM</code> 会打印程序构建时所针对的 ABI。如果程序针对的 ABI 比 Balun 的新，会被拒绝（退出码 126）；如果针对较旧的 ABI，或完全没有注记（在 0.28 之前构建），则会带警告运行。</p><h3>与 BooleOS 的区别</h3><ul>
+<li><code>pageref</code> 的结果与 BooleOS 一致：Balun 为每个客户程序页面统计 <code>fork()</code> 之后有多少进程共享它，对共享页面的第一次写入会让写入方得到自己的副本（复制由 Linux 完成）。有一点不同：用 <code>read</code> 读入缓冲区时，读取方会一次得到整个缓冲区的副本，而 BooleOS 只复制它写入的页面。</li>
+<li>PCI 显示的是测试 BooleOS 所用机器的总线（QEMU 默认的 <code>pc</code> 机器：440FX 主桥、PIIX3 ISA 和 IDE、PIIX4 ACPI、VGA），不包括网卡，也没有 BAR。这些设备只有名称：不能对它们进行任何操作。</li>
+<li>没有 USB 设备和网络设备。由于没有网卡，<code>icmp_echo</code> 返回 -ENODEV，<code>ping</code> 返回 -1，与没有网卡的 BooleOS 机器相同。</li>
+<li>帧缓冲始终是 1024x768、32 位。窗口以这个尺寸打开，屏幕放不下时会小一些，并且始终保持 4:3 的比例：调整大小后会恢复这个比例，因此画面会填满窗口，没有黑边（最大化或全屏的窗口仍可能有黑边）。鼠标就是窗口的指针：移动以相对位移的形式传给程序；每当有程序接管屏幕时，Balun 会先把程序的指针移到左上角，再移到窗口指针所在的位置。在窗口上只显示程序自己的指针（Raster 会绘制一个）：宿主系统的光标在那里是隐藏的。</li>
+<li>第一个程序崩溃会结束会话（在 BooleOS 上，第一个程序就是启动时的 shell）；其他任何程序崩溃时，会打印 BooleOS 的 <code>[FAULT] stopped</code> 行，并且只结束该程序。</li>
+<li><code>clock(MONOTONIC)</code> 从 Balun 会话开始时计时，以 10 ms 为一个 tick，与 <code>uptime</code> 相同；<code>clock(REALTIME)</code> 返回 -ENODEV，与 BooleOS 0.29 相同。</li>
+<li>失败的调用返回与 BooleOS 相同的负数错误码（<code>-ENOENT</code>、<code>-EBADF</code>、<code>-EFAULT</code> 等；见 <code>kernel/nos_errno.h</code>），未知的调用编号返回 -ENOSYS。</li>
+<li><code>meminfo</code> 以及 <code>ps</code> 的 RUNS 和 ESP 列是近似值：BooleOS 从自己的内存管理器和调度器得到的数值在 Linux 上并不存在。</li>
+<li>程序的运行速度取决于宿主系统，因此任何围绕定时器空转的程序（<code>spintest</code>）都比在 QEMU 中快得多。</li>
+</ul></section>
+
+<section>
+  <h2>链接</h2>
+  <div class="links">
+    <a class="card" href="https://github.com/BooleSystems/balun"><span class="label">源代码</span><span class="sub">github.com/BooleSystems/balun</span></a>
+    <a class="card" href="/zh/balun/changelog/"><span class="label">更新日志</span><span class="sub">CHANGELOG.md</span></a>
+  </div>
+  <p class="muted small">GPL-3.0-or-later。详情： <a href="https://github.com/BooleSystems/balun/blob/v0.6.0/LICENSE">LICENSE</a></p>
+</section>
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js?v=f3fc1e85e0" defer></script>
+</body>
+</html>

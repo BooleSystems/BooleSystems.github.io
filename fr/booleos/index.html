@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BooleOS</title>
+<meta name="description" content="Un système d&#x27;exploitation x86 bare metal écrit de zéro en C99 et en assembleur.">
+<link rel="canonical" href="https://boolesystems.github.io/fr/booleos/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/booleos/"><link rel="alternate" hreflang="pt-BR" href="https://boolesystems.github.io/pt/booleos/"><link rel="alternate" hreflang="es" href="https://boolesystems.github.io/es/booleos/"><link rel="alternate" hreflang="zh-CN" href="https://boolesystems.github.io/zh/booleos/"><link rel="alternate" hreflang="hi" href="https://boolesystems.github.io/hi/booleos/"><link rel="alternate" hreflang="fr" href="https://boolesystems.github.io/fr/booleos/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BooleOS">
+<meta property="og:description" content="Un système d&#x27;exploitation x86 bare metal écrit de zéro en C99 et en assembleur.">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="https://boolesystems.github.io/fr/booleos/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f4d6c5a2b7">
+<noscript><style>.dl-menu[hidden] { display: block; } .dl-open { display: none; }</style></noscript>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/fr/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav class="tabs"><a href="/fr/booleos/" aria-current="true">BooleOS</a><a href="/fr/balun/">Balun</a></nav>
+  <details class="lang"><summary title="Langue" aria-label="Langue">FR</summary><ul><li><a href="/booleos/" hreflang="en" lang="en">English</a></li><li><a href="/pt/booleos/" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="/es/booleos/" hreflang="es" lang="es">Español</a></li><li><a href="/zh/booleos/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="/hi/booleos/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="/fr/booleos/" hreflang="fr" lang="fr" aria-current="true">Français</a></li></ul></details>
+</header>
+<main>
+<nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/fr/booleos/" aria-current="page">Présentation</a><a href="/fr/booleos/download/">Télécharger</a><a href="/fr/booleos/changelog/">Journal des modifications</a><a href="/fr/booleos/roadmap/">Feuille de route</a><a href="/fr/booleos/try/">Essayer</a></div></nav><section class="hero">
+  <h1>BooleOS</h1>
+  <p class="tagline">Un système d&#x27;exploitation x86 bare metal écrit de zéro en C99 et en assembleur.</p>
+  <span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.34.6"><span class="vlabel">Stable</span> v0.34.6 <span class="vdate">26 déc. 2026</span></span>
+  <div class="versions-dev"><span class="version next"><span class="vlabel">Prochaine</span> v1.0.0</span><p class="dev">La version v1.0.0 (Phase 35 : Version candidate de l&#x27;ABI 1.0) est en développement sur la branche <code>nightly</code>. Le téléchargement ci-dessus est la version stable.</p></div>
+</section>
+<section>
+  <h2>Présentation</h2>
+  <p>BooleOS est un système d'exploitation x86 32 bits expérimental, écrit de zéro en C99 et en assembleur NASM. Il n'y a ni Linux ni BSD en dessous, et pas de libc. Il démarre via GRUB (Multiboot2, BIOS et UEFI), exécute les programmes utilisateur en ring 3 avec leurs propres espaces d'adressage, et a son propre ordonnanceur, son système de fichiers, ses pilotes et sa pile réseau.</p>
+<p>Chaque ligne est écrite par Claude Code. Le mainteneur donne la direction avec la feuille de route ; l'IA implémente chaque phase, la teste dans QEMU avec un banc de test automatisé, écrit la documentation et publie la version. Les contributions suivent la même règle : les pull requests doivent être générées par IA et porter une ligne de co-auteur qui le dit (<a href="https://github.com/BooleSystems/BooleOS/blob/stable/CONTRIBUTING.md">CONTRIBUTING.md</a>).</p>
+<p>L'objectif de la 1.0 est de faire tourner DOOM.</p>
+</section>
+<section><h2>Captures d&#x27;écran</h2><div class="shots"><figure><a href="/assets/screens/booleos/raster.png"><img src="/assets/screens/booleos/raster.png" alt="Raster, le lanceur graphique sur lequel BooleOS démarre, avec la tuile selftest sélectionnée" width="720" height="400" loading="lazy"></a><figcaption>Raster, le lanceur graphique sur lequel BooleOS démarre, avec la tuile selftest sélectionnée</figcaption></figure><figure><a href="/assets/screens/booleos/raster_run.png"><img src="/assets/screens/booleos/raster_run.png" alt="Le selftest lancé depuis Raster, sur la console framebuffer" width="720" height="400" loading="lazy"></a><figcaption>Le selftest lancé depuis Raster, sur la console framebuffer</figcaption></figure><figure><a href="/assets/screens/booleos/shell.png"><img src="/assets/screens/booleos/shell.png" alt="fetch, ls et ps dans le shell" width="720" height="400" loading="lazy"></a><figcaption>fetch, ls et ps dans le shell</figcaption></figure><figure><a href="/assets/screens/booleos/hardware.png"><img src="/assets/screens/booleos/hardware.png" alt="Les périphériques PCI et un ping par la carte réseau e1000" width="720" height="400" loading="lazy"></a><figcaption>Les périphériques PCI et un ping par la carte réseau e1000</figcaption></figure><figure><a href="/assets/screens/booleos/menu.png"><img src="/assets/screens/booleos/menu.png" alt="Le menu GRUB : l&#x27;interface graphique, le mode texte, Safe Mode et la version précédente" width="720" height="400" loading="lazy"></a><figcaption>Le menu GRUB : l&#x27;interface graphique, le mode texte, Safe Mode et la version précédente</figcaption></figure><figure><a href="/assets/screens/booleos/safemode.png"><img src="/assets/screens/booleos/safemode.png" alt="Safe Mode, ouvert depuis GRUB" width="720" height="400" loading="lazy"></a><figcaption>Safe Mode, ouvert depuis GRUB</figcaption></figure></div><p class="muted small">Prises automatiquement dans QEMU à partir de la version v0.28.0.</p></section>
+<section id="try-it">
+  <h2>Essayer BooleOS</h2>
+  <p>Vous pouvez lancer BooleOS v0.34.6 dans ce navigateur sans rien installer. Rien ne se charge avant que vous appuyiez sur Démarrer sur la page suivante.</p>
+  <a class="button" href="/fr/booleos/try/">Essayer dans le navigateur <span>environ 10.1 Mo à télécharger</span></a>
+</section>
+<section id="download">
+  <h2>Télécharger</h2>
+  <div class="download">
+  <p><strong>Dernière version:</strong> <a href="https://github.com/BooleSystems/BooleOS/releases/tag/v0.34.6">BooleOS 0.34.6 - Patch: security fixes</a> (26 déc. 2026)</p>
+  <a class="button" href="https://github.com/BooleSystems/BooleOS/releases/download/v0.34.6/booleos-0.34.6.zip">booleos-0.34.6.zip <span>10.2 Mo</span></a>
+  <p class="muted small">Le zip contient l&#x27;ISO amorçable (BIOS et UEFI), un disque FAT16 vierge de 32 Mo et un README avec les mêmes instructions.</p>
+  <h3>Le lancer</h3><p>Téléchargez le zip, extrayez-le et lancez ceci dans le dossier extrait. Il vous faut QEMU (qemu.org/download).</p><pre class="cmd"><code>qemu-system-x86_64 -boot d -cdrom booleos.iso -drive file=disk.img,format=raw,if=ide -m 256M -serial stdio -no-shutdown</code></pre><p>Un menu GRUB apparaît, puis le journal de démarrage et l'invite du shell (<code>&gt;</code>). Tapez <code>help</code> pour voir les commandes.</p>
+</div>
+  <p><a href="/fr/booleos/download/">Voir toutes les versions &rarr;</a></p>
+</section>
+<section><h2>Ce qu&#x27;il sait faire aujourd&#x27;hui</h2><ol class="phases"><li><span class="num">0</span><span>Chargeur d&#x27;amorçage (Multiboot2) + sortie texte VGA</span></li><li><span class="num">1</span><span>GDT, IDT, PIC, PIT (100 Hz), clavier PS/2</span></li><li><span class="num">2</span><span>PMM (gestionnaire de mémoire physique) + VMM avec pagination + tas du noyau (<code>kmalloc</code>/<code>kfree</code>)</span></li><li><span class="num">3</span><span>Table des processus + ordonnanceur coopératif round-robin, changement de contexte par processus, CR3 par processus, gestionnaires d&#x27;exceptions</span></li><li><span class="num">4</span><span>TSS, mode utilisateur en ring 3, appels système via <code>int 0x80</code></span></li><li><span class="num">5</span><span>Analyseur de modules Multiboot2, ramfs à plat, chargeur ELF32, <code>exec()</code>, <code>user/init</code></span></li><li><span class="num">6</span><span>Valeur de retour des appels système dans <code>eax</code>, préemption via IRQ0 (tranche de 10 ticks)</span></li><li><span class="num">7</span><span><code>SYS_READ</code>, tampon circulaire du clavier, shell interactif en espace utilisateur</span></li><li><span class="num">8</span><span><code>SYS_EXEC</code>, Ctrl+C, PID de premier plan, copie depuis l&#x27;espace utilisateur</span></li><li><span class="num">9</span><span><code>SYS_OPEN</code>, <code>SYS_CLOSE</code>, <code>SYS_READ</code> pour les fichiers du ramfs, table de fd par processus</span></li><li><span class="num">10</span><span>Disque persistant : pilote ATA PIO, lecture/écriture FAT16, <code>SYS_CREATE</code>/<code>SYS_WRITE_FILE</code>, <code>touch</code>, éditeur avec enregistrement réel</span></li><li><span class="num">11</span><span>Énumération du bus PCI (Configuration Mechanism #1 historique), table des périphériques, <code>SYS_PCI_LIST</code>/<code>lspci</code></span></li><li><span class="num">12</span><span>E/S ATA pilotées par IRQ : gestionnaires IRQ14/15, blocage du processus au lieu de l&#x27;attente active, verrou d&#x27;exclusion, <code>PROCESS_BLOCKED</code></span></li><li><span class="num">13</span><span><code>fork()</code> : duplication complète de l&#x27;espace d&#x27;adressage, pile noyau du fils fabriquée (reprise via <code>isr128_resume</code>), duplication de la table de fd, <code>SYS_FORK</code></span></li><li><span class="num">14</span><span>Renforcement de la sûreté mémoire du noyau : validation des pointeurs de l&#x27;espace utilisateur (4 bugs ring 3 → ring 0 confirmés), correction d&#x27;un dépassement dans <code>kmalloc()</code>, validation des chaînes dans <code>sys_open</code>/<code>sys_create</code>/<code>sys_exec</code>/<code>sys_getarg</code> ; version centralisée dans <code>kernel/version.h</code></span></li><li><span class="num">15</span><span>Sous-répertoires FAT16 : <code>mkdir</code>/<code>cd</code>, <code>touch</code>/<code>edit</code>/<code>ls</code> qui gèrent les chemins, base commune <code>dir_lookup()</code>/<code>dir_insert()</code>/<code>resolve_path()</code>, <code>SYS_CHDIR</code>/<code>SYS_MKDIR</code>, <code>exec()</code> hérite de <code>cwd_cluster</code></span></li><li><span class="num">16</span><span>Tubes entre processus (<code>SYS_PIPE</code>/<code>SYS_EXEC_PIPE</code>) et un vrai <code>waitpid()</code> bloquant ; le shell gagne <code>cmd1 | cmd2</code></span></li><li><span class="num">17</span><span>Nettoyage A : corrections mécaniques issues de l&#x27;ancien audit, dette technique connue, regroupement des outils libnos/shell, infrastructure de test et de compilation</span></li><li><span class="num">18</span><span>Base de sûreté et de portabilité (HAL + Safe Mode)</span></li><li><span class="num">19</span><span>SDK / expérience de développement d&#x27;applications</span></li><li><span class="num">20</span><span>Le gestionnaire de plantage mène à Safe Mode (un plantage enregistre un dump, redémarre la machine, et Safe Mode l&#x27;affiche)</span></li><li><span class="num">21</span><span><code>fork()</code> avec copie sur écriture</span></li><li><span class="num">22</span><span><code>unlink()</code>/<code>rmdir()</code></span></li><li><span class="num">23</span><span>Libération de la mémoire et du CR3 dans <code>process_exit()</code></span></li><li><span class="num">24</span><span>Pilote <code>e1000</code> + TCP/IP minimal (ping)</span></li><li><span class="num">25</span><span>Pilote AHCI</span></li><li><span class="num">26</span><span>USB HID via xHCI</span></li><li><span class="num">27</span><span>Refonte du tas et de l&#x27;identity map + séparation de l&#x27;architecture (<code>arch/x86</code>)</span></li><li><span class="num">28</span><span>Framebuffer linéaire + interface graphique simple</span></li><li><span class="num">29</span><span>Stratégie d&#x27;obsolescence et de compatibilité des appels système</span></li><li><span class="num">30</span><span>Deuxième série de corrections issues de l&#x27;audit</span></li><li><span class="num">31</span><span>Finitions générales</span></li><li><span class="num">32</span><span>FAT32 (FAT16 continue de fonctionner) + un installateur qui met le système sur un disque</span></li><li><span class="num">33</span><span>Exécuter la suite de tests hors de QEMU (Bochs, VirtualBox), sans affichage</span></li><li><span class="num">34</span><span>Portage du moteur de DOOM</span></li></ol><p class="muted">Feuille de route: 35. Revue complète de l&#x27;ABI, gel et version candidate (jalon v1.0.0). <a href="/fr/booleos/roadmap/">Feuille de route complète &rarr;</a></p></section>
+
+<section><h2>Comment il est développé et publié</h2><ul>
+<li><strong><code>nightly</code></strong> : tout le travail quotidien. On peut y pousser n'importe quoi.</li>
+<li><strong><code>current</code></strong> : un commit de <code>nightly</code> n'arrive ici qu'une fois que <code>make test</code> a réussi dessus (des cas QEMU sans affichage pour le démarrage, le disque, le réseau, Safe Mode, le selftest et les fuites de mémoire) et que son exécution de CI est au vert.</li>
+<li><strong><code>stable</code></strong> : les versions publiées uniquement. Avant de poser le tag d'une version, <code>make test-stable</code> construit le zip de publication et teste ce zip : démarrage BIOS et UEFI, 300 démarrages d'affilée, Safe Mode, l'entrée de la version précédente dans GRUB, et une vérification de la checklist de publication elle-même.</li>
+</ul></section>
+<section>
+  <h2>Liens</h2>
+  <div class="links">
+    <a class="card" href="https://github.com/BooleSystems/BooleOS"><span class="label">Code source</span><span class="sub">github.com/BooleSystems/BooleOS</span></a>
+    <a class="card" href="/fr/booleos/changelog/"><span class="label">Journal des modifications</span><span class="sub">CHANGELOG.md</span></a>
+    <a class="card" href="/fr/booleos/roadmap/"><span class="label">Feuille de route</span><span class="sub">ROADMAP.md</span></a>
+    <a class="card" href="https://github.com/BooleSystems/BooleOS/tree/v0.34.6/docs"><span class="label">Docs</span><span class="sub">docs/*.md</span></a>
+  </div>
+  <p class="muted small">Noyau et programmes sous GPL-3.0-or-later avec une exception pour les appels système, bibliothèques auxquelles les programmes sont liés (user/lib) et modèle du SDK sous MIT. Détails : <a href="https://github.com/BooleSystems/BooleOS/blob/v0.34.6/LICENSE">LICENSE</a></p>
+</section>
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js?v=f3fc1e85e0" defer></script>
+</body>
+</html>

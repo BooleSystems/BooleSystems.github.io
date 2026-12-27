@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balun</title>
+<meta name="description" content="Ejecuta programas de BooleOS en Linux y Windows traduciendo sus llamadas al sistema.">
+<link rel="canonical" href="https://boolesystems.github.io/es/balun/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/balun/"><link rel="alternate" hreflang="pt-BR" href="https://boolesystems.github.io/pt/balun/"><link rel="alternate" hreflang="es" href="https://boolesystems.github.io/es/balun/"><link rel="alternate" hreflang="zh-CN" href="https://boolesystems.github.io/zh/balun/"><link rel="alternate" hreflang="hi" href="https://boolesystems.github.io/hi/balun/"><link rel="alternate" hreflang="fr" href="https://boolesystems.github.io/fr/balun/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Balun">
+<meta property="og:description" content="Ejecuta programas de BooleOS en Linux y Windows traduciendo sus llamadas al sistema.">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="https://boolesystems.github.io/es/balun/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f4d6c5a2b7">
+<noscript><style>.dl-menu[hidden] { display: block; } .dl-open { display: none; }</style></noscript>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/es/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav class="tabs"><a href="/es/booleos/">BooleOS</a><a href="/es/balun/" aria-current="true">Balun</a></nav>
+  <details class="lang"><summary title="Idioma" aria-label="Idioma">ES</summary><ul><li><a href="/balun/" hreflang="en" lang="en">English</a></li><li><a href="/pt/balun/" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="/es/balun/" hreflang="es" lang="es" aria-current="true">Español</a></li><li><a href="/zh/balun/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="/hi/balun/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="/fr/balun/" hreflang="fr" lang="fr">Français</a></li></ul></details>
+</header>
+<main>
+<nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/es/balun/" aria-current="page">Resumen</a><a href="/es/balun/download/">Descargar</a><a href="/es/balun/changelog/">Registro de cambios</a></div></nav><section class="hero">
+  <h1>Balun</h1>
+  <p class="tagline">Ejecuta programas de BooleOS en Linux y Windows traduciendo sus llamadas al sistema.</p>
+  <span class="version" data-repo="BooleSystems/balun" data-tag="v0.6.0"><span class="vlabel">Estable</span> v0.6.0 <span class="vdate">14 dic 2026</span></span>
+  
+</section>
+<section>
+  <h2>Resumen</h2>
+  <p>Balun ejecuta en Linux y Windows programas compilados para BooleOS, con macOS y Android previstos para más adelante. Carga el programa de BooleOS en un proceso normal del anfitrión y responde él mismo a sus llamadas al sistema, con los archivos, las tuberías y la terminal del anfitrión, así que el programa se ejecuta en una terminal sin arrancar BooleOS en una máquina virtual. Los programas que dibujan, como el escritorio Raster, reciben una ventana.</p>
+<p>Empezó en diciembre de 2026 como herramienta de pruebas para BooleOS. Sus pruebas compilan los programas de usuario de BooleOS y los ejecutan con Balun en cada push y una vez al día, de modo que un cambio en cualquiera de los dos lados que rompa el otro se nota pronto. El código está dividido en dos: el lado de BooleOS, que es igual en todas partes, y una capa de anfitrión para cada sistema en el que se ejecuta, por ahora Linux y Windows.</p>
+<p>Igual que BooleOS, lo escribe Claude Code. El nombre viene de la electrónica: un balun es el pequeño transformador que conecta una línea balanceada con una no balanceada, dos lados que llevan la misma señal de formas distintas.</p>
+</section>
+<section><h2>Capturas de pantalla</h2><div class="shots one"><figure><a href="/assets/screens/balun/balun_raster.png"><img src="/assets/screens/balun/balun_raster.png" alt="Raster de BooleOS 0.32.0 en una ventana de Linux, ejecutado por Balun 0.5.2" width="720" height="400" loading="lazy"></a><figcaption>Raster de BooleOS 0.32.0 en una ventana de Linux, ejecutado por Balun 0.5.2</figcaption></figure></div></section>
+
+<section id="download">
+  <h2>Descargar</h2>
+  <div class="download">
+  <p><strong>Última versión:</strong> <a href="https://github.com/BooleSystems/balun/releases/tag/v0.6.0">Balun 0.6.0</a> (14 dic 2026)</p>
+  <div class="dl-row"><a class="button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun-0.6.0-windows.zip">Windows <span>1.6 MB</span></a><button type="button" class="button dl-open" aria-expanded="false" aria-controls="dl-balun-es-1">Linux <span>&#9662;</span></button><span class="button off" aria-disabled="true">macOS <span>Próximamente</span></span><span class="button off" aria-disabled="true">Android <span>Próximamente</span></span></div>
+  <div class="dl-menu" id="dl-balun-es-1" hidden><p class="small muted">Elige tu distro:</p><div class="dl-item"><h4>Debian / Ubuntu</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun_0.6.0-1_amd64.deb">balun_0.6.0-1_amd64.deb <span>0.5 MB</span></a><p class="small">Debian 12 o posterior, Ubuntu 24.04 o posterior. apt también instala SDL2 para la ventana.</p><pre class="cmd"><code>sudo apt install ./balun_0.6.0-1_amd64.deb</code></pre></div><div class="dl-item"><h4>Fedora</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun-0.6.0-1.fc45.x86_64.rpm">balun-0.6.0-1.fc45.x86_64.rpm <span>0.6 MB</span></a><p class="small">dnf también instala SDL2 para la ventana.</p><pre class="cmd"><code>sudo dnf install ./balun-0.6.0-1.fc45.x86_64.rpm</code></pre></div><div class="dl-item"><h4>openSUSE</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun-0.6.0-1.fc45.x86_64.rpm">balun-0.6.0-1.fc45.x86_64.rpm <span>0.6 MB</span></a><p class="small">El mismo RPM que en Fedora. No está firmado, así que zypper necesita --allow-unsigned-rpm.</p><pre class="cmd"><code>sudo zypper install --allow-unsigned-rpm ./balun-0.6.0-1.fc45.x86_64.rpm</code></pre></div><div class="dl-item"><h4>Arch Linux</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun-0.6.0-1-x86_64.pkg.tar.zst">balun-0.6.0-1-x86_64.pkg.tar.zst <span>0.8 MB</span></a><p class="small">Para una versión nueva, descarga el archivo nuevo y ejecuta el mismo comando.</p><pre class="cmd"><code>sudo pacman -U balun-0.6.0-1-x86_64.pkg.tar.zst</code></pre></div><div class="dl-item"><h4>Otras distros</h4><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun-0.6.0-linux-i686">balun-0.6.0-linux-i686 <span>0.8 MB</span></a><a class="button small-button" href="https://github.com/BooleSystems/balun/releases/download/v0.6.0/balun-gui-0.6.0-linux-x86_64">balun-gui-0.6.0-linux-x86_64 <span>23 KB</span></a><p class="small">Los dos programas por separado. balun es estático; balun-gui necesita el SDL2 de tu distro. Ambos tienen que estar en la misma carpeta con estos nombres:</p><pre class="cmd"><code>mv balun-0.6.0-linux-i686 balun
+mv balun-gui-0.6.0-linux-x86_64 balun-gui
+chmod +x balun balun-gui</code></pre></div></div>
+  <p class="small"><strong>Windows:</strong> El zip contiene balun.exe y balun-gui.exe para Windows de 64 bits. Deja los dos en la misma carpeta: balun-gui.exe abre la ventana de los programas que dibujan, como Raster. Scoop lo instala y lo mantiene actualizado:</p><pre class="cmd"><code>scoop bucket add balun https://github.com/BooleSystems/balun
+scoop install balun/balun</code></pre>
+  <p class="muted small">Los programas de BooleOS que ejecuta salen de una compilación de BooleOS; el README explica cómo generarlos.</p>
+</div>
+  <p><a href="/es/balun/download/">Ver todas las versiones &rarr;</a></p>
+</section>
+
+<section><h2>Estado actual</h2><h3>Estado</h3><p>Balun 0.6.0 implementa todas las llamadas al sistema de la ABI de BooleOS 0.34
+y está probado con BooleOS 0.34.0, en Linux y en Windows. Los programas en modo
+texto funcionan: <code>hello</code>, <code>init</code>, <code>cat</code>, <code>forktest</code> y el shell (<code>ls</code>, <code>cd</code>,
+<code>mkdir</code>, <code>cat</code>, <code>run</code>, <code>ps</code>, <code>lspci</code>, tuberías, programas en segundo plano).
+También funciona Raster, el escritorio de BooleOS, en una ventana con el teclado
+y el mouse. El selftest de BooleOS pasa las 50 comprobaciones que ejecuta, y
+también pasan los programas de compatibilidad binaria que BooleOS guarda en
+<code>tools/compat</code> (programas compilados para las versiones 0.27 a 0.34). Un fallo
+en un programa que no sea el primero termina solo ese programa, como en BooleOS
+0.30. Los programas empiezan con <code>argc</code>, <code>argv</code> y un <code>envp</code> vacío, los registros
+limpios y un estado de punto flotante nuevo, y <code>seek</code> mueve la posición de un
+archivo, como en BooleOS 0.31. Las llamadas de disco del instalador (0.32) ven
+el disco de Balun como un disco ATA FAT16 de 32 MB cuyo volumen está siempre
+montado, así que el acceso directo a sectores y el formateo se rechazan igual
+que BooleOS los rechaza en un disco montado, e <code>install</code> lo dice; Balun nunca
+escribe sectores directamente.</p>
+<table>
+<thead>
+<tr>
+<th>Balun</th>
+<th>ABI de BooleOS</th>
+<th>Probado con</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1.0</td>
+<td>0.28</td>
+<td>BooleOS 0.28.0-nightly</td>
+</tr>
+<tr>
+<td>0.1.1</td>
+<td>0.28</td>
+<td>BooleOS 0.28.0 (estable)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>0.29</td>
+<td>BooleOS 0.29.0 (estable)</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>0.31</td>
+<td>BooleOS 0.31.0 (estable), Linux y Windows</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>0.32</td>
+<td>BooleOS 0.32.0 (estable), Linux y Windows</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>0.32</td>
+<td>BooleOS 0.32.0 (estable), Linux y Windows</td>
+</tr>
+<tr>
+<td>0.5.1</td>
+<td>0.32</td>
+<td>BooleOS 0.32.0 (estable), Linux y Windows</td>
+</tr>
+<tr>
+<td>0.5.2</td>
+<td>0.32</td>
+<td>BooleOS 0.33.0, Linux y Windows</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td>0.34</td>
+<td>BooleOS 0.34.0 (estable), Linux y Windows</td>
+</tr>
+</tbody>
+</table>
+<p>Cada versión de Balun apunta a la última versión de BooleOS (la rama <code>stable</code>
+de BooleOS). Con cada nueva versión estable de BooleOS, la CI de Balun se
+ejecuta contra ella, y solo sale una versión nueva de Balun cuando esa versión
+de BooleOS trae algo que Balun tiene que soportar (una ABI nueva, llamadas al
+sistema nuevas o cambiadas). La rama <code>nightly</code> de BooleOS solo se vigila, como
+aviso de lo que cambiará la próxima versión. Los pasos están en
+<a href="https://github.com/BooleSystems/balun/blob/v0.6.0/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+<p>Todo programa de BooleOS compilado desde la 0.28 lleva una nota de ABI. <code>balun
+--info PROGRAM</code> muestra la ABI para la que se compiló un programa. Un programa
+compilado para una ABI más nueva que la de Balun se rechaza (código de salida
+126); uno compilado para una ABI más antigua, o sin ninguna nota (compilado
+antes de la 0.28), se ejecuta con una advertencia.</p><h3>Diferencias con BooleOS</h3><ul>
+<li><code>pageref</code> responde lo mismo que respondería BooleOS: Balun cuenta, para cada
+  página del invitado, cuántos procesos la comparten después de <code>fork()</code>, y la
+  primera escritura en una página compartida le da a quien escribe su propia
+  copia (la copia la hace Linux). Hay una diferencia: un <code>read</code> hacia un búfer
+  le da a quien lee su propia copia de todo el búfer de una vez, mientras que
+  BooleOS copia solo las páginas que escribe.</li>
+<li>PCI muestra el bus de la máquina en la que se prueba BooleOS (la máquina <code>pc</code>
+  predeterminada de QEMU: puente de host 440FX, PIIX3 ISA e IDE, PIIX4 ACPI,
+  VGA), sin la tarjeta de red y sin BAR. Los dispositivos son solo nombres: no
+  se puede hacer nada con ellos.</li>
+<li>No hay dispositivos USB ni de red. Sin tarjeta de red, <code>icmp_echo</code> devuelve
+  -ENODEV y <code>ping</code> -1, como en una máquina BooleOS que no la tiene.</li>
+<li>El framebuffer es siempre de 1024x768 a 32 bits. La ventana se abre con ese
+  tamaño, o más pequeña si no cabe en la pantalla, y siempre conserva su forma
+  4:3: después de cambiar de tamaño vuelve a esa forma, así que la imagen la
+  llena sin barras negras (una ventana maximizada o a pantalla completa todavía
+  puede tenerlas). El mouse es el puntero de la ventana: los movimientos llegan
+  al programa como movimientos relativos, y cada vez que un programa toma la
+  pantalla, Balun lleva primero su puntero a la esquina superior izquierda y
+  luego a donde está el puntero de la ventana. Sobre la ventana solo se ve el
+  puntero del propio programa (Raster dibuja uno): el cursor del anfitrión se
+  oculta ahí.</li>
+<li>Un fallo en el primer programa termina la sesión (en BooleOS ese es el shell
+  de arranque); un fallo en cualquier otro programa imprime la línea <code>[FAULT]
+  stopped</code> de BooleOS y termina solo ese programa.</li>
+<li><code>clock(MONOTONIC)</code> cuenta desde el inicio de la sesión de Balun en ticks de
+  10 ms, como <code>uptime</code>; <code>clock(REALTIME)</code> devuelve -ENODEV, como en BooleOS
+  0.29.</li>
+<li>Las llamadas que fallan devuelven los mismos códigos de error negativos que
+  devuelve BooleOS (<code>-ENOENT</code>, <code>-EBADF</code>, <code>-EFAULT</code>, ...; <code>kernel/nos_errno.h</code>),
+  y un número de llamada desconocido devuelve -ENOSYS.</li>
+<li><code>meminfo</code> y las columnas RUNS y ESP de <code>ps</code> son aproximaciones: los números
+  que BooleOS obtiene de su propio gestor de memoria y de su planificador no
+  existen en Linux.</li>
+<li>Los programas se ejecutan tan rápido como lo permita el anfitrión, así que
+  todo lo que espera en bucle a un temporizador (<code>spintest</code>) va mucho más
+  rápido que en QEMU.</li>
+</ul></section>
+
+<section>
+  <h2>Enlaces</h2>
+  <div class="links">
+    <a class="card" href="https://github.com/BooleSystems/balun"><span class="label">Código fuente</span><span class="sub">github.com/BooleSystems/balun</span></a>
+    <a class="card" href="/es/balun/changelog/"><span class="label">Registro de cambios</span><span class="sub">CHANGELOG.md</span></a>
+  </div>
+  <p class="muted small">GPL-3.0-or-later. Detalles: <a href="https://github.com/BooleSystems/balun/blob/v0.6.0/LICENSE">LICENSE</a></p>
+</section>
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js?v=f3fc1e85e0" defer></script>
+</body>
+</html>

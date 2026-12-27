@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BooleOS</title>
+<meta name="description" content="एक bare-metal x86 ऑपरेटिंग सिस्टम, जो C99 और असेंबली में शुरू से लिखा गया है।">
+<link rel="canonical" href="https://boolesystems.github.io/hi/booleos/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/booleos/"><link rel="alternate" hreflang="pt-BR" href="https://boolesystems.github.io/pt/booleos/"><link rel="alternate" hreflang="es" href="https://boolesystems.github.io/es/booleos/"><link rel="alternate" hreflang="zh-CN" href="https://boolesystems.github.io/zh/booleos/"><link rel="alternate" hreflang="hi" href="https://boolesystems.github.io/hi/booleos/"><link rel="alternate" hreflang="fr" href="https://boolesystems.github.io/fr/booleos/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BooleOS">
+<meta property="og:description" content="एक bare-metal x86 ऑपरेटिंग सिस्टम, जो C99 और असेंबली में शुरू से लिखा गया है।">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="https://boolesystems.github.io/hi/booleos/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f4d6c5a2b7">
+<noscript><style>.dl-menu[hidden] { display: block; } .dl-open { display: none; }</style></noscript>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/hi/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav class="tabs"><a href="/hi/booleos/" aria-current="true">BooleOS</a><a href="/hi/balun/">Balun</a></nav>
+  <details class="lang"><summary title="भाषा" aria-label="भाषा">HI</summary><ul><li><a href="/booleos/" hreflang="en" lang="en">English</a></li><li><a href="/pt/booleos/" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="/es/booleos/" hreflang="es" lang="es">Español</a></li><li><a href="/zh/booleos/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="/hi/booleos/" hreflang="hi" lang="hi" aria-current="true">हिन्दी</a></li><li><a href="/fr/booleos/" hreflang="fr" lang="fr">Français</a></li></ul></details>
+</header>
+<main>
+<nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/hi/booleos/" aria-current="page">परिचय</a><a href="/hi/booleos/download/">डाउनलोड</a><a href="/hi/booleos/changelog/">चेंजलॉग</a><a href="/hi/booleos/roadmap/">रोडमैप</a><a href="/hi/booleos/try/">आज़माएँ</a></div></nav><section class="hero">
+  <h1>BooleOS</h1>
+  <p class="tagline">एक bare-metal x86 ऑपरेटिंग सिस्टम, जो C99 और असेंबली में शुरू से लिखा गया है।</p>
+  <span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.34.6"><span class="vlabel">स्थिर</span> v0.34.6 <span class="vdate">26 दिस॰ 2026</span></span>
+  <div class="versions-dev"><span class="version next"><span class="vlabel">अगला</span> v1.0.0</span><p class="dev">v1.0.0 (चरण 35: ABI 1.0 रिलीज़ कैंडिडेट) पर <code>nightly</code> ब्रांच में काम चल रहा है। ऊपर दिया गया डाउनलोड स्थिर रिलीज़ का है।</p></div>
+</section>
+<section>
+  <h2>परिचय</h2>
+  <p>BooleOS एक प्रायोगिक 32-bit x86 ऑपरेटिंग सिस्टम है, जो C99 और NASM असेंबली में शुरू से लिखा गया है। इसके नीचे न Linux है, न BSD, और इसमें libc भी नहीं है। यह GRUB से बूट होता है (Multiboot2, BIOS और UEFI), यूज़र प्रोग्राम ring 3 में उनके अपने एड्रेस स्पेस में चलाता है, और इसका अपना शेड्यूलर, फ़ाइल सिस्टम, ड्राइवर और नेटवर्क स्टैक है।</p>
+<p>इसकी हर लाइन Claude Code ने लिखी है। मेंटेनर रोडमैप के ज़रिए दिशा तय करता है; AI हर चरण को इम्प्लीमेंट करता है, ऑटोमेटेड हार्नेस से QEMU में टेस्ट करता है, डॉक्यूमेंटेशन लिखता है और रिलीज़ निकालता है। योगदान पर भी यही नियम लागू है: pull request AI से बने होने चाहिए और उनमें यह बताने वाला co-author trailer होना चाहिए (<a href="https://github.com/BooleSystems/BooleOS/blob/stable/CONTRIBUTING.md">CONTRIBUTING.md</a>)।</p>
+<p>1.0 का लक्ष्य DOOM चलाना है।</p>
+</section>
+<section><h2>स्क्रीनशॉट</h2><div class="shots"><figure><a href="/assets/screens/booleos/raster.png"><img src="/assets/screens/booleos/raster.png" alt="Raster, वह ग्राफ़िकल लॉन्चर जिसमें BooleOS बूट होता है, selftest टाइल चुनी हुई" width="720" height="400" loading="lazy"></a><figcaption>Raster, वह ग्राफ़िकल लॉन्चर जिसमें BooleOS बूट होता है, selftest टाइल चुनी हुई</figcaption></figure><figure><a href="/assets/screens/booleos/raster_run.png"><img src="/assets/screens/booleos/raster_run.png" alt="Raster से शुरू किया गया selftest, फ़्रेमबफ़र कंसोल पर" width="720" height="400" loading="lazy"></a><figcaption>Raster से शुरू किया गया selftest, फ़्रेमबफ़र कंसोल पर</figcaption></figure><figure><a href="/assets/screens/booleos/shell.png"><img src="/assets/screens/booleos/shell.png" alt="शेल में fetch, ls और ps" width="720" height="400" loading="lazy"></a><figcaption>शेल में fetch, ls और ps</figcaption></figure><figure><a href="/assets/screens/booleos/hardware.png"><img src="/assets/screens/booleos/hardware.png" alt="PCI डिवाइस और e1000 नेटवर्क कार्ड पर ping" width="720" height="400" loading="lazy"></a><figcaption>PCI डिवाइस और e1000 नेटवर्क कार्ड पर ping</figcaption></figure><figure><a href="/assets/screens/booleos/menu.png"><img src="/assets/screens/booleos/menu.png" alt="GRUB मेन्यू: GUI, टेक्स्ट मोड, Safe Mode और पिछली रिलीज़" width="720" height="400" loading="lazy"></a><figcaption>GRUB मेन्यू: GUI, टेक्स्ट मोड, Safe Mode और पिछली रिलीज़</figcaption></figure><figure><a href="/assets/screens/booleos/safemode.png"><img src="/assets/screens/booleos/safemode.png" alt="Safe Mode, GRUB से खोला गया" width="720" height="400" loading="lazy"></a><figcaption>Safe Mode, GRUB से खोला गया</figcaption></figure></div><p class="muted small">v0.28.0 रिलीज़ से QEMU में अपने आप लिए गए।</p></section>
+<section id="try-it">
+  <h2>BooleOS आज़माएँ</h2>
+  <p>आप BooleOS v0.34.6 को बिना कुछ इंस्टॉल किए इसी ब्राउज़र में चला सकते हैं। अगले पेज पर &quot;शुरू करें&quot; दबाने तक कुछ भी लोड नहीं होता।</p>
+  <a class="button" href="/hi/booleos/try/">ब्राउज़र में आज़माएँ <span>डाउनलोड लगभग 10.1 MB</span></a>
+</section>
+<section id="download">
+  <h2>डाउनलोड</h2>
+  <div class="download">
+  <p><strong>नवीनतम रिलीज़:</strong> <a href="https://github.com/BooleSystems/BooleOS/releases/tag/v0.34.6">BooleOS 0.34.6 - Patch: security fixes</a> (26 दिस॰ 2026)</p>
+  <a class="button" href="https://github.com/BooleSystems/BooleOS/releases/download/v0.34.6/booleos-0.34.6.zip">booleos-0.34.6.zip <span>10.2 MB</span></a>
+  <p class="muted small">zip में बूटेबल ISO (BIOS और UEFI), 32 MB की खाली FAT16 डिस्क और इन्हीं निर्देशों वाला README है।</p>
+  <h3>इसे चलाएँ</h3><p>zip डाउनलोड करें, उसे एक्सट्रैक्ट करें और एक्सट्रैक्ट किए गए फ़ोल्डर में यह कमांड चलाएँ। इसके लिए QEMU चाहिए (qemu.org/download)।</p><pre class="cmd"><code>qemu-system-x86_64 -boot d -cdrom booleos.iso -drive file=disk.img,format=raw,if=ide -m 256M -serial stdio -no-shutdown</code></pre><p>पहले GRUB मेन्यू आता है, फिर बूट लॉग और शेल प्रॉम्प्ट (<code>&gt;</code>)। कमांड देखने के लिए <code>help</code> टाइप करें।</p>
+</div>
+  <p><a href="/hi/booleos/download/">सभी रिलीज़ देखें &rarr;</a></p>
+</section>
+<section><h2>यह आज क्या कर सकता है</h2><ol class="phases"><li><span class="num">0</span><span>बूटलोडर (Multiboot2) + VGA टेक्स्ट आउटपुट</span></li><li><span class="num">1</span><span>GDT, IDT, PIC, PIT (100 Hz), PS/2 कीबोर्ड</span></li><li><span class="num">2</span><span>PMM (Physical Memory Manager) + पेजिंग के साथ VMM + कर्नेल हीप (<code>kmalloc</code>/<code>kfree</code>)</span></li><li><span class="num">3</span><span>प्रोसेस टेबल + कोऑपरेटिव round-robin शेड्यूलर, हर प्रोसेस का अपना कॉन्टेक्स्ट स्विच, हर प्रोसेस का अपना CR3, एक्सेप्शन हैंडलर</span></li><li><span class="num">4</span><span>TSS, ring 3 यूज़र मोड, <code>int 0x80</code> से सिस्टम कॉल</span></li><li><span class="num">5</span><span>Multiboot2 मॉड्यूल पार्सर, फ़्लैट ramfs, ELF32 लोडर, <code>exec()</code>, <code>user/init</code></span></li><li><span class="num">6</span><span>सिस्टम कॉल की रिटर्न वैल्यू <code>eax</code> में, IRQ0 से प्रीएम्प्शन (10 टिक का स्लाइस)</span></li><li><span class="num">7</span><span><code>SYS_READ</code>, कीबोर्ड रिंग बफ़र, इंटरैक्टिव यूज़रलैंड शेल</span></li><li><span class="num">8</span><span><code>SYS_EXEC</code>, Ctrl+C, फ़ोरग्राउंड PID, copy-from-user</span></li><li><span class="num">9</span><span>ramfs फ़ाइलों के लिए <code>SYS_OPEN</code>, <code>SYS_CLOSE</code>, <code>SYS_READ</code>, हर प्रोसेस की अपनी fd टेबल</span></li><li><span class="num">10</span><span>स्थायी डिस्क: ATA PIO ड्राइवर, FAT16 पढ़ना/लिखना, <code>SYS_CREATE</code>/<code>SYS_WRITE_FILE</code>, <code>touch</code>, सचमुच सेव करने वाला एडिटर</span></li><li><span class="num">11</span><span>PCI बस एन्यूमरेशन (पुराना Configuration Mechanism #1), डिवाइस टेबल, <code>SYS_PCI_LIST</code>/<code>lspci</code></span></li><li><span class="num">12</span><span>IRQ पर आधारित ATA I/O: IRQ14/15 हैंडलर, busy-wait की जगह प्रोसेस को ब्लॉक करना, एक्सक्लूज़न गेट, <code>PROCESS_BLOCKED</code></span></li><li><span class="num">13</span><span><code>fork()</code>: एड्रेस स्पेस की पूरी कॉपी, चाइल्ड के लिए बनाया गया कर्नेल स्टैक (<code>isr128_resume</code> से आगे चलता है), fd टेबल की कॉपी, <code>SYS_FORK</code></span></li><li><span class="num">14</span><span>कर्नेल की मेमोरी सुरक्षा मज़बूत करना: यूज़रलैंड पॉइंटर की जाँच (ring 3 → ring 0 के 4 पुष्ट बग), <code>kmalloc()</code> ओवरफ़्लो का फ़िक्स, <code>sys_open</code>/<code>sys_create</code>/<code>sys_exec</code>/<code>sys_getarg</code> में स्ट्रिंग की जाँच; वर्शन अब केवल <code>kernel/version.h</code> में</span></li><li><span class="num">15</span><span>FAT16 सबडायरेक्टरी: <code>mkdir</code>/<code>cd</code>, पाथ समझने वाले <code>touch</code>/<code>edit</code>/<code>ls</code>, साझा <code>dir_lookup()</code>/<code>dir_insert()</code>/<code>resolve_path()</code> कोर, <code>SYS_CHDIR</code>/<code>SYS_MKDIR</code>, <code>exec()</code> को <code>cwd_cluster</code> विरासत में मिलता है</span></li><li><span class="num">16</span><span>प्रोसेस के बीच पाइप (<code>SYS_PIPE</code>/<code>SYS_EXEC_PIPE</code>) और सचमुच ब्लॉक करने वाला <code>waitpid()</code>; शेल में <code>cmd1 | cmd2</code> जुड़ा</span></li><li><span class="num">17</span><span>क्लीनअप A: पुराने ऑडिट के मैकेनिकल फ़िक्स, ज्ञात तकनीकी ऋण, libnos/शेल टूल का एकीकरण, टेस्ट/बिल्ड इन्फ़्रास्ट्रक्चर</span></li><li><span class="num">18</span><span>सुरक्षा/पोर्टेबिलिटी की नींव (HAL + Safe Mode)</span></li><li><span class="num">19</span><span>SDK / ऐप डेवलपमेंट का अनुभव</span></li><li><span class="num">20</span><span>क्रैश हैंडलर Safe Mode में ले जाता है (क्रैश होने पर डंप सेव होता है, सिस्टम रीसेट होता है और Safe Mode उसे दिखाता है)</span></li><li><span class="num">21</span><span>कॉपी-ऑन-राइट <code>fork()</code></span></li><li><span class="num">22</span><span><code>unlink()</code>/<code>rmdir()</code></span></li><li><span class="num">23</span><span><code>process_exit()</code> में मेमोरी/CR3 मुक्त करना</span></li><li><span class="num">24</span><span><code>e1000</code> ड्राइवर + न्यूनतम TCP/IP (ping)</span></li><li><span class="num">25</span><span>AHCI ड्राइवर</span></li><li><span class="num">26</span><span>xHCI के ज़रिए USB HID</span></li><li><span class="num">27</span><span>हीप और आइडेंटिटी मैप का रीडिज़ाइन + आर्किटेक्चर को अलग करना (<code>arch/x86</code>)</span></li><li><span class="num">28</span><span>लीनियर फ़्रेमबफ़र + सरल GUI</span></li><li><span class="num">29</span><span>सिस्टम कॉल हटाने और कम्पैटिबिलिटी की रणनीति</span></li><li><span class="num">30</span><span>ऑडिट फ़िक्स का दूसरा दौर</span></li><li><span class="num">31</span><span>सामान्य सुधार</span></li><li><span class="num">32</span><span>FAT32 (FAT16 चलता रहता है) + सिस्टम को डिस्क पर डालने वाला इंस्टॉलर</span></li><li><span class="num">33</span><span>टेस्ट सूट को QEMU के बाहर चलाना (Bochs, VirtualBox), headless</span></li><li><span class="num">34</span><span>DOOM इंजन का पोर्ट</span></li></ol><p class="muted">रोडमैप: 35. ABI की पूरी समीक्षा, फ़्रीज़ और रिलीज़ कैंडिडेट (v1.0.0 माइलस्टोन). <a href="/hi/booleos/roadmap/">पूरा रोडमैप &rarr;</a></p></section>
+
+<section><h2>यह कैसे बनता और रिलीज़ होता है</h2><ul>
+<li><strong><code>nightly</code></strong>: रोज़ का सारा काम। यहाँ कुछ भी push किया जा सकता है।</li>
+<li><strong><code>current</code></strong>: <code>nightly</code> का कोई commit यहाँ तभी आता है जब उस पर <code>make test</code> पास हो जाए (बूट, डिस्क, नेटवर्क, Safe Mode, selftest और मेमोरी लीक के headless QEMU केस) और उसका CI रन ग्रीन हो।</li>
+<li><strong><code>stable</code></strong>: सिर्फ़ रिलीज़। किसी वर्शन को टैग करने से पहले <code>make test-stable</code> रिलीज़ का zip बनाता है और उसी zip को टेस्ट करता है: BIOS और UEFI बूट, लगातार 300 बूट, Safe Mode, GRUB में पिछली रिलीज़ की एंट्री, और ख़ुद रिलीज़ चेकलिस्ट की जाँच।</li>
+</ul></section>
+<section>
+  <h2>लिंक</h2>
+  <div class="links">
+    <a class="card" href="https://github.com/BooleSystems/BooleOS"><span class="label">सोर्स कोड</span><span class="sub">github.com/BooleSystems/BooleOS</span></a>
+    <a class="card" href="/hi/booleos/changelog/"><span class="label">चेंजलॉग</span><span class="sub">CHANGELOG.md</span></a>
+    <a class="card" href="/hi/booleos/roadmap/"><span class="label">रोडमैप</span><span class="sub">ROADMAP.md</span></a>
+    <a class="card" href="https://github.com/BooleSystems/BooleOS/tree/v0.34.6/docs"><span class="label">Docs</span><span class="sub">docs/*.md</span></a>
+  </div>
+  <p class="muted small">कर्नेल और प्रोग्राम सिस्टम कॉल अपवाद के साथ GPL-3.0-or-later के तहत हैं; जिन लाइब्रेरी से प्रोग्राम लिंक होते हैं (user/lib) वे और SDK टेम्पलेट MIT के तहत हैं। विवरण: <a href="https://github.com/BooleSystems/BooleOS/blob/v0.34.6/LICENSE">LICENSE</a></p>
+</section>
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js?v=f3fc1e85e0" defer></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>试用 BooleOS</title>
+<meta name="description" content="直接在本页面中运行最新的稳定版，使用的是在浏览器内工作的 x86 模拟器。不会安装任何东西。">
+<link rel="canonical" href="https://boolesystems.github.io/zh/booleos/try/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/booleos/try/"><link rel="alternate" hreflang="pt-BR" href="https://boolesystems.github.io/pt/booleos/try/"><link rel="alternate" hreflang="es" href="https://boolesystems.github.io/es/booleos/try/"><link rel="alternate" hreflang="zh-CN" href="https://boolesystems.github.io/zh/booleos/try/"><link rel="alternate" hreflang="hi" href="https://boolesystems.github.io/hi/booleos/try/"><link rel="alternate" hreflang="fr" href="https://boolesystems.github.io/fr/booleos/try/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="试用 BooleOS">
+<meta property="og:description" content="直接在本页面中运行最新的稳定版，使用的是在浏览器内工作的 x86 模拟器。不会安装任何东西。">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="https://boolesystems.github.io/zh/booleos/try/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f4d6c5a2b7">
+<noscript><style>.dl-menu[hidden] { display: block; } .dl-open { display: none; }</style></noscript>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/zh/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav class="tabs"><a href="/zh/booleos/" aria-current="true">BooleOS</a><a href="/zh/balun/">Balun</a></nav>
+  <details class="lang"><summary title="语言" aria-label="语言">ZH</summary><ul><li><a href="/booleos/try/" hreflang="en" lang="en">English</a></li><li><a href="/pt/booleos/try/" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="/es/booleos/try/" hreflang="es" lang="es">Español</a></li><li><a href="/zh/booleos/try/" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li><li><a href="/hi/booleos/try/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="/fr/booleos/try/" hreflang="fr" lang="fr">Français</a></li></ul></details>
+</header>
+<main>
+<nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/zh/booleos/">概览</a><a href="/zh/booleos/download/">下载</a><a href="/zh/booleos/changelog/">更新日志</a><a href="/zh/booleos/roadmap/">路线图</a><a href="/zh/booleos/try/" aria-current="page">试用</a></div></nav><section class="hero small-hero"><h1>试用 BooleOS</h1><span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.34.6"><span class="vlabel">稳定版</span> v0.34.6 <span class="vdate">2026 年 12 月 26 日</span></span><p class="tagline">直接在本页面中运行最新的稳定版，使用的是在浏览器内工作的 x86 模拟器。不会安装任何东西。</p></section>
+<section class="try" id="try">
+  <div class="try-intro"><p>首先出现的是 GRUB 菜单，几秒后会自动启动默认条目。随后 BooleOS 启动并进入图形启动器 Raster。</p>
+<ul>
+<li><strong>在 Raster 中：</strong> 用鼠标或方向键选择磁贴，单击或按 Enter 打开，按 Esc 退出 Raster 并进入文本 shell。</li>
+<li><strong>在 shell 中：</strong> 输入 <code>help</code> 查看命令。</li>
+</ul>
+<p>在手机或平板上，请使用屏幕下方的按键和文本框。</p></div>
+  <div class="try-panel">
+    <p class="try-msg" role="status" aria-live="polite"></p>
+    <div class="try-start"><button type="button" class="button" data-act="start">启动 BooleOS <span>需下载约 10.1 MB</span></button></div>
+    <div class="try-slow" hidden><button type="button" class="button" data-act="anyway">仍然试用</button> <button type="button" class="button quiet" data-act="cancel">取消</button></div>
+    <div class="try-bar" hidden><span></span></div>
+  </div>
+  <div class="try-screen" hidden><div class="try-vm"><div class="try-text"></div><canvas></canvas></div></div>
+  <p class="try-mouse muted small" hidden></p>
+  <div class="try-controls" hidden>
+    <div class="try-keys"><button type="button" class="key" data-key="esc">Esc</button><button type="button" class="key" data-key="left">←</button><button type="button" class="key" data-key="up">↑</button><button type="button" class="key" data-key="down">↓</button><button type="button" class="key" data-key="right">→</button><button type="button" class="key" data-key="enter">Enter</button></div>
+    <form class="try-type"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="要输入到 BooleOS 的文本（会自动加上 Enter）" placeholder="要输入到 BooleOS 的文本（会自动加上 Enter）"><button type="submit" class="key">输入</button></form>
+    <div class="try-power"><button type="button" class="key" data-act="full">全屏</button><button type="button" class="key" data-act="stop">关机</button></div>
+  </div>
+  <p class="muted small">一切都在你的浏览器中运行。磁盘是一份空白副本，离开页面后就会丢弃。</p>
+  <p class="muted small">镜像：<a href="https://github.com/BooleSystems/BooleOS/releases/tag/v0.34.6">v0.34.6</a> 版本 zip 中的 ISO 和空白磁盘。 模拟器：<a href="https://github.com/copy/v86">v86</a> 0.5.494，作者为 v86 贡献者，BSD-2-Clause（<a href="/assets/v86/LICENSE">许可证</a>）。BIOS：SeaBIOS 和 SeaVGABIOS，LGPL-3.0（<a href="https://www.seabios.org">源代码</a>）。</p>
+</section>
+<script type="application/json" id="try-config">{"lib": "/assets/v86/libv86.js?v=512855811e", "wasm": "/assets/v86/v86.wasm?v=89743e8a7c", "bios": "/assets/v86/seabios.bin?v=73e3f35910", "vgabios": "/assets/v86/vgabios.bin?v=a4bc0d80cc", "iso": "/assets/try/booleos/image.iso.gz?v=v0.34.6", "disk": "/assets/try/booleos/disk.img.gz?v=v0.34.6", "bytes": 10134547, "ready": "raster: entries|\\n> $", "text": {"checking": "正在检查这台设备的速度...", "slow": "这台设备运行模拟器可能比较慢。BooleOS 可能需要一分钟或更久才能启动，反应也会很慢。你仍然可以试试。", "booting": "正在启动模拟器...", "running": "正在运行。运行期间，你的按键会发送给 BooleOS；屏幕下方的按钮作用相同。", "off": "已关机。点击“启动”可再次运行。", "nosupport": "这个浏览器无法运行模拟器：模拟器需要 WebAssembly 和 DecompressionStream。当前版本的 Chrome、Firefox、Edge 和 Safari 都支持这两项。", "mouse_free": "点击屏幕即可在 BooleOS 中使用鼠标。按 Esc 可将鼠标交还给页面。", "mouse_held": "鼠标正由 BooleOS 使用。按 Esc 可取回鼠标；屏幕下方的 Esc 按钮仍会向 BooleOS 发送 Esc。", "loading": "正在下载：{done} / {total}", "error": "加载失败：{msg}。请重新加载页面再试。"}}</script>
+<script src="/assets/try.js?v=f926aef347" defer></script>
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js?v=f3fc1e85e0" defer></script>
+</body>
+</html>

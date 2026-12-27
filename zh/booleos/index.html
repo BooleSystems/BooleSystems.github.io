@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BooleOS</title>
+<meta name="description" content="用 C99 和汇编从零编写的裸机 x86 操作系统。">
+<link rel="canonical" href="https://boolesystems.github.io/zh/booleos/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/booleos/"><link rel="alternate" hreflang="pt-BR" href="https://boolesystems.github.io/pt/booleos/"><link rel="alternate" hreflang="es" href="https://boolesystems.github.io/es/booleos/"><link rel="alternate" hreflang="zh-CN" href="https://boolesystems.github.io/zh/booleos/"><link rel="alternate" hreflang="hi" href="https://boolesystems.github.io/hi/booleos/"><link rel="alternate" hreflang="fr" href="https://boolesystems.github.io/fr/booleos/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BooleOS">
+<meta property="og:description" content="用 C99 和汇编从零编写的裸机 x86 操作系统。">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="https://boolesystems.github.io/zh/booleos/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f4d6c5a2b7">
+<noscript><style>.dl-menu[hidden] { display: block; } .dl-open { display: none; }</style></noscript>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/zh/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav class="tabs"><a href="/zh/booleos/" aria-current="true">BooleOS</a><a href="/zh/balun/">Balun</a></nav>
+  <details class="lang"><summary title="语言" aria-label="语言">ZH</summary><ul><li><a href="/booleos/" hreflang="en" lang="en">English</a></li><li><a href="/pt/booleos/" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="/es/booleos/" hreflang="es" lang="es">Español</a></li><li><a href="/zh/booleos/" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li><li><a href="/hi/booleos/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="/fr/booleos/" hreflang="fr" lang="fr">Français</a></li></ul></details>
+</header>
+<main>
+<nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/zh/booleos/" aria-current="page">概览</a><a href="/zh/booleos/download/">下载</a><a href="/zh/booleos/changelog/">更新日志</a><a href="/zh/booleos/roadmap/">路线图</a><a href="/zh/booleos/try/">试用</a></div></nav><section class="hero">
+  <h1>BooleOS</h1>
+  <p class="tagline">用 C99 和汇编从零编写的裸机 x86 操作系统。</p>
+  <span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.34.6"><span class="vlabel">稳定版</span> v0.34.6 <span class="vdate">2026 年 12 月 26 日</span></span>
+  <div class="versions-dev"><span class="version next"><span class="vlabel">下一版</span> v1.0.0</span><p class="dev">v1.0.0 (第 35 阶段：ABI 1.0 候选版本) 正在 <code>nightly</code> 分支上开发。上面下载的是稳定版。</p></div>
+</section>
+<section>
+  <h2>概览</h2>
+  <p>BooleOS 是一个实验性的 32 位 x86 操作系统，用 C99 和 NASM 汇编从零编写。底层没有 Linux 或 BSD，也没有 libc。它通过 GRUB 启动（Multiboot2，支持 BIOS 和 UEFI），在 ring 3 中运行用户程序，每个程序有自己的地址空间，并且有自己的调度器、文件系统、驱动程序和网络栈。</p>
+<p>它的每一行代码都由 Claude Code 编写。维护者通过路线图确定方向；AI 实现每个阶段，用自动化测试框架在 QEMU 中测试，编写文档并发布版本。贡献也遵循同样的规则：拉取请求必须由 AI 生成，并附上说明这一点的共同作者尾注（<a href="https://github.com/BooleSystems/BooleOS/blob/stable/CONTRIBUTING.md">CONTRIBUTING.md</a>）。</p>
+<p>1.0 的目标是运行 DOOM。</p>
+</section>
+<section><h2>截图</h2><div class="shots"><figure><a href="/assets/screens/booleos/raster.png"><img src="/assets/screens/booleos/raster.png" alt="Raster，BooleOS 启动后进入的图形启动器，当前选中 selftest 磁贴" width="720" height="400" loading="lazy"></a><figcaption>Raster，BooleOS 启动后进入的图形启动器，当前选中 selftest 磁贴</figcaption></figure><figure><a href="/assets/screens/booleos/raster_run.png"><img src="/assets/screens/booleos/raster_run.png" alt="从 Raster 启动的 selftest，显示在帧缓冲控制台上" width="720" height="400" loading="lazy"></a><figcaption>从 Raster 启动的 selftest，显示在帧缓冲控制台上</figcaption></figure><figure><a href="/assets/screens/booleos/shell.png"><img src="/assets/screens/booleos/shell.png" alt="在 shell 中运行 fetch、ls 和 ps" width="720" height="400" loading="lazy"></a><figcaption>在 shell 中运行 fetch、ls 和 ps</figcaption></figure><figure><a href="/assets/screens/booleos/hardware.png"><img src="/assets/screens/booleos/hardware.png" alt="PCI 设备，以及通过 e1000 网卡执行 ping" width="720" height="400" loading="lazy"></a><figcaption>PCI 设备，以及通过 e1000 网卡执行 ping</figcaption></figure><figure><a href="/assets/screens/booleos/menu.png"><img src="/assets/screens/booleos/menu.png" alt="GRUB 菜单：图形界面、文本模式、Safe Mode 和上一个版本" width="720" height="400" loading="lazy"></a><figcaption>GRUB 菜单：图形界面、文本模式、Safe Mode 和上一个版本</figcaption></figure><figure><a href="/assets/screens/booleos/safemode.png"><img src="/assets/screens/booleos/safemode.png" alt="从 GRUB 进入的 Safe Mode" width="720" height="400" loading="lazy"></a><figcaption>从 GRUB 进入的 Safe Mode</figcaption></figure></div><p class="muted small">由 v0.28.0 版本在 QEMU 中自动截取。</p></section>
+<section id="try-it">
+  <h2>试用 BooleOS</h2>
+  <p>你可以在这个浏览器中运行 BooleOS v0.34.6，无需安装任何东西。在下一页点击“启动”之前，不会加载任何内容。</p>
+  <a class="button" href="/zh/booleos/try/">在浏览器中试用 <span>需下载约 10.1 MB</span></a>
+</section>
+<section id="download">
+  <h2>下载</h2>
+  <div class="download">
+  <p><strong>最新版本:</strong> <a href="https://github.com/BooleSystems/BooleOS/releases/tag/v0.34.6">BooleOS 0.34.6 - Patch: security fixes</a> (2026 年 12 月 26 日)</p>
+  <a class="button" href="https://github.com/BooleSystems/BooleOS/releases/download/v0.34.6/booleos-0.34.6.zip">booleos-0.34.6.zip <span>10.2 MB</span></a>
+  <p class="muted small">zip 中有可启动的 ISO（支持 BIOS 和 UEFI）、一个 32 MB 的空白 FAT16 磁盘，以及一份包含相同说明的 README。</p>
+  <h3>运行方法</h3><p>下载 zip 并解压，然后在解压后的文件夹中运行下面的命令。需要先安装 QEMU（qemu.org/download）。</p><pre class="cmd"><code>qemu-system-x86_64 -boot d -cdrom booleos.iso -drive file=disk.img,format=raw,if=ide -m 256M -serial stdio -no-shutdown</code></pre><p>屏幕上先出现 GRUB 菜单，然后是启动日志和 shell 提示符（<code>&gt;</code>）。输入 <code>help</code> 可以查看命令。</p>
+</div>
+  <p><a href="/zh/booleos/download/">查看所有版本 &rarr;</a></p>
+</section>
+<section><h2>目前能做什么</h2><ol class="phases"><li><span class="num">0</span><span>引导加载程序（Multiboot2）+ VGA 文本输出</span></li><li><span class="num">1</span><span>GDT、IDT、PIC、PIT（100 Hz）、PS/2 键盘</span></li><li><span class="num">2</span><span>PMM（物理内存管理器）+ 带分页的 VMM + 内核堆（<code>kmalloc</code>/<code>kfree</code>）</span></li><li><span class="num">3</span><span>进程表 + 协作式轮转调度器、按进程的上下文切换、每个进程独立的 CR3、异常处理程序</span></li><li><span class="num">4</span><span>TSS、ring 3 用户态、通过 <code>int 0x80</code> 进行系统调用</span></li><li><span class="num">5</span><span>Multiboot2 模块解析器、扁平 ramfs、ELF32 加载器、<code>exec()</code>、<code>user/init</code></span></li><li><span class="num">6</span><span>系统调用返回值存放在 <code>eax</code> 中，通过 IRQ0 实现抢占（时间片为 10 个 tick）</span></li><li><span class="num">7</span><span><code>SYS_READ</code>、键盘环形缓冲区、交互式用户态 shell</span></li><li><span class="num">8</span><span><code>SYS_EXEC</code>、Ctrl+C、前台 PID、copy-from-user</span></li><li><span class="num">9</span><span>用于 ramfs 文件的 <code>SYS_OPEN</code>、<code>SYS_CLOSE</code>、<code>SYS_READ</code>，每个进程独立的 fd 表</span></li><li><span class="num">10</span><span>持久化磁盘：ATA PIO 驱动、FAT16 读写、<code>SYS_CREATE</code>/<code>SYS_WRITE_FILE</code>、<code>touch</code>、能真正保存文件的编辑器</span></li><li><span class="num">11</span><span>PCI 总线枚举（传统的 Configuration Mechanism #1）、设备表、<code>SYS_PCI_LIST</code>/<code>lspci</code></span></li><li><span class="num">12</span><span>由 IRQ 驱动的 ATA I/O：IRQ14/15 处理程序、以阻塞进程代替忙等待、互斥门、<code>PROCESS_BLOCKED</code></span></li><li><span class="num">13</span><span><code>fork()</code>：完整复制地址空间、构造子进程的内核栈（通过 <code>isr128_resume</code> 恢复执行）、复制 fd 表、<code>SYS_FORK</code></span></li><li><span class="num">14</span><span>内核内存安全加固：校验用户态指针（4 个已确认的 ring 3 → ring 0 漏洞）、修复 <code>kmalloc()</code> 溢出、校验 <code>sys_open</code>/<code>sys_create</code>/<code>sys_exec</code>/<code>sys_getarg</code> 的字符串；版本号统一放在 <code>kernel/version.h</code> 中</span></li><li><span class="num">15</span><span>FAT16 子目录：<code>mkdir</code>/<code>cd</code>、支持路径的 <code>touch</code>/<code>edit</code>/<code>ls</code>、共用的 <code>dir_lookup()</code>/<code>dir_insert()</code>/<code>resolve_path()</code> 核心、<code>SYS_CHDIR</code>/<code>SYS_MKDIR</code>、<code>exec()</code> 继承 <code>cwd_cluster</code></span></li><li><span class="num">16</span><span>进程间管道（<code>SYS_PIPE</code>/<code>SYS_EXEC_PIPE</code>）和真正阻塞的 <code>waitpid()</code>；shell 新增 <code>cmd1 | cmd2</code></span></li><li><span class="num">17</span><span>清理 A：旧审计中的机械性修复、已知技术债务、libnos/shell 工具整合、测试/构建基础设施</span></li><li><span class="num">18</span><span>安全性/可移植性基础（HAL + Safe Mode）</span></li><li><span class="num">19</span><span>SDK / 应用开发体验</span></li><li><span class="num">20</span><span>崩溃处理程序转入 Safe Mode（崩溃时保存转储并重启，然后由 Safe Mode 显示）</span></li><li><span class="num">21</span><span>写时复制的 <code>fork()</code></span></li><li><span class="num">22</span><span><code>unlink()</code>/<code>rmdir()</code></span></li><li><span class="num">23</span><span>在 <code>process_exit()</code> 中释放内存/CR3</span></li><li><span class="num">24</span><span><code>e1000</code> 驱动 + 最小化的 TCP/IP（ping）</span></li><li><span class="num">25</span><span>AHCI 驱动</span></li><li><span class="num">26</span><span>通过 xHCI 支持 USB HID</span></li><li><span class="num">27</span><span>重新设计堆和恒等映射 + 架构分离（<code>arch/x86</code>）</span></li><li><span class="num">28</span><span>线性帧缓冲 + 简单的图形界面</span></li><li><span class="num">29</span><span>系统调用的弃用/兼容策略</span></li><li><span class="num">30</span><span>第二轮审计修复</span></li><li><span class="num">31</span><span>整体打磨</span></li><li><span class="num">32</span><span>FAT32（FAT16 仍可使用）+ 将系统安装到磁盘的安装程序</span></li><li><span class="num">33</span><span>在 QEMU 之外运行测试套件（Bochs、VirtualBox），无界面运行</span></li><li><span class="num">34</span><span>移植 DOOM 引擎</span></li></ol><p class="muted">路线图: 35. 完整的 ABI 审查、冻结和候选版本（v1.0.0 里程碑）. <a href="/zh/booleos/roadmap/">完整路线图 &rarr;</a></p></section>
+
+<section><h2>开发与发布流程</h2><ul>
+<li><strong><code>nightly</code></strong>：所有日常工作。任何内容都可以推送到这里。</li>
+<li><strong><code>current</code></strong>：<code>nightly</code> 的提交只有在通过 <code>make test</code>（无界面的 QEMU 用例，覆盖启动、磁盘、网络、Safe Mode、selftest 和内存泄漏）并且 CI 运行成功后，才能进入这里。</li>
+<li><strong><code>stable</code></strong>：只放发布版本。在给版本打标签之前，<code>make test-stable</code> 会构建发布用的 zip 并测试这个 zip：BIOS 和 UEFI 启动、连续 300 次启动、Safe Mode、GRUB 中的上一个版本条目，以及对发布检查清单本身的检查。</li>
+</ul></section>
+<section>
+  <h2>链接</h2>
+  <div class="links">
+    <a class="card" href="https://github.com/BooleSystems/BooleOS"><span class="label">源代码</span><span class="sub">github.com/BooleSystems/BooleOS</span></a>
+    <a class="card" href="/zh/booleos/changelog/"><span class="label">更新日志</span><span class="sub">CHANGELOG.md</span></a>
+    <a class="card" href="/zh/booleos/roadmap/"><span class="label">路线图</span><span class="sub">ROADMAP.md</span></a>
+    <a class="card" href="https://github.com/BooleSystems/BooleOS/tree/v0.34.6/docs"><span class="label">Docs</span><span class="sub">docs/*.md</span></a>
+  </div>
+  <p class="muted small">内核和程序采用 GPL-3.0-or-later，并附带系统调用例外条款；程序链接的库（user/lib）和 SDK 模板采用 MIT。详情： <a href="https://github.com/BooleSystems/BooleOS/blob/v0.34.6/LICENSE">LICENSE</a></p>
+</section>
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js?v=f3fc1e85e0" defer></script>
+</body>
+</html>

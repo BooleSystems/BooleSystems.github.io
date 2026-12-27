@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BooleSystems</title>
+<meta name="description" content="完全由 AI 编写的开源软件。">
+<link rel="canonical" href="https://boolesystems.github.io/zh/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/"><link rel="alternate" hreflang="pt-BR" href="https://boolesystems.github.io/pt/"><link rel="alternate" hreflang="es" href="https://boolesystems.github.io/es/"><link rel="alternate" hreflang="zh-CN" href="https://boolesystems.github.io/zh/"><link rel="alternate" hreflang="hi" href="https://boolesystems.github.io/hi/"><link rel="alternate" hreflang="fr" href="https://boolesystems.github.io/fr/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BooleSystems">
+<meta property="og:description" content="完全由 AI 编写的开源软件。">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="https://boolesystems.github.io/zh/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f4d6c5a2b7">
+<noscript><style>.dl-menu[hidden] { display: block; } .dl-open { display: none; }</style></noscript>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/zh/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav class="tabs"><a href="/zh/booleos/">BooleOS</a><a href="/zh/balun/">Balun</a></nav>
+  <details class="lang"><summary title="语言" aria-label="语言">ZH</summary><ul><li><a href="/" hreflang="en" lang="en">English</a></li><li><a href="/pt/" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="/es/" hreflang="es" lang="es">Español</a></li><li><a href="/zh/" hreflang="zh-CN" lang="zh-CN" aria-current="true">简体中文</a></li><li><a href="/hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="/fr/" hreflang="fr" lang="fr">Français</a></li></ul></details>
+</header>
+<main>
+<section class="hero">
+  <h1>BooleSystems</h1>
+  <p class="tagline">完全由 AI 编写的开源软件。</p>
+</section>
+<section>
+  <h2>我们的工作方式</h2>
+  <p>BooleSystems 制作完全由 AI 编写的开源软件。做什么、按什么顺序做，由人决定；代码、测试和文档则由 Claude Code 逐个提交地编写。没有人手工编写实现代码，各个项目也都事先说明了这一点。</p>
+<p>只有检查足够严格，这种方式才行得通，所以每个项目都遵循同样的规则：</p>
+<ul>
+<li><strong>靠书面规则，不靠记忆。</strong> 每个仓库都有一个 <code>CLAUDE.md</code>，写明项目约定、完成标准和发布检查清单。每个 AI 会话开始工作前都会先读它。</li>
+<li><strong>能否发布由测试决定。</strong> 工作先进入 <code>nightly</code>。自动化测试套件通过后才能进入 <code>current</code>；要进入 <code>stable</code>，还必须用最终发布的那个文件通过更严格的发布关卡。</li>
+<li><strong>一切公开。</strong> 代码、历史记录、更新日志和路线图都在 GitHub 上公开。</li>
+</ul>
+</section>
+<section id="projects">
+  <h2>项目</h2>
+  <div class="projects"><a class="project" href="/zh/booleos/">
+  <div class="project-head"><h3>BooleOS</h3><span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.34.6"><span class="vlabel">稳定版</span> v0.34.6 <span class="vdate">2026 年 12 月 26 日</span></span></div>
+  <p>用 C99 和汇编从零编写的裸机 x86 操作系统。</p>
+  <div class="bar" role="img" aria-label="通往 1.0 的 36 个阶段已完成 35 个"><span style="width:97.2%"></span></div><p class="muted small">通往 1.0 的 36 个阶段已完成 35 个</p>
+  <ul class="tags"><li>C99</li><li>NASM</li><li>x86</li><li>GRUB</li><li>QEMU</li></ul>
+</a>
+<a class="project" href="/zh/balun/">
+  <div class="project-head"><h3>Balun</h3><span class="version" data-repo="BooleSystems/balun" data-tag="v0.6.0"><span class="vlabel">稳定版</span> v0.6.0 <span class="vdate">2026 年 12 月 14 日</span></span></div>
+  <p>通过转换系统调用，在 Linux 和 Windows 上运行 BooleOS 程序。</p>
+  
+  <ul class="tags"><li>Linux</li><li>Windows</li><li>BooleOS</li></ul>
+</a></div>
+  <p class="muted small">更多项目公开后会出现在这里。</p>
+</section>
+<section>
+  <h2>链接</h2>
+  <div class="links">
+    <a class="card" href="https://github.com/BooleSystems"><span class="label">GitHub</span><span class="sub">github.com/BooleSystems</span></a>
+    <a class="card" href="https://dev.to/shannondev/booleos-building-a-bare-metal-x86-os-without-writing-a-single-line-of-it-myself-11g"><span class="label">开发日志</span><span class="sub">dev.to/shannondev</span></a>
+  </div>
+</section>
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js?v=f3fc1e85e0" defer></script>
+</body>
+</html>

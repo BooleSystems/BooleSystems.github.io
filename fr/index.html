@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BooleSystems</title>
+<meta name="description" content="Des logiciels open source écrits entièrement par IA.">
+<link rel="canonical" href="https://boolesystems.github.io/fr/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/"><link rel="alternate" hreflang="pt-BR" href="https://boolesystems.github.io/pt/"><link rel="alternate" hreflang="es" href="https://boolesystems.github.io/es/"><link rel="alternate" hreflang="zh-CN" href="https://boolesystems.github.io/zh/"><link rel="alternate" hreflang="hi" href="https://boolesystems.github.io/hi/"><link rel="alternate" hreflang="fr" href="https://boolesystems.github.io/fr/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BooleSystems">
+<meta property="og:description" content="Des logiciels open source écrits entièrement par IA.">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="https://boolesystems.github.io/fr/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f4d6c5a2b7">
+<noscript><style>.dl-menu[hidden] { display: block; } .dl-open { display: none; }</style></noscript>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/fr/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav class="tabs"><a href="/fr/booleos/">BooleOS</a><a href="/fr/balun/">Balun</a></nav>
+  <details class="lang"><summary title="Langue" aria-label="Langue">FR</summary><ul><li><a href="/" hreflang="en" lang="en">English</a></li><li><a href="/pt/" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="/es/" hreflang="es" lang="es">Español</a></li><li><a href="/zh/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="/hi/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="/fr/" hreflang="fr" lang="fr" aria-current="true">Français</a></li></ul></details>
+</header>
+<main>
+<section class="hero">
+  <h1>BooleSystems</h1>
+  <p class="tagline">Des logiciels open source écrits entièrement par IA.</p>
+</section>
+<section>
+  <h2>Notre façon de travailler</h2>
+  <p>BooleSystems crée des logiciels open source écrits entièrement par IA. Une personne décide quoi construire et dans quel ordre ; Claude Code écrit le code, les tests et la documentation, commit après commit. Personne ne tape l'implémentation à la main, et les projets l'annoncent d'emblée.</p>
+<p>Cela ne marche que si les contrôles sont stricts, donc tous les projets suivent les mêmes règles :</p>
+<ul>
+<li><strong>Des règles écrites, pas de la mémoire.</strong> Chaque dépôt a un <code>CLAUDE.md</code> avec ses conventions, sa définition de « terminé » et sa checklist de publication. Chaque session d'IA le lit avant de commencer.</li>
+<li><strong>Les tests décident de ce qui sort.</strong> Le travail arrive sur <code>nightly</code>. Il passe sur <code>current</code> seulement après la réussite de la suite de tests automatisés, et sur <code>stable</code> seulement après la réussite d'un contrôle de publication plus strict, fait sur le fichier exact qui sera publié.</li>
+<li><strong>Tout est public.</strong> Le code, l'historique, les journaux des modifications et les feuilles de route sont publics sur GitHub.</li>
+</ul>
+</section>
+<section id="projects">
+  <h2>Projets</h2>
+  <div class="projects"><a class="project" href="/fr/booleos/">
+  <div class="project-head"><h3>BooleOS</h3><span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.34.6"><span class="vlabel">Stable</span> v0.34.6 <span class="vdate">26 déc. 2026</span></span></div>
+  <p>Un système d&#x27;exploitation x86 bare metal écrit de zéro en C99 et en assembleur.</p>
+  <div class="bar" role="img" aria-label="35 phases terminées sur 36 avant la 1.0"><span style="width:97.2%"></span></div><p class="muted small">35 phases terminées sur 36 avant la 1.0</p>
+  <ul class="tags"><li>C99</li><li>NASM</li><li>x86</li><li>GRUB</li><li>QEMU</li></ul>
+</a>
+<a class="project" href="/fr/balun/">
+  <div class="project-head"><h3>Balun</h3><span class="version" data-repo="BooleSystems/balun" data-tag="v0.6.0"><span class="vlabel">Stable</span> v0.6.0 <span class="vdate">14 déc. 2026</span></span></div>
+  <p>Exécute des programmes BooleOS sous Linux et Windows en traduisant leurs appels système.</p>
+  
+  <ul class="tags"><li>Linux</li><li>Windows</li><li>BooleOS</li></ul>
+</a></div>
+  <p class="muted small">D&#x27;autres projets apparaîtront ici quand ils deviendront publics.</p>
+</section>
+<section>
+  <h2>Liens</h2>
+  <div class="links">
+    <a class="card" href="https://github.com/BooleSystems"><span class="label">GitHub</span><span class="sub">github.com/BooleSystems</span></a>
+    <a class="card" href="https://dev.to/shannondev/booleos-building-a-bare-metal-x86-os-without-writing-a-single-line-of-it-myself-11g"><span class="label">Journal de développement</span><span class="sub">dev.to/shannondev</span></a>
+  </div>
+</section>
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js?v=f3fc1e85e0" defer></script>
+</body>
+</html>

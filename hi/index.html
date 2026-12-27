@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BooleSystems</title>
+<meta name="description" content="ओपन-सोर्स सॉफ़्टवेयर, जो पूरी तरह AI ने लिखा है।">
+<link rel="canonical" href="https://boolesystems.github.io/hi/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/"><link rel="alternate" hreflang="pt-BR" href="https://boolesystems.github.io/pt/"><link rel="alternate" hreflang="es" href="https://boolesystems.github.io/es/"><link rel="alternate" hreflang="zh-CN" href="https://boolesystems.github.io/zh/"><link rel="alternate" hreflang="hi" href="https://boolesystems.github.io/hi/"><link rel="alternate" hreflang="fr" href="https://boolesystems.github.io/fr/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BooleSystems">
+<meta property="og:description" content="ओपन-सोर्स सॉफ़्टवेयर, जो पूरी तरह AI ने लिखा है।">
+<meta property="og:image" content="https://boolesystems.github.io/assets/social-preview.png">
+<meta property="og:url" content="https://boolesystems.github.io/hi/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=f4d6c5a2b7">
+<noscript><style>.dl-menu[hidden] { display: block; } .dl-open { display: none; }</style></noscript>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="/hi/"><span class="brand-mark">B</span>BooleSystems</a>
+  <nav class="tabs"><a href="/hi/booleos/">BooleOS</a><a href="/hi/balun/">Balun</a></nav>
+  <details class="lang"><summary title="भाषा" aria-label="भाषा">HI</summary><ul><li><a href="/" hreflang="en" lang="en">English</a></li><li><a href="/pt/" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="/es/" hreflang="es" lang="es">Español</a></li><li><a href="/zh/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="/hi/" hreflang="hi" lang="hi" aria-current="true">हिन्दी</a></li><li><a href="/fr/" hreflang="fr" lang="fr">Français</a></li></ul></details>
+</header>
+<main>
+<section class="hero">
+  <h1>BooleSystems</h1>
+  <p class="tagline">ओपन-सोर्स सॉफ़्टवेयर, जो पूरी तरह AI ने लिखा है।</p>
+</section>
+<section>
+  <h2>हम कैसे काम करते हैं</h2>
+  <p>BooleSystems ऐसा ओपन-सोर्स सॉफ़्टवेयर बनाता है जो पूरी तरह AI लिखता है। क्या बनाना है और किस क्रम में, यह एक इंसान तय करता है; कोड, टेस्ट और डॉक्यूमेंटेशन Claude Code लिखता है, एक-एक commit करके। इम्प्लीमेंटेशन कोई हाथ से टाइप नहीं करता, और प्रोजेक्ट यह बात शुरू में ही बता देते हैं।</p>
+<p>यह तभी काम करता है जब जाँच सख़्त हो, इसलिए हर प्रोजेक्ट इन्हीं नियमों पर चलता है:</p>
+<ul>
+<li><strong>नियम याददाश्त पर नहीं छोड़े जाते, लिखे जाते हैं।</strong> हर रिपॉज़िटरी में एक <code>CLAUDE.md</code> है, जिसमें उसके कन्वेंशन, काम पूरा माने जाने की परिभाषा और रिलीज़ चेकलिस्ट हैं। हर AI सेशन शुरू करने से पहले इसे पढ़ता है।</li>
+<li><strong>क्या रिलीज़ होगा, यह टेस्ट तय करते हैं।</strong> काम पहले <code>nightly</code> में आता है। वह <code>current</code> में तभी जाता है जब ऑटोमेटेड टेस्ट सूट पास हो जाए, और <code>stable</code> में तभी, जब ठीक उसी फ़ाइल पर एक ज़्यादा सख़्त रिलीज़ गेट पास हो जाए जो पब्लिश होनी है।</li>
+<li><strong>सब कुछ खुला है।</strong> कोड, हिस्ट्री, चेंजलॉग और रोडमैप GitHub पर सार्वजनिक हैं।</li>
+</ul>
+</section>
+<section id="projects">
+  <h2>प्रोजेक्ट</h2>
+  <div class="projects"><a class="project" href="/hi/booleos/">
+  <div class="project-head"><h3>BooleOS</h3><span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.34.6"><span class="vlabel">स्थिर</span> v0.34.6 <span class="vdate">26 दिस॰ 2026</span></span></div>
+  <p>एक bare-metal x86 ऑपरेटिंग सिस्टम, जो C99 और असेंबली में शुरू से लिखा गया है।</p>
+  <div class="bar" role="img" aria-label="1.0 तक के 36 चरणों में से 35 पूरे"><span style="width:97.2%"></span></div><p class="muted small">1.0 तक के 36 चरणों में से 35 पूरे</p>
+  <ul class="tags"><li>C99</li><li>NASM</li><li>x86</li><li>GRUB</li><li>QEMU</li></ul>
+</a>
+<a class="project" href="/hi/balun/">
+  <div class="project-head"><h3>Balun</h3><span class="version" data-repo="BooleSystems/balun" data-tag="v0.6.0"><span class="vlabel">स्थिर</span> v0.6.0 <span class="vdate">14 दिस॰ 2026</span></span></div>
+  <p>BooleOS के प्रोग्रामों को उनकी सिस्टम कॉल का अनुवाद करके Linux और Windows पर चलाता है।</p>
+  
+  <ul class="tags"><li>Linux</li><li>Windows</li><li>BooleOS</li></ul>
+</a></div>
+  <p class="muted small">और प्रोजेक्ट सार्वजनिक होने पर यहाँ दिखेंगे।</p>
+</section>
+<section>
+  <h2>लिंक</h2>
+  <div class="links">
+    <a class="card" href="https://github.com/BooleSystems"><span class="label">GitHub</span><span class="sub">github.com/BooleSystems</span></a>
+    <a class="card" href="https://dev.to/shannondev/booleos-building-a-bare-metal-x86-os-without-writing-a-single-line-of-it-myself-11g"><span class="label">डेवलॉग</span><span class="sub">dev.to/shannondev</span></a>
+  </div>
+</section>
+</main>
+<footer>
+  BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
+</footer>
+<script src="/assets/site.js?v=f3fc1e85e0" defer></script>
+</body>
+</html>

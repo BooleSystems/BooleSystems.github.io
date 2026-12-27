@@ -6,7 +6,7 @@
 <title>Balun</title>
 <meta name="description" content="Roda programas do BooleOS no Linux e no Windows traduzindo as chamadas de sistema deles.">
 <link rel="canonical" href="https://boolesystems.github.io/pt/balun/">
-<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/balun/"><link rel="alternate" hreflang="pt" href="https://boolesystems.github.io/pt/balun/">
+<link rel="alternate" hreflang="en" href="https://boolesystems.github.io/balun/"><link rel="alternate" hreflang="pt-BR" href="https://boolesystems.github.io/pt/balun/"><link rel="alternate" hreflang="es" href="https://boolesystems.github.io/es/balun/"><link rel="alternate" hreflang="zh-CN" href="https://boolesystems.github.io/zh/balun/"><link rel="alternate" hreflang="hi" href="https://boolesystems.github.io/hi/balun/"><link rel="alternate" hreflang="fr" href="https://boolesystems.github.io/fr/balun/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Balun">
 <meta property="og:description" content="Roda programas do BooleOS no Linux e no Windows traduzindo as chamadas de sistema deles.">
@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://boolesystems.github.io/pt/balun/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=67fb02a8eb">
+<link rel="stylesheet" href="/assets/style.css?v=f4d6c5a2b7">
 <noscript><style>.dl-menu[hidden] { display: block; } .dl-open { display: none; }</style></noscript>
 </head>
 <body>
@@ -22,7 +22,7 @@
 <header class="top">
   <a class="brand" href="/pt/"><span class="brand-mark">B</span>BooleSystems</a>
   <nav class="tabs"><a href="/pt/booleos/">BooleOS</a><a href="/pt/balun/" aria-current="true">Balun</a></nav>
-  <a class="lang" href="/balun/" hreflang="en" lang="en" title="English">EN</a>
+  <details class="lang"><summary title="Idioma" aria-label="Idioma">PT</summary><ul><li><a href="/balun/" hreflang="en" lang="en">English</a></li><li><a href="/pt/balun/" hreflang="pt-BR" lang="pt-BR" aria-current="true">Português</a></li><li><a href="/es/balun/" hreflang="es" lang="es">Español</a></li><li><a href="/zh/balun/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="/hi/balun/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="/fr/balun/" hreflang="fr" lang="fr">Français</a></li></ul></details>
 </header>
 <main>
 <nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/pt/balun/" aria-current="page">Visão geral</a><a href="/pt/balun/download/">Download</a><a href="/pt/balun/changelog/">Changelog</a></div></nav><section class="hero">
@@ -54,26 +54,28 @@ scoop install balun/balun</code></pre>
   <p><a href="/pt/balun/download/">Ver todas as versões &rarr;</a></p>
 </section>
 
-<section><h2>Como está agora</h2><p class="muted small">Este trecho vem direto do README do repositório, que é escrito em inglês.</p><h3>Status</h3><p>Balun 0.6.0 implements every system call of the BooleOS 0.34 ABI and is
-tested against BooleOS 0.34.0, on Linux and on Windows. Text-mode programs
-work: <code>hello</code>, <code>init</code>, <code>cat</code>, <code>forktest</code> and the shell (<code>ls</code>, <code>cd</code>, <code>mkdir</code>,
-<code>cat</code>, <code>run</code>, <code>ps</code>, <code>lspci</code>, pipes, background programs). So does Raster,
-the BooleOS desktop, in a window with the keyboard and the mouse. The
-BooleOS selftest passes all 50 of the checks it runs, and so do the binary
-compatibility programs BooleOS keeps in <code>tools/compat</code> (programs built for
-0.27 to 0.34). A crash in a program other than the first ends only that
-program, as on BooleOS 0.30. Programs start with <code>argc</code>, <code>argv</code> and an empty
-<code>envp</code>, clean registers and a fresh floating point state, and <code>seek</code> moves
-a file's position, as on BooleOS 0.31. The installer's disk calls (0.32)
-see Balun's disk as a 32 MB FAT16 ATA disk whose volume is always mounted,
-so raw sector access and formatting are refused as BooleOS refuses them on
-a mounted disk, and <code>install</code> says so; Balun never writes raw sectors.</p>
+<section><h2>Como está agora</h2><h3>Status</h3><p>O Balun 0.6.0 implementa todas as chamadas de sistema da ABI 0.34 do BooleOS e
+é testado contra o BooleOS 0.34.0, no Linux e no Windows. Os programas em modo
+texto funcionam: <code>hello</code>, <code>init</code>, <code>cat</code>, <code>forktest</code> e o shell (<code>ls</code>, <code>cd</code>,
+<code>mkdir</code>, <code>cat</code>, <code>run</code>, <code>ps</code>, <code>lspci</code>, pipes, programas em segundo plano). O
+Raster, o desktop do BooleOS, também funciona, numa janela com teclado e
+mouse. O selftest do BooleOS passa em todas as 50 checagens que roda, e os
+programas de compatibilidade binária que o BooleOS guarda em <code>tools/compat</code>
+(programas compilados da 0.27 à 0.34) também passam. Uma falha num programa
+que não seja o primeiro encerra só aquele programa, como no BooleOS 0.30. Os
+programas começam com <code>argc</code>, <code>argv</code> e um <code>envp</code> vazio, registradores limpos e
+um estado de ponto flutuante novo, e o <code>seek</code> move a posição de um arquivo,
+como no BooleOS 0.31. As chamadas de disco do instalador (0.32) enxergam o
+disco do Balun como um disco ATA FAT16 de 32 MB com o volume sempre montado,
+então o acesso direto a setores e a formatação são recusados, como o BooleOS
+recusa num disco montado, e o <code>install</code> avisa isso; o Balun nunca escreve
+setores diretamente.</p>
 <table>
 <thead>
 <tr>
 <th>Balun</th>
-<th>BooleOS ABI</th>
-<th>Tested against</th>
+<th>ABI do BooleOS</th>
+<th>Testado contra</th>
 </tr>
 </thead>
 <tbody>
@@ -85,89 +87,94 @@ a mounted disk, and <code>install</code> says so; Balun never writes raw sectors
 <tr>
 <td>0.1.1</td>
 <td>0.28</td>
-<td>BooleOS 0.28.0 (stable)</td>
+<td>BooleOS 0.28.0 (estável)</td>
 </tr>
 <tr>
 <td>0.2.0</td>
 <td>0.29</td>
-<td>BooleOS 0.29.0 (stable)</td>
+<td>BooleOS 0.29.0 (estável)</td>
 </tr>
 <tr>
 <td>0.3.0</td>
 <td>0.31</td>
-<td>BooleOS 0.31.0 (stable), Linux and Windows</td>
+<td>BooleOS 0.31.0 (estável), Linux e Windows</td>
 </tr>
 <tr>
 <td>0.4.0</td>
 <td>0.32</td>
-<td>BooleOS 0.32.0 (stable), Linux and Windows</td>
+<td>BooleOS 0.32.0 (estável), Linux e Windows</td>
 </tr>
 <tr>
 <td>0.5.0</td>
 <td>0.32</td>
-<td>BooleOS 0.32.0 (stable), Linux and Windows</td>
+<td>BooleOS 0.32.0 (estável), Linux e Windows</td>
 </tr>
 <tr>
 <td>0.5.1</td>
 <td>0.32</td>
-<td>BooleOS 0.32.0 (stable), Linux and Windows</td>
+<td>BooleOS 0.32.0 (estável), Linux e Windows</td>
 </tr>
 <tr>
 <td>0.5.2</td>
 <td>0.32</td>
-<td>BooleOS 0.33.0, Linux and Windows</td>
+<td>BooleOS 0.33.0, Linux e Windows</td>
 </tr>
 <tr>
 <td>0.6.0</td>
 <td>0.34</td>
-<td>BooleOS 0.34.0 (stable), Linux and Windows</td>
+<td>BooleOS 0.34.0 (estável), Linux e Windows</td>
 </tr>
 </tbody>
 </table>
-<p>Each Balun release targets the latest BooleOS release (BooleOS's <code>stable</code>
-branch). On every new BooleOS stable version Balun's CI runs against it, and
-a new Balun version comes out only when that BooleOS release brings
-something Balun has to support (a new ABI, new or changed system calls).
-BooleOS's <code>nightly</code> is only watched, as a warning of what the next release
-will change. The steps are in <a href="https://github.com/BooleSystems/balun/blob/v0.6.0/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
-<p>Every BooleOS program built since 0.28 carries an ABI note. <code>balun --info
-PROGRAM</code> prints the ABI a program was built for. A program built for a newer
-ABI than Balun's is refused (exit code 126); one built for an older ABI, or
-with no note at all (built before 0.28), runs with a warning.</p><h3>Differences from BooleOS</h3><ul>
-<li><code>pageref</code> answers what BooleOS would: Balun counts, for every guest
-  page, how many processes share it after <code>fork()</code>, and the first write to
-  a shared page gives the writer its own copy (Linux does the copying).
-  One difference: a <code>read</code> into a buffer gives the reader its own copy of
-  the whole buffer at once, where BooleOS copies only the pages it writes.</li>
-<li>PCI shows the bus of the machine BooleOS is tested on (QEMU's default
-  <code>pc</code> machine: 440FX host bridge, PIIX3 ISA and IDE, PIIX4 ACPI, VGA),
-  without the network card and without BARs. The devices are only names:
-  nothing can be done with them.</li>
-<li>No USB or network devices. With no network card, <code>icmp_echo</code> returns
-  -ENODEV and <code>ping</code> -1, as on a BooleOS machine without one.</li>
-<li>The framebuffer is always 1024x768 at 32 bits. The window opens at that
-  size, or smaller when the screen has no room for it, and always keeps its
-  4:3 shape: after a resize it takes back that shape, so the picture fills
-  it with no black bars (a maximized or fullscreen window can still have
-  them). The mouse is the window's pointer: moves
-  reach the program as relative moves, and each time a program takes the
-  screen Balun first moves its pointer to the top left corner and then to
-  where the window's pointer is. Over the window only the program's own
-  pointer shows (Raster draws one): the host's cursor is hidden there.</li>
-<li>A crash in the first program ends the session (on BooleOS that is the
-  boot shell); a crash in any other program prints BooleOS's <code>[FAULT]
-  stopped</code> line and ends only that program.</li>
-<li><code>clock(MONOTONIC)</code> counts from the start of the Balun session in 10 ms
-  ticks, like <code>uptime</code>; <code>clock(REALTIME)</code> returns -ENODEV, as on BooleOS
+<p>Cada versão do Balun mira a última versão do BooleOS (a branch <code>stable</code> do
+BooleOS). A cada nova versão estável do BooleOS, o CI do Balun roda contra
+ela, e uma versão nova do Balun só sai quando aquela versão do BooleOS traz
+algo que o Balun precisa suportar (uma ABI nova, chamadas de sistema novas ou
+alteradas). A <code>nightly</code> do BooleOS é só observada, como aviso do que a
+próxima versão vai mudar. Os passos estão no
+<a href="https://github.com/BooleSystems/balun/blob/v0.6.0/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+<p>Todo programa do BooleOS compilado desde a 0.28 carrega uma nota de ABI.
+<code>balun --info PROGRAM</code> mostra pra qual ABI um programa foi compilado. Um
+programa compilado pra uma ABI mais nova que a do Balun é recusado (código de
+saída 126); um compilado pra uma ABI mais antiga, ou sem nota nenhuma
+(compilado antes da 0.28), roda com um aviso.</p><h3>Diferenças em relação ao BooleOS</h3><ul>
+<li>O <code>pageref</code> responde o que o BooleOS responderia: o Balun conta, pra cada
+  página do programa convidado, quantos processos compartilham ela depois do
+  <code>fork()</code>, e a primeira escrita numa página compartilhada dá a quem escreveu
+  uma cópia própria (quem copia é o Linux). Uma diferença: um <code>read</code> pra
+  dentro de um buffer dá a quem lê uma cópia própria do buffer inteiro de uma
+  vez, enquanto o BooleOS copia só as páginas em que escreve.</li>
+<li>O PCI mostra o barramento da máquina em que o BooleOS é testado (a máquina
+  <code>pc</code> padrão do QEMU: host bridge 440FX, ISA e IDE PIIX3, ACPI PIIX4, VGA),
+  sem a placa de rede e sem BARs. Os dispositivos são só nomes: não dá pra
+  fazer nada com eles.</li>
+<li>Não tem dispositivos USB nem de rede. Sem placa de rede, <code>icmp_echo</code>
+  retorna -ENODEV e <code>ping</code> -1, como numa máquina com BooleOS sem placa.</li>
+<li>O framebuffer é sempre 1024x768 em 32 bits. A janela abre nesse tamanho,
+  ou menor quando a tela não tem espaço, e sempre mantém o formato 4:3:
+  depois de redimensionada ela volta a esse formato, então a imagem ocupa a
+  janela toda, sem barras pretas (uma janela maximizada ou em tela cheia
+  ainda pode ter barras). O mouse é o ponteiro da janela: os movimentos
+  chegam ao programa como movimentos relativos, e cada vez que um programa
+  assume a tela o Balun primeiro leva o ponteiro dele pro canto superior
+  esquerdo e depois pra onde o ponteiro da janela está. Em cima da janela só
+  aparece o ponteiro do próprio programa (o Raster desenha um): o cursor do
+  sistema hospedeiro fica escondido ali.</li>
+<li>Uma falha no primeiro programa encerra a sessão (no BooleOS, ele é o shell
+  do boot); uma falha em qualquer outro programa imprime a linha <code>[FAULT]
+  stopped</code> do BooleOS e encerra só aquele programa.</li>
+<li><code>clock(MONOTONIC)</code> conta desde o início da sessão do Balun em ticks de
+  10 ms, como o <code>uptime</code>; <code>clock(REALTIME)</code> retorna -ENODEV, como no BooleOS
   0.29.</li>
-<li>Failed calls return the same negative error codes BooleOS returns
-  (<code>-ENOENT</code>, <code>-EBADF</code>, <code>-EFAULT</code>, ...; <code>kernel/nos_errno.h</code>), and an
-  unknown call number returns -ENOSYS.</li>
-<li><code>meminfo</code> and the <code>ps</code> columns RUNS and ESP are approximations: the
-  numbers BooleOS gets from its own memory manager and scheduler do not
-  exist on Linux.</li>
-<li>Programs run as fast as the host lets them, so anything that spins on a
-  timer (<code>spintest</code>) runs far faster than under QEMU.</li>
+<li>Chamadas que falham retornam os mesmos códigos de erro negativos que o
+  BooleOS retorna (<code>-ENOENT</code>, <code>-EBADF</code>, <code>-EFAULT</code>, ...;
+  <code>kernel/nos_errno.h</code>), e um número de chamada desconhecido retorna -ENOSYS.</li>
+<li>O <code>meminfo</code> e as colunas RUNS e ESP do <code>ps</code> são aproximações: os números
+  que o BooleOS tira do próprio gerenciador de memória e do escalonador não
+  existem no Linux.</li>
+<li>Os programas rodam tão rápido quanto o sistema hospedeiro deixa, então tudo
+  que fica em loop esperando um timer (<code>spintest</code>) roda muito mais rápido que
+  no QEMU.</li>
 </ul></section>
 
 <section>
@@ -182,6 +189,6 @@ with no note at all (built before 0.28), runs with a warning.</p><h3>Differences
 <footer>
   BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>
 </footer>
-<script src="/assets/site.js?v=3dd35f6468" defer></script>
+<script src="/assets/site.js?v=f3fc1e85e0" defer></script>
 </body>
 </html>

@@ -256,3 +256,6 @@ button.button { cursor: pointer; font-size: inherit; line-height: inherit; }
 .dl-item h4 { margin: 0 0 2px; color: var(--bright); font-size: .95rem; }
 .dl-item .small { margin-bottom: 8px; }
 .button.small-button { padding: 6px 12px; margin: 4px 8px 8px 0; font-size: .82rem; }
+
+/* Letter spacing breaks up Devanagari words. */
+:lang(hi), :lang(hi) * { letter-spacing: normal !important; }

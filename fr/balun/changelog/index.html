@@ -25,269 +25,143 @@
   <details class="lang"><summary title="Langue" aria-label="Langue">FR</summary><ul><li><a href="/balun/changelog/" hreflang="en" lang="en">English</a></li><li><a href="/pt/balun/changelog/" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="/es/balun/changelog/" hreflang="es" lang="es">Español</a></li><li><a href="/zh/balun/changelog/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="/hi/balun/changelog/" hreflang="hi" lang="hi">हिन्दी</a></li><li><a href="/fr/balun/changelog/" hreflang="fr" lang="fr" aria-current="true">Français</a></li></ul></details>
 </header>
 <main>
-<nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/fr/balun/">Accueil</a><a href="/fr/balun/download/">Télécharger</a><a href="/fr/balun/changelog/" aria-current="page">Journal</a></div></nav><section class="hero small-hero"><h1>Balun Journal des modifications</h1><span class="version" data-repo="BooleSystems/balun" data-tag="v0.6.0"><span class="vlabel">Stable</span> v0.6.0 <span class="vdate">14 déc. 2026</span></span></section><section class="doc"><p class="muted small">Cette liste vient directement du dépôt, qui est rédigé en anglais.</p><p class="muted small">Généré à partir de CHANGELOG.md (v0.6.0).</p><h2 id="unreleased"><a class="anchor" href="#unreleased">[Unreleased]</a></h2>
-<h2 id="0-6-0-the-booleos-0-34-abi"><a class="anchor" href="#0-6-0-the-booleos-0-34-abi">[0.6.0] - the BooleOS 0.34 ABI</a></h2>
-<h3 id="added"><a class="anchor" href="#added">Added</a></h3>
+<nav class="subnav" aria-label="Balun"><span class="subnav-name">Balun</span><div class="subnav-tabs"><a href="/fr/balun/">Accueil</a><a href="/fr/balun/download/">Télécharger</a><a href="/fr/balun/changelog/" aria-current="page">Journal</a></div></nav><section class="hero small-hero"><h1>Balun Journal des modifications</h1><span class="version" data-repo="BooleSystems/balun" data-tag="v0.6.0"><span class="vlabel">Stable</span> v0.6.0 <span class="vdate">14 déc. 2026</span></span></section><section class="doc"><p class="muted small">Généré à partir de translations/CHANGELOG.fr.md (nightly).</p><h2 id="unreleased"><a class="anchor" href="#unreleased">[Unreleased]</a></h2>
+<h2 id="0-6-0-l-abi-de-booleos-0-34"><a class="anchor" href="#0-6-0-l-abi-de-booleos-0-34">[0.6.0] - l'ABI de BooleOS 0.34</a></h2>
+<h3 id="ajout"><a class="anchor" href="#ajout">Ajouté</a></h3>
 <ul>
-<li>The BooleOS 0.34 ABI: <code>mem_reserve()</code> (50), one block of zeroed memory
-  per program at 0x10000000, up to 64 MB, kept by a <code>fork()</code> child and gone
-  after <code>exec()</code>; and <code>sleep()</code> (51), at least the given milliseconds (0
-  gives up the CPU). <code>pageref()</code> on that block answers 1.</li>
+<li>L'ABI de BooleOS 0.34 : <code>mem_reserve()</code> (50), un bloc de mémoire mise à zéro par programme à 0x10000000, jusqu'à 64 Mo, conservé par un fils de <code>fork()</code> et perdu après <code>exec()</code> ; et <code>sleep()</code> (51), au moins le nombre de millisecondes donné (0 cède le processeur). <code>pageref()</code> sur ce bloc répond 1.</li>
 </ul>
-<h3 id="changed"><a class="anchor" href="#changed">Changed</a></h3>
+<h3 id="modifi"><a class="anchor" href="#modifi">Modifié</a></h3>
 <ul>
-<li>On Windows, <code>balun.exe</code> is linked at 0x20000000 instead of 0x10000000, so
-  the <code>mem_reserve()</code> block has its address free; every guest process
-  reserves that window too, and <code>fork()</code> copies it.</li>
+<li>Sous Windows, <code>balun.exe</code> est lié à 0x20000000 au lieu de 0x10000000, pour que l'adresse du bloc de <code>mem_reserve()</code> soit libre ; chaque processus invité réserve aussi cette fenêtre, et <code>fork()</code> la copie.</li>
 </ul>
-<h3 id="fixed"><a class="anchor" href="#fixed">Fixed</a></h3>
+<h3 id="corrig"><a class="anchor" href="#corrig">Corrigé</a></h3>
 <ul>
-<li>The README's status section and version table stopped at 0.4.0; they now
-  go up to 0.5.2.</li>
+<li>La section d'état du README et le tableau des versions s'arrêtaient à la 0.4.0 ; ils vont maintenant jusqu'à la 0.5.2.</li>
 </ul>
-<h3 id="tested"><a class="anchor" href="#tested">Tested</a></h3>
+<h3 id="test"><a class="anchor" href="#test">Testé</a></h3>
 <ul>
-<li>Tested against BooleOS 0.34.0, on Linux and on Windows: selftest 50/50 and
-  the compatibility programs of 0.27 to 0.34. The programs Balun installs are
-  0.34.0's.</li>
+<li>Testé avec BooleOS 0.34.0, sous Linux et sous Windows : selftest 50/50 et les programmes de compatibilité de 0.27 à 0.34. Les programmes que Balun installe sont ceux de la 0.34.0.</li>
 </ul>
-<h2 id="0-5-2-the-program-s-name-on-its-window"><a class="anchor" href="#0-5-2-the-program-s-name-on-its-window">[0.5.2] - the program's name on its window</a></h2>
-<h3 id="changed-1"><a class="anchor" href="#changed-1">Changed</a></h3>
+<h2 id="0-5-2-le-nom-du-programme-sur-sa-fen-tre"><a class="anchor" href="#0-5-2-le-nom-du-programme-sur-sa-fen-tre">[0.5.2] - le nom du programme sur sa fenêtre</a></h2>
+<h3 id="modifi-1"><a class="anchor" href="#modifi-1">Modifié</a></h3>
 <ul>
-<li>The window's title is the program that has the screen (Raster, Edit,
-  ...), not "BooleOS (Balun)", and it follows when another program takes
-  the screen.</li>
-<li>The window's app id (Wayland) and WM_CLASS (X11) are balun-PROGRAM, so
-  the taskbar or dock shows the program's own entry, with its name and
-  icon, instead of balun-gui. The desktop entries say StartupWMClass to
-  match.</li>
+<li>Le titre de la fenêtre est le programme qui a l'écran (Raster, Edit, ...), et non « BooleOS (Balun) », et il suit quand un autre programme prend l'écran.</li>
+<li>L'app id (Wayland) et le WM_CLASS (X11) de la fenêtre sont balun-PROGRAM, si bien que la barre des tâches ou le dock affiche l'entrée propre au programme, avec son nom et son icône, au lieu de balun-gui. Les entrées de bureau indiquent StartupWMClass en conséquence.</li>
 </ul>
-<h3 id="fixed-1"><a class="anchor" href="#fixed-1">Fixed</a></h3>
+<h3 id="corrig-1"><a class="anchor" href="#corrig-1">Corrigé</a></h3>
 <ul>
-<li>On Windows, balun-app.cmd (the Start menu shortcuts of Scoop) still
-  passed an empty --disk, so Raster, the shell and edit stopped with
-  "--disk : not a directory" in 0.5.0 and 0.5.1. Now they use the default
-  disk, %USERPROFILE%\BooleOS, and the Windows CI runs the launcher as the
-  zip lays it out.</li>
+<li>Sous Windows, balun-app.cmd (les raccourcis du menu Démarrer de Scoop) passait encore un --disk vide, si bien que Raster, le shell et edit s'arrêtaient avec « --disk : not a directory » en 0.5.0 et 0.5.1. Ils utilisent maintenant le disque par défaut, %USERPROFILE%\BooleOS, et la CI Windows exécute le lanceur tel que le zip le dispose.</li>
 </ul>
-<h3 id="tested-1"><a class="anchor" href="#tested-1">Tested</a></h3>
+<h3 id="test-1"><a class="anchor" href="#test-1">Testé</a></h3>
 <ul>
-<li>Tested against BooleOS 0.33.0 (its closing commit, before the tag): the
-  same ABI (0.32) and the same user programs as 0.32.0, so nothing new to
-  support; selftest 48/48. The programs Balun installs stay 0.32.0's.</li>
+<li>Testé avec BooleOS 0.33.0 (son commit de clôture, avant le tag) : la même ABI (0.32) et les mêmes programmes utilisateur que la 0.32.0, donc rien de nouveau à prendre en charge ; selftest 48/48. Les programmes que Balun installe restent ceux de la 0.32.0.</li>
 </ul>
-<h2 id="0-5-1-the-host-s-cursor-hidden-over-the-window"><a class="anchor" href="#0-5-1-the-host-s-cursor-hidden-over-the-window">[0.5.1] - the host's cursor hidden over the window</a></h2>
-<h3 id="fixed-2"><a class="anchor" href="#fixed-2">Fixed</a></h3>
+<h2 id="0-5-1-le-curseur-de-l-h-te-masqu-sur-la-fen-tre"><a class="anchor" href="#0-5-1-le-curseur-de-l-h-te-masqu-sur-la-fen-tre">[0.5.1] - le curseur de l'hôte masqué sur la fenêtre</a></h2>
+<h3 id="corrig-2"><a class="anchor" href="#corrig-2">Corrigé</a></h3>
 <ul>
-<li>Over the Balun window only Raster's own pointer shows: balun-gui hides the
-  host's mouse cursor while it is over the window (SDL hides it only there,
-  on X11, Wayland and Windows), where both cursors used to show. The
-  <code>window_*</code> test cases check it (new <code>cursor:</code> test step).</li>
-<li>The release workflow's Arch job installs what the PKGBUILD lists
-  (<code>depends</code>, <code>makedepends</code>), and so does the packaging check, so the two
-  cannot drift apart: 0.5.0's first release run stopped at the missing
-  <code>hicolor-icon-theme</code>, which only the packaging check installed.</li>
+<li>Sur la fenêtre de Balun, seul le pointeur de Raster s'affiche : balun-gui masque le curseur de souris de l'hôte tant qu'il est au-dessus de la fenêtre (SDL ne le masque que là, sous X11, Wayland et Windows), alors qu'on voyait auparavant les deux curseurs. Les cas de test <code>window_*</code> le vérifient (nouvelle étape de test <code>cursor:</code>).</li>
+<li>Le job Arch du workflow de release installe ce que liste le PKGBUILD (<code>depends</code>, <code>makedepends</code>), et la vérification des paquets aussi, pour que les deux ne puissent pas diverger : la première exécution de release de la 0.5.0 s'est arrêtée sur <code>hicolor-icon-theme</code> manquant, que seule la vérification des paquets installait.</li>
 </ul>
-<h2 id="0-5-0-app-menu-a-4-3-window-a-default-disk"><a class="anchor" href="#0-5-0-app-menu-a-4-3-window-a-default-disk">[0.5.0] - app menu, a 4:3 window, a default disk</a></h2>
-<p>Tested against BooleOS 0.32.0 (stable), on Linux and on Windows: selftest
-48/48 on both.</p>
-<h3 id="added-1"><a class="anchor" href="#added-1">Added</a></h3>
+<h2 id="0-5-0-menu-des-applications-fen-tre-4-3-disque-par-d-faut"><a class="anchor" href="#0-5-0-menu-des-applications-fen-tre-4-3-disque-par-d-faut">[0.5.0] - menu des applications, fenêtre 4:3, disque par défaut</a></h2>
+<p>Testé avec BooleOS 0.32.0 (stable), sous Linux et sous Windows : selftest 48/48 sur les deux.</p>
+<h3 id="ajout-1"><a class="anchor" href="#ajout-1">Ajouté</a></h3>
 <ul>
-<li>A default disk. Without <code>--disk</code>, Balun uses the <code>BooleOS</code> folder in the
-  home folder (<code>~/BooleOS</code>, <code>%USERPROFILE%\BooleOS</code>) or <code>BALUN_DISK</code>, makes it
-  with a <code>README.TXT</code> when it is missing and prints the folder on one line, so
-  the selftest, the shell and edit work without options. <code>--temp-disk</code> is a
-  throwaway disk deleted at the end, <code>--no-disk</code> the old behaviour. <code>balun-app</code>
-  uses the default disk (it used <code>~/.local/share/balun/disk</code>). Tests:
-  <code>default_disk</code>, <code>balun_disk_env</code>, <code>temp_disk</code>, <code>no_disk</code>.</li>
-<li>Each release gets <code>balun-guests-A.B.C.zip</code>, the programs of the BooleOS
-  release Balun was tested against (Raster, the shell and the others) with
-  their <code>ramfs.img</code>, built from that BooleOS tag (<code>tools/guests-pack.sh</code>),
-  so Raster can be tried without a toolchain. README: "Try Raster".</li>
-<li>BooleOS programs in the app menu: the <code>.deb</code>, <code>.rpm</code> and Arch packages,
-  and <code>make install</code> after the new <code>make apps</code>, install the programs of the
-  BooleOS release Balun goes with (<code>tools/booleos-release.sh</code>, from the
-  ABI) and desktop entries with icons for Raster, the shell and edit
-  (<code>desktop/</code>). <code>balun-app NAME</code> runs them, with
-  the default disk, <code>~/BooleOS</code>. On Windows the zip carries them
-  in <code>booleos\</code> with <code>balun-app.cmd</code>, and Scoop adds Start menu shortcuts.
-  <code>tests/desktop.sh</code> (in CI) validates the entries and runs them; the
-  package jobs check them after installing.</li>
-<li><code>tools/packaging.py booleos</code>, and <code>check</code> now also checks the BooleOS
-  release in the RPM spec and the PKGBUILDs.</li>
+<li>Un disque par défaut. Sans <code>--disk</code>, Balun utilise le dossier <code>BooleOS</code> du dossier personnel (<code>~/BooleOS</code>, <code>%USERPROFILE%\BooleOS</code>) ou <code>BALUN_DISK</code>, le crée avec un <code>README.TXT</code> s'il n'existe pas et affiche le dossier sur une ligne, si bien que le selftest, le shell et edit fonctionnent sans options. <code>--temp-disk</code> est un disque jetable supprimé à la fin, <code>--no-disk</code> l'ancien comportement. <code>balun-app</code> utilise le disque par défaut (il utilisait <code>~/.local/share/balun/disk</code>). Tests : <code>default_disk</code>, <code>balun_disk_env</code>, <code>temp_disk</code>, <code>no_disk</code>.</li>
+<li>Chaque release reçoit <code>balun-guests-A.B.C.zip</code>, les programmes de la release de BooleOS avec laquelle Balun a été testé (Raster, le shell et les autres) avec leur <code>ramfs.img</code>, compilés depuis ce tag BooleOS (<code>tools/guests-pack.sh</code>), pour qu'on puisse essayer Raster sans chaîne de compilation. README : « Try Raster ».</li>
+<li>Les programmes BooleOS dans le menu des applications : les paquets <code>.deb</code>, <code>.rpm</code> et Arch, ainsi que <code>make install</code> après le nouveau <code>make apps</code>, installent les programmes de la release de BooleOS avec laquelle Balun va (<code>tools/booleos-release.sh</code>, d'après l'ABI) et des entrées de bureau avec des icônes pour Raster, le shell et edit (<code>desktop/</code>). <code>balun-app NAME</code> les exécute, avec le disque par défaut, <code>~/BooleOS</code>. Sous Windows, le zip les contient dans <code>booleos\</code> avec <code>balun-app.cmd</code>, et Scoop ajoute des raccourcis au menu Démarrer. <code>tests/desktop.sh</code> (en CI) valide les entrées et les exécute ; les jobs de paquets les vérifient après l'installation.</li>
+<li><code>tools/packaging.py booleos</code>, et <code>check</code> vérifie maintenant aussi la release de BooleOS dans la spec RPM et les PKGBUILD.</li>
 </ul>
-<h3 id="changed-2"><a class="anchor" href="#changed-2">Changed</a></h3>
+<h3 id="modifi-2"><a class="anchor" href="#modifi-2">Modifié</a></h3>
 <ul>
-<li>The window keeps the framebuffer's 4:3 shape, so there are no black bars
-  beside the picture: it opens at 1024x768, or at the largest 4:3 size that
-  fits a smaller screen, and goes back to 4:3 after a resize, unless it is
-  maximized or fullscreen. New test steps <code>size:</code> and <code>winsize:</code> and the
-  <code>window_*</code> cases check it with SDL's dummy driver, X11 (also on a
-  1280x720 screen) and Wayland.</li>
-<li>The Scoop manifest installs the Windows zip, from
-  <code>packaging/scoop/balun.json</code> (written to <code>bucket/</code> with the release).</li>
-<li>The version is 0.5.0.</li>
+<li>La fenêtre garde la forme 4:3 du framebuffer, il n'y a donc pas de bandes noires sur les côtés de l'image : elle s'ouvre en 1024x768, ou à la plus grande taille 4:3 qui tient sur un écran plus petit, et revient au 4:3 après un redimensionnement, sauf si elle est agrandie ou en plein écran. De nouvelles étapes de test <code>size:</code> et <code>winsize:</code> et les cas <code>window_*</code> le vérifient avec le pilote factice de SDL, sous X11 (aussi sur un écran 1280x720) et sous Wayland.</li>
+<li>Le manifeste Scoop installe le zip Windows, à partir de <code>packaging/scoop/balun.json</code> (écrit dans <code>bucket/</code> avec la release).</li>
+<li>La version est 0.5.0.</li>
 </ul>
-<h3 id="changed-3"><a class="anchor" href="#changed-3">Changed</a></h3>
+<h3 id="modifi-3"><a class="anchor" href="#modifi-3">Modifié</a></h3>
 <ul>
-<li><code>CONTRIBUTING.md</code>: a release moves the <code>[Unreleased]</code> entries under their
-  version heading.</li>
+<li><code>CONTRIBUTING.md</code> : une release déplace les entrées <code>[Unreleased]</code> sous le titre de sa version.</li>
 </ul>
-<h2 id="0-4-0-booleos-0-32-packages"><a class="anchor" href="#0-4-0-booleos-0-32-packages">[0.4.0] - BooleOS 0.32, packages</a></h2>
-<p>Tested against BooleOS 0.32.0 (stable), on Linux and on Windows: selftest
-48/48 on both.</p>
-<h3 id="added-2"><a class="anchor" href="#added-2">Added</a></h3>
+<h2 id="0-4-0-booleos-0-32-des-paquets"><a class="anchor" href="#0-4-0-booleos-0-32-des-paquets">[0.4.0] - BooleOS 0.32, des paquets</a></h2>
+<p>Testé avec BooleOS 0.32.0 (stable), sous Linux et sous Windows : selftest 48/48 sur les deux.</p>
+<h3 id="ajout-2"><a class="anchor" href="#ajout-2">Ajouté</a></h3>
 <ul>
 <li>
-<p>ABI 0.32, BooleOS 0.32's installer calls: <code>disk_info</code> (46), <code>disk_io</code>
-  (47), <code>disk_format</code> (48) and <code>boot_image</code> (49), with the kernel's checks
-  in the kernel's order. The disk is shown as the 32 MB FAT16 ATA disk
-  BooleOS is tested with, its volume always mounted: raw reads and writes
-  and a format are refused with <code>EBUSY</code>, so <code>install</code> stops with its "in
-  use" message and nothing ever writes raw sectors. Without <code>--disk</code> there
-  is no disk (<code>ENODEV</code>). <code>boot_image</code> gives the <code>--ramfs</code> image, or packs a
-  <code>--ramfs</code> directory into one the way <code>tools/make_ramfs.py</code> does. New test
-  cases <code>install_mounted</code> and <code>boot_image_dir</code>.</p>
+<p>ABI 0.32, les appels de l'installateur de BooleOS 0.32 : <code>disk_info</code> (46), <code>disk_io</code> (47), <code>disk_format</code> (48) et <code>boot_image</code> (49), avec les vérifications du noyau dans l'ordre du noyau. Le disque est présenté comme le disque ATA FAT16 de 32 Mo avec lequel BooleOS est testé, son volume toujours monté : les lectures et écritures brutes et le formatage sont refusés avec <code>EBUSY</code>, si bien que <code>install</code> s'arrête sur son message « in use » et que rien n'écrit jamais de secteurs bruts. Sans <code>--disk</code>, il n'y a pas de disque (<code>ENODEV</code>). <code>boot_image</code> donne l'image <code>--ramfs</code>, ou empaquette un répertoire <code>--ramfs</code> en une image comme le fait <code>tools/make_ramfs.py</code>. Nouveaux cas de test <code>install_mounted</code> et <code>boot_image_dir</code>.</p>
 </li>
 <li>
-<p>Packages: an RPM spec for Fedora (built by COPR, <code>.copr/Makefile</code>) and
-  openSUSE, <code>debian/</code> for Debian and Ubuntu, AUR PKGBUILDs (<code>balun</code> from
-  source, <code>balun-bin</code> from the release binaries), a Scoop bucket in this
-  repository and winget manifests (<code>packaging/README.md</code>). The <code>packaging</code>
-  workflow builds, installs and runs each of them on its own system.</p>
+<p>Paquets : une spec RPM pour Fedora (construite par COPR, <code>.copr/Makefile</code>) et openSUSE, <code>debian/</code> pour Debian et Ubuntu, des PKGBUILD AUR (<code>balun</code> depuis les sources, <code>balun-bin</code> depuis les binaires de la release), un bucket Scoop dans ce dépôt et des manifestes winget (<code>packaging/README.md</code>). Le workflow <code>packaging</code> construit, installe et exécute chacun d'eux sur son propre système.</p>
 </li>
-<li>The release workflow: on each GitHub release it adds the Linux binaries,
-  a <code>.deb</code>, an <code>.rpm</code> and a Windows zip, writes the sha256 of the files into
-  the manifests and, with the secrets set, sends the packages to COPR, the
-  AUR, OBS and winget.</li>
-<li><code>make install</code> (both programs into <code>$(PREFIX)/bin</code>) and
-  <code>tools/packaging.py</code> (version and hashes of every package). The
-  maintainer is BooleSystems &lt;theshannondev@gmail.com&gt;.</li>
-<li>Each release also gets an Arch package (<code>.pkg.tar.zst</code>, for
-  <code>pacman -U</code>), built from the tag with the source PKGBUILD. The release
-  workflow can be run by hand with <code>only_files</code> to add missing files to an
-  existing release without touching the manifests.</li>
-<li>Fedora packages come from the COPR project <code>shannondev/balun</code>
-  (<code>dnf copr enable shannondev/balun</code>); the <code>copr</code> workflow asks it for a
-  build by hand.</li>
+<li>Le workflow de release : à chaque release GitHub, il ajoute les binaires Linux, un <code>.deb</code>, un <code>.rpm</code> et un zip Windows, écrit les sha256 des fichiers dans les manifestes et, si les secrets sont définis, envoie les paquets à COPR, à l'AUR, à OBS et à winget.</li>
+<li><code>make install</code> (les deux programmes dans <code>$(PREFIX)/bin</code>) et <code>tools/packaging.py</code> (version et empreintes de chaque paquet). Le mainteneur est BooleSystems &lt;theshannondev@gmail.com&gt;.</li>
+<li>Chaque release reçoit aussi un paquet Arch (<code>.pkg.tar.zst</code>, pour <code>pacman -U</code>), construit depuis le tag avec le PKGBUILD source. Le workflow de release peut être lancé à la main avec <code>only_files</code> pour ajouter les fichiers manquants à une release existante sans toucher aux manifestes.</li>
+<li>Les paquets Fedora viennent du projet COPR <code>shannondev/balun</code> (<code>dnf copr enable shannondev/balun</code>) ; le workflow <code>copr</code> lui demande une construction à la main.</li>
 </ul>
-<h3 id="fixed-3"><a class="anchor" href="#fixed-3">Fixed</a></h3>
+<h3 id="corrig-3"><a class="anchor" href="#corrig-3">Corrigé</a></h3>
 <ul>
-<li><code>balun-gui</code> builds with SDL older than 2.24 (Ubuntu 22.04 has 2.0.20):
-  it tries Wayland and then SDL's own choice through <code>SDL_VIDEODRIVER</code>.</li>
+<li><code>balun-gui</code> se compile avec un SDL antérieur à la 2.24 (Ubuntu 22.04 a la 2.0.20) : il essaie Wayland puis le choix propre de SDL via <code>SDL_VIDEODRIVER</code>.</li>
 </ul>
-<h3 id="changed-4"><a class="anchor" href="#changed-4">Changed</a></h3>
+<h3 id="modifi-4"><a class="anchor" href="#modifi-4">Modifié</a></h3>
 <ul>
-<li>The Scoop manifest moves to a new version only with the release
-  (<code>tools/packaging.py hashes</code>), since Scoop installs straight from
-  <code>stable</code>; <code>tools/packaging.py version</code> leaves it on the last release.</li>
-<li><code>CONTRIBUTING.md</code>: on each BooleOS stable release Balun's CI runs against
-  it, and a new Balun version comes out only when that release brings
-  something Balun has to support (new ABI, new or changed system calls). A
-  green run with nothing new means no Balun release.</li>
+<li>Le manifeste Scoop ne passe à une nouvelle version qu'avec la release (<code>tools/packaging.py hashes</code>), puisque Scoop installe directement depuis <code>stable</code> ; <code>tools/packaging.py version</code> le laisse sur la dernière release.</li>
+<li><code>CONTRIBUTING.md</code> : à chaque release stable de BooleOS, la CI de Balun tourne contre elle, et une nouvelle version de Balun ne sort que lorsque cette release apporte quelque chose que Balun doit prendre en charge (nouvelle ABI, appels système nouveaux ou modifiés). Une exécution verte sans rien de nouveau signifie qu'il n'y a pas de release de Balun.</li>
 </ul>
-<h2 id="0-3-0-windows-a-window-booleos-0-31"><a class="anchor" href="#0-3-0-windows-a-window-booleos-0-31">[0.3.0] - Windows, a window, BooleOS 0.31</a></h2>
-<p>Tested against BooleOS 0.31.0 (stable), on Linux and on Windows: selftest
-47/47 on both.</p>
-<h3 id="added-3"><a class="anchor" href="#added-3">Added</a></h3>
+<h2 id="0-3-0-windows-une-fen-tre-booleos-0-31"><a class="anchor" href="#0-3-0-windows-une-fen-tre-booleos-0-31">[0.3.0] - Windows, une fenêtre, BooleOS 0.31</a></h2>
+<p>Testé avec BooleOS 0.31.0 (stable), sous Linux et sous Windows : selftest 47/47 sur les deux.</p>
+<h3 id="ajout-3"><a class="anchor" href="#ajout-3">Ajouté</a></h3>
 <ul>
-<li>Windows host (<code>src/host/windows/</code>): <code>balun.exe</code>, a 32-bit MinGW-w64
-  program, runs the same BooleOS programs as on Linux, shell, pipes,
-  <code>fork()</code> and the selftest included. A vectored exception handler catches
-  <code>int 0x80</code>; each BooleOS process is a new <code>balun.exe</code> that its parent
-  fills in before it runs, since Windows has no <code>fork()</code>.</li>
-<li>A window for programs that draw: <code>balun-gui</code> (SDL2, <code>make gui</code>) shows a
-  1024x768x32 framebuffer, and <code>fb_info</code>, <code>fb_take</code> and <code>fb_blit</code> work as
-  on BooleOS. Keys and the mouse in the window become BooleOS input events
-  for the program that owns the screen. Raster runs. <code>--gui auto|on|off</code>;
-  without the helper or a display Balun stays in text mode and the fb calls
-  return -ENODEV. On Linux the window goes to Wayland first and to X11
-  without it; <code>SDL_VIDEODRIVER</code> still chooses.</li>
+<li>Hôte Windows (<code>src/host/windows/</code>) : <code>balun.exe</code>, un programme MinGW-w64 32 bits, exécute les mêmes programmes BooleOS que sous Linux, shell, tubes, <code>fork()</code> et selftest compris. Un gestionnaire d'exceptions vectorisé intercepte <code>int 0x80</code> ; chaque processus BooleOS est un nouveau <code>balun.exe</code> que son parent remplit avant qu'il s'exécute, puisque Windows n'a pas de <code>fork()</code>.</li>
+<li>Une fenêtre pour les programmes qui dessinent : <code>balun-gui</code> (SDL2, <code>make gui</code>) affiche un framebuffer 1024x768x32, et <code>fb_info</code>, <code>fb_take</code> et <code>fb_blit</code> fonctionnent comme sur BooleOS. Les touches et la souris dans la fenêtre deviennent des événements d'entrée BooleOS pour le programme qui possède l'écran. Raster tourne. <code>--gui auto|on|off</code> ; sans l'assistant ou sans affichage, Balun reste en mode texte et les appels fb renvoient -ENODEV. Sous Linux, la fenêtre va d'abord vers Wayland, et vers X11 à défaut ; <code>SDL_VIDEODRIVER</code> choisit toujours.</li>
 <li>
-<p>Tests: Raster under Balun with SDL's dummy video driver, checked from
-  pictures of the window (<code>tests/raster_check.py</code>), and the selftest with
-  a window. On Linux the same test runs on Xvfb and on a headless weston
-  (Wayland first, X11 without it, the person's <code>SDL_VIDEODRIVER</code> wins). CI runs every test on Windows too, against BooleOS <code>stable</code> and
-  <code>nightly</code>, and builds <code>balun-gui</code> on both hosts.</p>
+<p>Tests : Raster sous Balun avec le pilote vidéo factice de SDL, vérifié à partir d'images de la fenêtre (<code>tests/raster_check.py</code>), et le selftest avec une fenêtre. Sous Linux, le même test tourne sur Xvfb et sur un weston sans écran (Wayland d'abord, X11 à défaut, le <code>SDL_VIDEODRIVER</code> de la personne l'emporte). La CI exécute aussi tous les tests sous Windows, contre BooleOS <code>stable</code> et <code>nightly</code>, et compile <code>balun-gui</code> sur les deux hôtes.</p>
 </li>
 <li>
-<p><code>seek</code> (45), as in BooleOS 0.31: moves the position of a ramfs or disk
-  file from the start, the current position or the end; -ESPIPE for a pipe
-  or the screen, -EINVAL past the end or before the start.</p>
+<p><code>seek</code> (45), comme dans BooleOS 0.31 : déplace la position d'un fichier du ramfs ou du disque depuis le début, la position courante ou la fin ; -ESPIPE pour un tube ou l'écran, -EINVAL au-delà de la fin ou avant le début.</p>
 </li>
 </ul>
-<h3 id="changed-5"><a class="anchor" href="#changed-5">Changed</a></h3>
+<h3 id="modifi-5"><a class="anchor" href="#modifi-5">Modifié</a></h3>
 <ul>
-<li>ABI 0.31. Follows BooleOS 0.30: a CPU fault in any program but the first
-  prints BooleOS's <code>[FAULT] stopped</code> line and ends only that program
-  (selftest check 44).</li>
-<li>Follows BooleOS 0.31: a program starts with <code>argc</code>, <code>argv</code> and an empty
-  <code>envp</code> on its stack (the argument split at spaces and tabs), the general
-  registers zero, only IF set in EFLAGS, the x87 unit as after <code>fninit</code> and
-  MXCSR 0x1F80. <code>getarg</code> returns each process's own argument, not the
-  last one any program passed to <code>exec</code>. The <code>[EXEC] spawned</code> line shows
-  that first esp.</li>
-<li>A write to a disk file moves the size <code>seek</code> sees from the end.</li>
-<li>Guest programs built with the host gcc use <code>-fno-omit-frame-pointer</code>:
-  GCC 13 stores the result of <code>__builtin_ia32_readeflags_u32</code> to the wrong
-  stack slot when it addresses it from esp (selftest check 47 read 0
-  instead of the start flags).</li>
-<li>While a program owns the screen, what it writes to the console goes to
-  the serial log only, as on BooleOS.</li>
+<li>ABI 0.31. Suit BooleOS 0.30 : une faute CPU dans n'importe quel programme sauf le premier affiche la ligne <code>[FAULT] stopped</code> de BooleOS et ne termine que ce programme (vérification 44 du selftest).</li>
+<li>Suit BooleOS 0.31 : un programme démarre avec <code>argc</code>, <code>argv</code> et un <code>envp</code> vide sur sa pile (l'argument découpé aux espaces et aux tabulations), les registres généraux à zéro, seul IF positionné dans EFLAGS, l'unité x87 comme après <code>fninit</code> et MXCSR à 0x1F80. <code>getarg</code> renvoie l'argument propre à chaque processus, et non le dernier qu'un programme quelconque a passé à <code>exec</code>. La ligne <code>[EXEC] spawned</code> montre ce premier esp.</li>
+<li>Une écriture dans un fichier du disque déplace la taille que <code>seek</code> voit depuis la fin.</li>
+<li>Les programmes invités compilés avec le gcc de l'hôte utilisent <code>-fno-omit-frame-pointer</code> : GCC 13 range le résultat de <code>__builtin_ia32_readeflags_u32</code> au mauvais emplacement de la pile quand il l'adresse depuis esp (la vérification 47 du selftest lisait 0 au lieu des drapeaux de départ).</li>
+<li>Tant qu'un programme possède l'écran, ce qu'il écrit dans la console ne va que dans le journal série, comme sur BooleOS.</li>
 </ul>
 <h2 id="0-2-0-booleos-0-29"><a class="anchor" href="#0-2-0-booleos-0-29">[0.2.0] - BooleOS 0.29</a></h2>
-<p>Tested against BooleOS 0.29.0 (stable): selftest 42/42.</p>
-<h3 id="added-4"><a class="anchor" href="#added-4">Added</a></h3>
+<p>Testé avec BooleOS 0.29.0 (stable) : selftest 42/42.</p>
+<h3 id="ajout-4"><a class="anchor" href="#ajout-4">Ajouté</a></h3>
 <ul>
-<li><code>clock</code> (43): the monotonic clock in nanoseconds, from the same 10 ms
-  ticks as <code>uptime</code>; the real-time clock returns -ENODEV.</li>
-<li><code>icmp_echo</code> (44): checks its arguments like BooleOS and returns -ENODEV,
-  since Balun has no network card.</li>
-<li>Tests: BooleOS's binary compatibility programs (<code>tools/compat</code>, built for
-  0.27, 0.28 and 0.29) and <code>abicheck</code> run as test cases.</li>
-<li><code>tools/check-abi.sh</code> also compares the error codes with
-  <code>kernel/nos_errno.h</code>.</li>
-<li>CONTRIBUTING.md: each Balun release follows the latest BooleOS stable
-  release, and the steps to update Balun when a new one comes out.</li>
+<li><code>clock</code> (43) : l'horloge monotone en nanosecondes, à partir des mêmes tics de 10 ms que <code>uptime</code> ; l'horloge temps réel renvoie -ENODEV.</li>
+<li><code>icmp_echo</code> (44) : vérifie ses arguments comme BooleOS et renvoie -ENODEV, puisque Balun n'a pas de carte réseau.</li>
+<li>Tests : les programmes de compatibilité binaire de BooleOS (<code>tools/compat</code>, compilés pour 0.27, 0.28 et 0.29) et <code>abicheck</code> s'exécutent comme cas de test.</li>
+<li><code>tools/check-abi.sh</code> compare aussi les codes d'erreur avec <code>kernel/nos_errno.h</code>.</li>
+<li>CONTRIBUTING.md : chaque release de Balun suit la dernière release stable de BooleOS, avec les étapes pour mettre Balun à jour quand une nouvelle sort.</li>
 </ul>
-<h3 id="changed-6"><a class="anchor" href="#changed-6">Changed</a></h3>
+<h3 id="modifi-6"><a class="anchor" href="#modifi-6">Modifié</a></h3>
 <ul>
-<li>ABI 0.29. Failed calls return the negative error codes BooleOS 0.29
-  returns (<code>-ENOENT</code>, <code>-EBADF</code>, <code>-EFAULT</code>, <code>-EINVAL</code>, ...) instead of -1;
-  an unknown call number and <code>--lenient</code> return -ENOSYS.</li>
-<li><code>setcolor</code> and <code>set_raw_mode</code> reject out-of-range arguments with
-  -EINVAL, as BooleOS 0.29 does.</li>
-<li>Guest programs are linked with <code>-lgcc</code>, as BooleOS 0.29 links them.</li>
+<li>ABI 0.29. Les appels qui échouent renvoient les codes d'erreur négatifs que renvoie BooleOS 0.29 (<code>-ENOENT</code>, <code>-EBADF</code>, <code>-EFAULT</code>, <code>-EINVAL</code>, ...) au lieu de -1 ; un numéro d'appel inconnu et <code>--lenient</code> renvoient -ENOSYS.</li>
+<li><code>setcolor</code> et <code>set_raw_mode</code> rejettent les arguments hors limites avec -EINVAL, comme le fait BooleOS 0.29.</li>
+<li>Les programmes invités sont liés avec <code>-lgcc</code>, comme BooleOS 0.29 les lie.</li>
 </ul>
-<h2 id="0-1-1-booleos-selftest-41-41"><a class="anchor" href="#0-1-1-booleos-selftest-41-41">[0.1.1] - BooleOS selftest 41/41</a></h2>
-<p>Tested against BooleOS 0.28.0 (stable).</p>
-<h3 id="added-5"><a class="anchor" href="#added-5">Added</a></h3>
+<h2 id="0-1-1-selftest-de-booleos-41-41"><a class="anchor" href="#0-1-1-selftest-de-booleos-41-41">[0.1.1] - selftest de BooleOS 41/41</a></h2>
+<p>Testé avec BooleOS 0.28.0 (stable).</p>
+<h3 id="ajout-5"><a class="anchor" href="#ajout-5">Ajouté</a></h3>
 <ul>
-<li><code>pageref</code>: Balun keeps the copy-on-write counts BooleOS keeps. After
-  <code>fork()</code> every guest page is shared and write-protected; the first write
-  (by the program or by a call such as <code>read</code> or <code>getcwd</code>) gives the writer
-  its own copy. <code>src/core/pages.c</code>.</li>
-<li>PCI: <code>pci_list</code> (the shell's <code>lspci</code>) and <code>pci_find</code> show the bus of
-  QEMU's default <code>pc</code> machine, the one BooleOS is tested on, without the
-  network card.</li>
-<li><code>--deny NUM</code>: treat a system call as unsupported, to see whether a
-  program needs it.</li>
-<li>Tests: <code>cowcall</code> (calls that write into a shared page), <code>pci</code>, <code>pageref</code>;
-  the selftest case now needs every check to pass, with no <code>--lenient</code>.</li>
+<li><code>pageref</code> : Balun tient les compteurs de copie à l'écriture que tient BooleOS. Après <code>fork()</code>, chaque page invitée est partagée et protégée en écriture ; la première écriture (par le programme ou par un appel tel que <code>read</code> ou <code>getcwd</code>) donne à celui qui écrit sa propre copie. <code>src/core/pages.c</code>.</li>
+<li>PCI : <code>pci_list</code> (le <code>lspci</code> du shell) et <code>pci_find</code> montrent le bus de la machine <code>pc</code> par défaut de QEMU, celle sur laquelle BooleOS est testé, sans la carte réseau.</li>
+<li><code>--deny NUM</code> : traite un appel système comme non pris en charge, pour voir si un programme en a besoin.</li>
+<li>Tests : <code>cowcall</code> (appels qui écrivent dans une page partagée), <code>pci</code>, <code>pageref</code> ; le cas selftest exige maintenant que chaque vérification réussisse, sans <code>--lenient</code>.</li>
 </ul>
-<h3 id="changed-7"><a class="anchor" href="#changed-7">Changed</a></h3>
+<h3 id="modifi-7"><a class="anchor" href="#modifi-7">Modifié</a></h3>
 <ul>
-<li>CI runs twice: against BooleOS <code>stable</code> (must pass; releases come from
-  it) and against BooleOS <code>nightly</code> (an early warning that never blocks).</li>
+<li>La CI tourne deux fois : contre BooleOS <code>stable</code> (doit réussir ; les releases en viennent) et contre BooleOS <code>nightly</code> (un avertissement précoce qui ne bloque jamais).</li>
 </ul>
-<h3 id="fixed-4"><a class="anchor" href="#fixed-4">Fixed</a></h3>
+<h3 id="corrig-4"><a class="anchor" href="#corrig-4">Corrigé</a></h3>
 <ul>
-<li><code>pci_find</code> returned -1, which programs read as "found".</li>
+<li><code>pci_find</code> renvoyait -1, que les programmes lisaient comme « trouvé ».</li>
 </ul>
-<h2 id="0-1-0-first-version"><a class="anchor" href="#0-1-0-first-version">[0.1.0] - first version</a></h2>
-<p>BooleOS 0.28 programs on Linux: the ELF loader, the system calls, the
-ramfs, a directory as the FAT16 disk, the console on a terminal, fork,
-exec and pipes. Tested against BooleOS 0.28.0-nightly.</p></section>
+<h2 id="0-1-0-premi-re-version"><a class="anchor" href="#0-1-0-premi-re-version">[0.1.0] - première version</a></h2>
+<p>Les programmes de BooleOS 0.28 sous Linux : le chargeur ELF, les appels système, le ramfs, un répertoire en guise de disque FAT16, la console dans un terminal, fork, exec et les tubes. Testé avec BooleOS 0.28.0-nightly.</p></section>
 </main>
 <footer>
   BooleSystems &middot; <a href="https://github.com/BooleSystems">github.com/BooleSystems</a>

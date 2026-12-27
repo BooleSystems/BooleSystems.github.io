@@ -65,7 +65,9 @@
   },
   "shots_note": "Prises automatiquement dans QEMU à partir de la version {tag}.",
   "see_full_md": "Généré à partir de {file} ({ref}).",
-  "nav_project": "Présentation",
+  "nav_project": "Accueil",
+  "tab_changelog": "Journal",
+  "tab_roadmap": "Plan",
   "months": [
     "janv.",
     "févr.",
@@ -117,7 +119,7 @@
   "try_demo_text": "Pour jouer : choisissez la tuile DOOM, puis Phase 1 ou Phase 2 de Freedoom (un jeu libre pour le moteur de DOOM, présenté ici dans une version censurée). Le fichier du jeu est téléchargé au fil de la lecture, jusqu'à {mb} de plus.",
   "try_demo_note": "Tout s'exécute dans votre navigateur. Les modifications du disque sont supprimées quand vous quittez la page.",
   "try_demo_image": "Image : les fichiers de démo de la version {tag}.",
-  "nav_guide": "Guide des applications",
+  "nav_guide": "Guide",
   "guide_title": "Écrire une application {name}",
   "guide_note": "Texte en anglais, tiré du dépôt à la version {tag}."
 }

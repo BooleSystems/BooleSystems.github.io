@@ -66,6 +66,8 @@
   "shots_note": "由 {tag} 版本在 QEMU 中自动截取。",
   "see_full_md": "由 {ref} 的 {file} 渲染生成。",
   "nav_project": "概览",
+  "tab_changelog": "更新日志",
+  "tab_roadmap": "路线图",
   "months": [
     "1 月",
     "2 月",

@@ -65,6 +65,8 @@
   "shots_note": "Tomadas automáticamente en QEMU a partir de la versión {tag}.",
   "see_full_md": "Generado a partir de {file} en {ref}.",
   "nav_project": "Resumen",
+  "tab_changelog": "Cambios",
+  "tab_roadmap": "Plan",
   "months": [
     "ene",
     "feb",
@@ -116,7 +118,7 @@
   "try_demo_text": "Para jugar: elige el mosaico DOOM y luego la Fase 1 o la Fase 2 de Freedoom (un juego libre para el motor de DOOM, aquí en una versión censurada). El archivo del juego se descarga a medida que se lee, hasta {mb} más.",
   "try_demo_note": "Todo se ejecuta en tu navegador. Los cambios en el disco se descartan al salir de la página.",
   "try_demo_image": "Imagen: los archivos de demostración de la versión {tag}.",
-  "nav_guide": "Guía de aplicaciones",
+  "nav_guide": "Guía",
   "guide_title": "Cómo escribir una aplicación para {name}",
   "guide_note": "Texto en inglés, tomado del repositorio en {tag}.",
   "lang_menu": "Idioma"

@@ -63,3 +63,18 @@
     if (e.key === 'Escape') menu.open = false;
   });
 })();
+
+// The section tabs shrink only when they do not fit on one line.
+(function () {
+  var tabs = document.querySelector('.subnav-tabs');
+  if (!tabs) return;
+  function fit() {
+    tabs.classList.remove('tight', 'tighter');
+    ['tight', 'tighter'].forEach(function (size) {
+      if (tabs.scrollWidth > tabs.clientWidth) tabs.classList.add(size);
+    });
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+})();

@@ -92,19 +92,16 @@ code { background: rgba(110,118,129,.18); border-radius: 4px; padding: 1px 5px; 
 }
 @media (max-width: 520px) {
   .subnav { margin-top: -12px; padding-left: 12px; gap: 6px; }
-  .subnav-tabs a { padding: 6px 9px; font-size: .86rem; }
 }
 /* On a phone the header already shows the project, so the tabs get the room. */
 @media (max-width: 440px) {
   .subnav { padding: 4px; }
   .subnav-name { display: none; }
   .subnav-tabs { flex: 1; justify-content: space-between; gap: 0; }
-  .subnav-tabs a { padding: 6px 6px; font-size: .82rem; }
 }
-/* Five tabs (with Try it) fit a 360 px phone only this tight. */
-@media (max-width: 400px) {
-  .subnav-tabs a { padding: 6px 3px; font-size: .76rem; }
-}
+/* Set by site.js, only when the tabs do not fit at their normal size. */
+.subnav-tabs.tight a { padding: 6px 6px; font-size: .82rem; }
+.subnav-tabs.tighter a { padding: 6px 3px; font-size: .76rem; }
 
 main { max-width: 960px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 32px) 24px; }
 section { margin-bottom: 44px; }

@@ -65,6 +65,8 @@
   "shots_note": "{tag} रिलीज़ से QEMU में अपने आप लिए गए।",
   "see_full_md": "{ref} पर {file} से रेंडर किया गया।",
   "nav_project": "परिचय",
+  "tab_changelog": "चेंजलॉग",
+  "tab_roadmap": "रोडमैप",
   "months": [
     "जन॰",
     "फ़र॰",

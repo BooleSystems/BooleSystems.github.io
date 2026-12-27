@@ -98,6 +98,7 @@ T = {
         "shots_note": "Taken automatically in QEMU from the {tag} release.",
         "see_full_md": "Rendered from {file} at {ref}.",
         "nav_project": "Overview",
+        "tab_changelog": "Changelog", "tab_roadmap": "Roadmap",
         "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
         "date_fmt": "{m} {d}, {y}",
         "size_mb": "{:.1f} MB",
@@ -180,6 +181,7 @@ T = {
         "shots_note": "Tirados automaticamente no QEMU a partir da versão {tag}.",
         "see_full_md": "Gerado a partir de {file} em {ref}.",
         "nav_project": "Visão geral",
+        "tab_changelog": "Changelog", "tab_roadmap": "Roadmap",
         "months": ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
         "date_fmt": "{d} {m} {y}",
         "size_mb": "{:.1f} MB",
@@ -664,9 +666,9 @@ def project_nav(lang, p, current):
     base = prefix(lang) + "/" + p["slug"] + "/"
     items = [("", t["nav_project"]), ("download/", t["download"])]
     if p.get("_has_changelog", True):
-        items.append(("changelog/", t["changelog"]))
+        items.append(("changelog/", t["tab_changelog"]))
     if p.get("_has_roadmap", True):
-        items.append(("roadmap/", t["roadmap"]))
+        items.append(("roadmap/", t["tab_roadmap"]))
     if try_tag(p):
         items.append(("try/", t["try"]))
     if p.get("_has_guide"):

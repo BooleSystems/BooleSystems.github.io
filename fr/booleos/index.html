@@ -28,8 +28,8 @@
 <nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/fr/booleos/" aria-current="page">Présentation</a><a href="/fr/booleos/download/">Télécharger</a><a href="/fr/booleos/changelog/">Journal des modifications</a><a href="/fr/booleos/roadmap/">Feuille de route</a><a href="/fr/booleos/try/">Essayer</a></div></nav><section class="hero">
   <h1>BooleOS</h1>
   <p class="tagline">Un système d&#x27;exploitation x86 bare metal écrit de zéro en C99 et en assembleur.</p>
-  <span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.34.6"><span class="vlabel">Stable</span> v0.34.6 <span class="vdate">26 déc. 2026</span></span>
-  <div class="versions-dev"><span class="version next"><span class="vlabel">Prochaine</span> v1.0.0</span><p class="dev">La version v1.0.0 (Phase 35 : Version candidate de l&#x27;ABI 1.0) est en développement sur la branche <code>nightly</code>. Le téléchargement ci-dessus est la version stable.</p></div>
+  <span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.34.7"><span class="vlabel">Stable</span> v0.34.7 <span class="vdate">27 déc. 2026</span></span>
+  <div class="versions-dev"><span class="version next"><span class="vlabel">Prochaine</span> v1.0.0-rc.7</span><p class="dev">La version v1.0.0-rc.7 (Phase 35 : Version candidate de l&#x27;ABI 1.0) est terminée sur la branche <code>nightly</code> et passe les tests de publication. Tant qu'elle ne les a pas réussis, c'est la version stable qu'il faut télécharger.</p></div>
 </section>
 <section>
   <h2>Présentation</h2>
@@ -40,14 +40,14 @@
 <section><h2>Captures d&#x27;écran</h2><div class="shots"><figure><a href="/assets/screens/booleos/raster.png"><img src="/assets/screens/booleos/raster.png" alt="Raster, le lanceur graphique sur lequel BooleOS démarre, avec la tuile selftest sélectionnée" width="720" height="400" loading="lazy"></a><figcaption>Raster, le lanceur graphique sur lequel BooleOS démarre, avec la tuile selftest sélectionnée</figcaption></figure><figure><a href="/assets/screens/booleos/raster_run.png"><img src="/assets/screens/booleos/raster_run.png" alt="Le selftest lancé depuis Raster, sur la console framebuffer" width="720" height="400" loading="lazy"></a><figcaption>Le selftest lancé depuis Raster, sur la console framebuffer</figcaption></figure><figure><a href="/assets/screens/booleos/shell.png"><img src="/assets/screens/booleos/shell.png" alt="fetch, ls et ps dans le shell" width="720" height="400" loading="lazy"></a><figcaption>fetch, ls et ps dans le shell</figcaption></figure><figure><a href="/assets/screens/booleos/hardware.png"><img src="/assets/screens/booleos/hardware.png" alt="Les périphériques PCI et un ping par la carte réseau e1000" width="720" height="400" loading="lazy"></a><figcaption>Les périphériques PCI et un ping par la carte réseau e1000</figcaption></figure><figure><a href="/assets/screens/booleos/menu.png"><img src="/assets/screens/booleos/menu.png" alt="Le menu GRUB : l&#x27;interface graphique, le mode texte, Safe Mode et la version précédente" width="720" height="400" loading="lazy"></a><figcaption>Le menu GRUB : l&#x27;interface graphique, le mode texte, Safe Mode et la version précédente</figcaption></figure><figure><a href="/assets/screens/booleos/safemode.png"><img src="/assets/screens/booleos/safemode.png" alt="Safe Mode, ouvert depuis GRUB" width="720" height="400" loading="lazy"></a><figcaption>Safe Mode, ouvert depuis GRUB</figcaption></figure></div><p class="muted small">Prises automatiquement dans QEMU à partir de la version v0.28.0.</p></section>
 <section id="try-it">
   <h2>Essayer BooleOS</h2>
-  <p>Vous pouvez lancer BooleOS v0.34.6 dans ce navigateur sans rien installer. Rien ne se charge avant que vous appuyiez sur Démarrer sur la page suivante.</p>
+  <p>Vous pouvez lancer BooleOS v0.34.7 dans ce navigateur sans rien installer. Rien ne se charge avant que vous appuyiez sur Démarrer sur la page suivante.</p>
   <a class="button" href="/fr/booleos/try/">Essayer dans le navigateur <span>environ 10.1 Mo à télécharger</span></a>
 </section>
 <section id="download">
   <h2>Télécharger</h2>
   <div class="download">
-  <p><strong>Dernière version:</strong> <a href="https://github.com/BooleSystems/BooleOS/releases/tag/v0.34.6">BooleOS 0.34.6 - Patch: security fixes</a> (26 déc. 2026)</p>
-  <a class="button" href="https://github.com/BooleSystems/BooleOS/releases/download/v0.34.6/booleos-0.34.6.zip">booleos-0.34.6.zip <span>10.2 Mo</span></a>
+  <p><strong>Dernière version:</strong> <a href="https://github.com/BooleSystems/BooleOS/releases/tag/v0.34.7">BooleOS 0.34.7 - Patch: security fix</a> (27 déc. 2026)</p>
+  <a class="button" href="https://github.com/BooleSystems/BooleOS/releases/download/v0.34.7/booleos-0.34.7.zip">booleos-0.34.7.zip <span>10.2 Mo</span></a>
   <p class="muted small">Le zip contient l&#x27;ISO amorçable (BIOS et UEFI), un disque FAT16 vierge de 32 Mo et un README avec les mêmes instructions.</p>
   <h3>Le lancer</h3><p>Téléchargez le zip, extrayez-le et lancez ceci dans le dossier extrait. Il vous faut QEMU (qemu.org/download).</p><pre class="cmd"><code>qemu-system-x86_64 -boot d -cdrom booleos.iso -drive file=disk.img,format=raw,if=ide -m 256M -serial stdio -no-shutdown</code></pre><p>Un menu GRUB apparaît, puis le journal de démarrage et l'invite du shell (<code>&gt;</code>). Tapez <code>help</code> pour voir les commandes.</p>
 </div>
@@ -66,9 +66,9 @@
     <a class="card" href="https://github.com/BooleSystems/BooleOS"><span class="label">Code source</span><span class="sub">github.com/BooleSystems/BooleOS</span></a>
     <a class="card" href="/fr/booleos/changelog/"><span class="label">Journal des modifications</span><span class="sub">CHANGELOG.md</span></a>
     <a class="card" href="/fr/booleos/roadmap/"><span class="label">Feuille de route</span><span class="sub">ROADMAP.md</span></a>
-    <a class="card" href="https://github.com/BooleSystems/BooleOS/tree/v0.34.6/docs"><span class="label">Docs</span><span class="sub">docs/*.md</span></a>
+    <a class="card" href="https://github.com/BooleSystems/BooleOS/tree/v0.34.7/docs"><span class="label">Docs</span><span class="sub">docs/*.md</span></a>
   </div>
-  <p class="muted small">Noyau et programmes sous GPL-3.0-or-later avec une exception pour les appels système, bibliothèques auxquelles les programmes sont liés (user/lib) et modèle du SDK sous MIT. Détails : <a href="https://github.com/BooleSystems/BooleOS/blob/v0.34.6/LICENSE">LICENSE</a></p>
+  <p class="muted small">Noyau et programmes sous GPL-3.0-or-later avec une exception pour les appels système, bibliothèques auxquelles les programmes sont liés (user/lib) et modèle du SDK sous MIT. Détails : <a href="https://github.com/BooleSystems/BooleOS/blob/v0.34.7/LICENSE">LICENSE</a></p>
 </section>
 </main>
 <footer>

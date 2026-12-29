@@ -25,11 +25,11 @@
   <details class="lang"><summary title="भाषा" aria-label="भाषा">HI</summary><ul><li><a href="/booleos/" hreflang="en" lang="en">English</a></li><li><a href="/pt/booleos/" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="/es/booleos/" hreflang="es" lang="es">Español</a></li><li><a href="/zh/booleos/" hreflang="zh-CN" lang="zh-CN">简体中文</a></li><li><a href="/hi/booleos/" hreflang="hi" lang="hi" aria-current="true">हिन्दी</a></li><li><a href="/fr/booleos/" hreflang="fr" lang="fr">Français</a></li></ul></details>
 </header>
 <main>
-<nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/hi/booleos/" aria-current="page">परिचय</a><a href="/hi/booleos/download/">डाउनलोड</a><a href="/hi/booleos/changelog/">चेंजलॉग</a><a href="/hi/booleos/roadmap/">रोडमैप</a><a href="/hi/booleos/try/">आज़माएँ</a></div></nav><section class="hero">
+<nav class="subnav" aria-label="BooleOS"><span class="subnav-name">BooleOS</span><div class="subnav-tabs"><a href="/hi/booleos/" aria-current="page">परिचय</a><a href="/hi/booleos/download/">डाउनलोड</a><a href="/hi/booleos/changelog/">चेंजलॉग</a><a href="/hi/booleos/roadmap/">रोडमैप</a><a href="/hi/booleos/try/">आज़माएँ</a><a href="/hi/booleos/app-guide/">ऐप गाइड</a></div></nav><section class="hero">
   <h1>BooleOS</h1>
   <p class="tagline">एक bare-metal x86 ऑपरेटिंग सिस्टम, जो C99 और असेंबली में शुरू से लिखा गया है।</p>
   <span class="version" data-repo="BooleSystems/BooleOS" data-tag="v0.34.7"><span class="vlabel">स्थिर</span> v0.34.7 <span class="vdate">27 दिस॰ 2026</span></span>
-  <div class="versions-dev"><span class="version next"><span class="vlabel">अगला</span> v1.0.0</span><p class="dev">v1.0.0 (चरण 35: ABI 1.0 रिलीज़ कैंडिडेट) पर <code>nightly</code> ब्रांच में काम चल रहा है। ऊपर दिया गया डाउनलोड स्थिर रिलीज़ का है।</p></div>
+  <div class="versions-dev"><span class="version next"><span class="vlabel">अगला</span> v1.0.0-rc.8</span><p class="dev">v1.0.0-rc.8 (चरण 35: ABI 1.0 रिलीज़ कैंडिडेट) <code>nightly</code> ब्रांच में पूरा हो चुका है और रिलीज़ टेस्ट से गुज़र रहा है। जब तक यह पास नहीं होता, स्थिर रिलीज़ ही डाउनलोड करें।</p></div>
 </section>
 <section>
   <h2>परिचय</h2>
@@ -40,8 +40,8 @@
 <section><h2>स्क्रीनशॉट</h2><div class="shots"><figure><a href="/assets/screens/booleos/raster.png"><img src="/assets/screens/booleos/raster.png" alt="Raster, वह ग्राफ़िकल लॉन्चर जिसमें BooleOS बूट होता है, selftest टाइल चुनी हुई" width="720" height="400" loading="lazy"></a><figcaption>Raster, वह ग्राफ़िकल लॉन्चर जिसमें BooleOS बूट होता है, selftest टाइल चुनी हुई</figcaption></figure><figure><a href="/assets/screens/booleos/raster_run.png"><img src="/assets/screens/booleos/raster_run.png" alt="Raster से शुरू किया गया selftest, फ़्रेमबफ़र कंसोल पर" width="720" height="400" loading="lazy"></a><figcaption>Raster से शुरू किया गया selftest, फ़्रेमबफ़र कंसोल पर</figcaption></figure><figure><a href="/assets/screens/booleos/shell.png"><img src="/assets/screens/booleos/shell.png" alt="शेल में fetch, ls और ps" width="720" height="400" loading="lazy"></a><figcaption>शेल में fetch, ls और ps</figcaption></figure><figure><a href="/assets/screens/booleos/hardware.png"><img src="/assets/screens/booleos/hardware.png" alt="PCI डिवाइस और e1000 नेटवर्क कार्ड पर ping" width="720" height="400" loading="lazy"></a><figcaption>PCI डिवाइस और e1000 नेटवर्क कार्ड पर ping</figcaption></figure><figure><a href="/assets/screens/booleos/menu.png"><img src="/assets/screens/booleos/menu.png" alt="GRUB मेन्यू: GUI, टेक्स्ट मोड, Safe Mode और पिछली रिलीज़" width="720" height="400" loading="lazy"></a><figcaption>GRUB मेन्यू: GUI, टेक्स्ट मोड, Safe Mode और पिछली रिलीज़</figcaption></figure><figure><a href="/assets/screens/booleos/safemode.png"><img src="/assets/screens/booleos/safemode.png" alt="Safe Mode, GRUB से खोला गया" width="720" height="400" loading="lazy"></a><figcaption>Safe Mode, GRUB से खोला गया</figcaption></figure></div><p class="muted small">v0.28.0 रिलीज़ से QEMU में अपने आप लिए गए।</p></section>
 <section id="try-it">
   <h2>BooleOS आज़माएँ</h2>
-  <p>आप BooleOS v0.34.7 को बिना कुछ इंस्टॉल किए इसी ब्राउज़र में चला सकते हैं। अगले पेज पर &quot;शुरू करें&quot; दबाने तक कुछ भी लोड नहीं होता।</p>
-  <a class="button" href="/hi/booleos/try/">ब्राउज़र में आज़माएँ <span>डाउनलोड लगभग 10.1 MB</span></a>
+  <p>आप BooleOS v1.0.0-rc.8 को बिना कुछ इंस्टॉल किए इसी ब्राउज़र में चला सकते हैं। अगले पेज पर &quot;शुरू करें&quot; दबाने तक कुछ भी लोड नहीं होता।</p>
+  <a class="button" href="/hi/booleos/try/">ब्राउज़र में आज़माएँ <span>डाउनलोड लगभग 12.6 MB</span></a>
 </section>
 <section id="download">
   <h2>डाउनलोड</h2>
